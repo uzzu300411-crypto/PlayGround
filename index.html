@@ -151,19 +151,21 @@
     .equipped-summary small { margin-top:3px; color:#66808c; font-size:11px; }
     .owned-rods { display:flex; flex-wrap:wrap; gap:6px; }
     .avatar-rod-rack { display:grid; grid-template-columns:150px 1fr; align-items:center; gap:12px; min-height:118px; margin:0 0 10px; border:2px solid #dcece3; border-radius:14px; background:linear-gradient(145deg,#eef8f4,#dff0ea); padding:8px 12px; }
-    .inventory-avatar { position:relative; height:100px; width:150px; display:grid; place-items:center; overflow:hidden; perspective:240px; }
-    .avatar-person { position:absolute; left:23px; bottom:2px; width:54px; height:82px; border-radius:8px 8px 5px 5px; background:linear-gradient(135deg,#62bcb1 0%,#3e9690 58%,#28716f 100%); box-shadow:inset -7px -4px 0 #1d626755,4px 7px 10px #174c7626; transform:rotateY(-4deg); transform-style:preserve-3d; }
-    .avatar-head { position:absolute; left:6px; top:-31px; width:42px; height:38px; border-radius:50%; background:radial-gradient(circle at 34% 25%,#d6ae86 0 7%,#c99a70 30%,#a97752 72%,#80543b 100%); box-shadow:inset -5px -4px 7px #68472e55,0 3px 5px #174c7633; z-index:5; }
-    .avatar-head::before { content:''; position:absolute; left:8px; top:15px; width:5px; height:6px; border-radius:50%; background:#263842; box-shadow:20px 0 0 #263842; }
-    .avatar-head::after { content:''; position:absolute; left:15px; top:27px; width:12px; height:3px; border-radius:50%; border-bottom:2px solid #69442f; }
-    .avatar-hair { position:absolute; left:-1px; top:-3px; width:44px; height:15px; border-radius:20px 20px 7px 7px; background:linear-gradient(135deg,#5f402d,#322419); box-shadow:inset -4px -2px 0 #24170f; z-index:6; }
-    .avatar-arm { position:absolute; top:30px; width:15px; height:42px; border-radius:7px; background:linear-gradient(135deg,#c99a70,#a97752); box-shadow:inset -3px -3px 0 #80543b55; z-index:-1; }
-    .avatar-arm.left { left:-11px; transform:rotate(7deg); }
-    .avatar-arm.right { right:-11px; transform:rotate(-32deg); transform-origin:top center; }
-    .avatar-leg { position:absolute; bottom:-24px; width:23px; height:27px; border-radius:3px 3px 7px 7px; background:linear-gradient(135deg,#203f63,#142b48); box-shadow:inset -4px -3px 0 #0d2038; }
-    .avatar-leg.left { left:3px; }
-    .avatar-leg.right { right:3px; }
-    .avatar-rod { position:absolute; right:0; bottom:42px; width:100px; height:48px; z-index:8; }
+    .inventory-avatar { position:relative; height:112px; width:150px; display:grid; place-items:center; overflow:hidden; perspective:260px; }
+    .inventory-avatar::after { content:''; position:absolute; left:16px; bottom:1px; width:79px; height:13px; border-radius:50%; background:radial-gradient(ellipse,#4f7c7355 0,#4f7c7300 68%); transform:rotate(-8deg); }
+    .avatar-person { position:absolute; left:27px; bottom:8px; width:58px; height:75px; border-radius:8px 9px 6px 6px; background:linear-gradient(118deg,#75c8b9 0 23%,#50a99f 24% 62%,#2d7c76 63% 100%); box-shadow:inset 8px 0 8px #a8dfd533,inset -8px -5px 8px #1d626755,9px 10px 12px #174c7633; transform:rotateY(-18deg) rotateZ(-3deg); transform-style:preserve-3d; z-index:3; }
+    .avatar-head { position:absolute; left:11px; top:-34px; width:44px; height:42px; border-radius:50%; background:radial-gradient(circle at 31% 24%,#ead2ad 0 8%,#d2a57b 28%,#b47f57 70%,#7e5037 100%); box-shadow:inset -7px -5px 8px #68472e66,inset 4px 3px 5px #f0d3ab66,5px 5px 7px #174c7633; z-index:6; transform:rotateY(-12deg) rotateZ(3deg); }
+    .avatar-head::before { content:''; position:absolute; left:9px; top:17px; width:5px; height:6px; border-radius:50%; background:#263842; box-shadow:20px 0 0 #263842; }
+    .avatar-head::after { content:''; position:absolute; left:16px; top:30px; width:13px; height:4px; border-radius:50%; border-bottom:2px solid #69442f; transform:rotate(-4deg); }
+    .avatar-hair { position:absolute; left:-2px; top:-4px; width:47px; height:17px; border-radius:22px 22px 8px 7px; background:linear-gradient(135deg,#704936,#39271d 68%,#24170f); box-shadow:inset -5px -2px 4px #24170f99; z-index:7; }
+    .avatar-hair::after { content:''; position:absolute; right:-2px; top:8px; width:9px; height:19px; border-radius:2px 7px 8px 2px; background:linear-gradient(90deg,#39271d,#24170f); }
+    .avatar-arm { position:absolute; top:27px; width:16px; height:47px; border-radius:6px; background:linear-gradient(118deg,#ddb78a 0 32%,#bc8a60 70%,#85583f 100%); box-shadow:inset -4px -3px 4px #80543b55,5px 6px 7px #174c7626; }
+    .avatar-arm.left { left:-11px; height:44px; transform:rotate(15deg); transform-origin:top center; z-index:-1; }
+    .avatar-arm.right { right:-11px; height:48px; transform:rotate(-28deg); transform-origin:top center; z-index:8; }
+    .avatar-leg { position:absolute; bottom:-24px; width:25px; height:29px; border-radius:3px 3px 8px 8px; background:linear-gradient(118deg,#31577d 0 38%,#203f63 39% 72%,#102b49 100%); box-shadow:inset -5px -3px 5px #0d2038,4px 5px 6px #174c7626; }
+    .avatar-leg.left { left:2px; transform:rotate(4deg); }
+    .avatar-leg.right { right:1px; transform:translateY(-3px) rotate(-7deg); }
+    .avatar-rod { position:absolute; right:-1px; bottom:34px; width:101px; height:58px; z-index:9; transform:rotate(-8deg); }
     .avatar-rod canvas { width:100%; height:100%; display:block; background:transparent; }
     .avatar-name { color:#315d68; }
     .avatar-name strong,.avatar-name small { display:block; }
