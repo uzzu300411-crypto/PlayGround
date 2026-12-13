@@ -80,6 +80,7 @@
     .shop-slot strong,.shop-slot small { display:block; }
     .shop-slot strong { font-size:12px; }
     .shop-slot small { margin-top:3px;color:#66808c;font-size:10px; }
+    .shop-slot .rod-bonus-summary { margin-top:3px;color:#526f7a;font-size:9px;line-height:1.25; }
     .shop-slot .slot-price { color:#8a5a00;font-size:11px;font-weight:900;white-space:nowrap; }
     .shop-details { min-width:0; overflow:auto; border:2px solid #d8e9df; border-radius:15px; background:linear-gradient(145deg,#fff,#f3faf6); padding:14px; }
     .detail-preview { height:116px; border-radius:12px;background:#eaf7f2;overflow:hidden;margin-bottom:10px; }
@@ -219,7 +220,7 @@
       .stats{gap:5px}.stat{min-width:68px;height:36px;font-size:13px}
       .topbar{left:10px;right:10px}.controls{left:10px;bottom:10px;gap:6px}.right-controls{right:10px;bottom:10px;display:flex;flex-direction:row;gap:6px}
       .btn{min-width:44px}.cast{width:44px;height:44px;padding:0;font-size:18px}.controls .btn:not(.cast){width:44px;height:48px;padding:0}.iconbtn{width:44px;height:44px;padding:0;font-size:18px}
-      #shopGrid{height:calc(100% - 78px)}.shop-layout{grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:7px;min-height:0}.shop-slots{gap:5px}.shop-slot{grid-template-columns:1fr;gap:4px;padding:5px;min-height:58px}.shop-slot canvas,.shop-slot .slot-emoji{width:100%;height:38px}.shop-slot strong{font-size:11px;text-align:center}.shop-slot small{display:none}.shop-slot .slot-price{position:absolute;margin-left:7px;margin-top:-34px;color:#fff;background:#174c76cc;border-radius:99px;padding:2px 5px}.shop-details{padding:9px}.detail-preview{height:82px}.shop-details h3{font-size:15px}.detail-subtitle{font-size:10px}.detail-stat{grid-template-columns:1fr 38px;font-size:10px}.detail-stat i{display:none}.detail-stat strong{grid-column:2}.shop-details .buy{width:100%;max-width:none}.inventory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      #shopGrid{height:calc(100% - 78px)}.shop-layout{grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:7px;min-height:0}.shop-slots{gap:5px}.shop-slot{grid-template-columns:1fr;gap:4px;padding:5px;min-height:58px}.shop-slot canvas,.shop-slot .slot-emoji{width:100%;height:38px}.shop-slot strong{font-size:11px;text-align:center}.shop-slot small{display:none}.shop-slot .rod-bonus-summary{font-size:8px;text-align:center}.shop-slot .slot-price{position:absolute;margin-left:7px;margin-top:-34px;color:#fff;background:#174c76cc;border-radius:99px;padding:2px 5px}.shop-details{padding:9px}.detail-preview{height:82px}.shop-details h3{font-size:15px}.detail-subtitle{font-size:10px}.detail-stat{grid-template-columns:1fr 38px;font-size:10px}.detail-stat i{display:none}.detail-stat strong{grid-column:2}.shop-details .buy{width:100%;max-width:none}.inventory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
       .overview-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.overview-stat{min-height:64px;padding:8px}.overview-stat strong{font-size:18px}.overview-details{gap:7px}.overview-block{padding:9px}.equipped-summary .rod-preview{flex-basis:90px;width:90px}
       #reelGame{width:calc(100% - 28px)} #track{height:78px;min-height:68px} #fishIcon{width:54px;height:32px}
       #bitePrompt{left:36%;font-size:16px;padding:8px 13px 8px 9px}
@@ -336,7 +337,7 @@ const rodStats={
   3:{name:'Toy',control:.01,resilience:.025,weightLimit:20,luck:.01},
   4:{name:'Bamboo',control:.02,resilience:.04,weightLimit:120,luck:.025},
   5:{name:'Fiberglass',control:.035,resilience:.07,weightLimit:220,luck:.05},
-  6:{name:'Carbon',control:.05,resilience:.10,weightLimit:350,luck:.08},
+  6:{name:'Carbon',control:.05,resilience:.10,weightLimit:350,luck:.10},
   7:{name:'Steel',control:.06,resilience:.12,weightLimit:550,luck:.12},
   8:{name:'Golden',control:.07,resilience:.15,weightLimit:850,luck:.16},
 };
@@ -1170,6 +1171,7 @@ function updateHud(){
   renderCollection();
 }
 let selectedShopItem=4;
+let shopPointerScrollTop=null;
 let npcDialogue='buy';
 let currentNpc='shop';
 function shopItemIndex(level){ return shopItems.findIndex(it=>it.level===level); }
@@ -1202,12 +1204,18 @@ function renderShop(){
   selectedShopItem=selectedIndex;
   const it=shopItems[selectedIndex];
   const rs=it.trap?null:rodStats[it.level];
+  const slotsScrollTop=shopPointerScrollTop??$('shopGrid').querySelector('.shop-slots')?.scrollTop??0;
   $('shopGrid').innerHTML=`<div class="shop-view"><div class="shop-actions"><button type="button" class="npc-choice" data-npc-action="sell">🐟 Sell Fish</button><button type="button" class="npc-choice" data-npc-action="back">← Martha</button></div><div class="shop-layout"><div class="shop-slots" aria-label="Shop items">${shopItems.map((item,i)=>{
     const itemStats=item.trap?null:rodStats[item.level];
     const owned=itemStats&&ownedRods.has(item.level),equipped=itemStats&&rod===item.level;
     const preview=item.trap?'<div class="slot-emoji" aria-hidden="true">🪤</div>':`<canvas width="82" height="46" data-rod-preview="${item.level}" aria-label="${item.name} preview"></canvas>`;
-    return `<button type="button" class="shop-slot${i===selectedIndex?' selected':''}${equipped?' equipped':''}" data-shop-index="${i}" aria-label="View ${item.name}">${preview}<span><strong>${item.name}</strong><small>${equipped?'Equipped':owned?'Owned':item.trap?'Fish trap':'Rod'}</small></span><span class="slot-price">${equipped?'✓':owned?'Owned':'🪙 '+item.price}</span></button>`;
+    const bonusSummary=itemStats?`<div class="rod-bonus-summary">Luck +${Math.round(itemStats.luck*100)}% · Control +${Math.round(itemStats.control*100)}% · Resilience +${Math.round(itemStats.resilience*100)}%</div>`:'';
+    return `<button type="button" class="shop-slot${i===selectedIndex?' selected':''}${equipped?' equipped':''}" data-shop-index="${i}" aria-label="View ${item.name}">${preview}<span><strong>${item.name}</strong><small>${equipped?'Equipped':owned?'Owned':item.trap?'Fish trap':'Rod'}</small>${bonusSummary}</span><span class="slot-price">${equipped?'✓':owned?'Owned':'🪙 '+item.price}</span></button>`;
   }).join('')}</div><div class="shop-details" id="shopDetails"></div></div></div>`;
+  const shopSlots=$('shopGrid').querySelector('.shop-slots');
+  shopSlots.scrollTop=slotsScrollTop;
+  shopPointerScrollTop=null;
+  document.querySelectorAll('[data-shop-index]').forEach(button=>button.onpointerdown=()=>{shopPointerScrollTop=shopSlots.scrollTop;});
   document.querySelector('[data-npc-action="sell"]').onclick=()=>{npcDialogue='sell';renderShop();};
   document.querySelector('[data-npc-action="back"]').onclick=()=>{npcDialogue='shop-main';renderShop();};
   const owned=rs&&ownedRods.has(it.level),equipped=rs&&rod===it.level;
