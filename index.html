@@ -25,7 +25,7 @@
     .controls { position:absolute; left:22px; bottom:22px; display:flex; gap:10px; pointer-events:auto; }
     .btn { border:2px solid #fff6; border-radius:14px; background:#164f78dd; color:white; height:56px; min-width:56px; box-shadow:0 5px 13px #1745; font-weight:900; cursor:pointer; backdrop-filter:blur(8px); touch-action:none; }
     .btn:active { transform:translateY(2px); }
-    .cast { width:122px; background:linear-gradient(145deg,#ffb94b,#ff7b48); border-color:#ffe8a3; font-size:17px; }
+    .cast { width:56px; background:linear-gradient(145deg,#ffb94b,#ff7b48); border-color:#ffe8a3; font-size:21px; }
     .right-controls { position:absolute; right:22px; bottom:22px; display:flex; gap:10px; pointer-events:auto; }
     .iconbtn { width:56px; font-size:21px; }
     .toast { position:absolute; left:50%; top:94px; transform:translate(-50%,20px); opacity:0; background:#173f65ed; border:2px solid #bdefff; border-radius:12px; padding:10px 16px; font-weight:900; transition:.25s; white-space:nowrap; }
@@ -94,7 +94,7 @@
     #reelHint { margin-top:9px; text-align:center; font-size:11px; font-weight:900; line-height:1.45; background:#123a5ec9; border-radius:10px; padding:6px 4px; }
 
     /* ---------- HOLD pad (touch / mouse) ---------- */
-    #holdPad { position:absolute; left:50%; bottom:74px; transform:translateX(-50%); width:min(240px,52vw); height:60px; border-radius:99px; border:3px solid #bffff0; background:linear-gradient(145deg,#58d9a8,#1f9e9a); color:white; font-size:17px; font-weight:900; box-shadow:0 8px 22px #0006; display:none; pointer-events:auto; touch-action:none; }
+    #holdPad { position:absolute; left:50%; bottom:74px; transform:translateX(-50%); width:60px; height:60px; border-radius:50%; border:3px solid #bffff0; background:linear-gradient(145deg,#58d9a8,#1f9e9a); color:white; font-size:21px; font-weight:900; box-shadow:0 8px 22px #0006; display:none; pointer-events:auto; touch-action:none; }
     #holdPad.show { display:block; }
     #holdPad.held { background:linear-gradient(145deg,#ffe76a,#ff9d37); color:#5a3b00; transform:translateX(-50%) translateY(3px); }
 
@@ -135,7 +135,7 @@
       <div class="stats"><div class="stat"><span class="icon">🪙</span><span id="coins">240</span></div><div class="stat"><span class="icon">🌟</span><span id="level">1</span></div></div>
     </div>
     <div class="mission"><h3>Today's Quest</h3><div class="mission-row"><span id="questText">Catch 3 fish</span><div class="mission-progress"><i id="questFill"></i></div><b id="questNum">0/3</b></div></div>
-    <div class="controls"><button id="castBtn" class="btn cast">🎣 Cast</button><button id="netBtn" class="btn" title="Catch a tiny fish with a net">🥅 Net</button></div>
+    <div class="controls"><button id="castBtn" class="btn cast" aria-label="Cast" title="Cast">🎣</button><button id="netBtn" class="btn" title="Catch a tiny fish with a net">🥅 Net</button></div>
     <div class="right-controls"><button id="trapBtn" class="btn iconbtn" title="Fish trap status">🪤</button><button id="soundBtn" class="btn iconbtn" title="Sound">🔊</button><button id="inventoryBtn" class="btn iconbtn" title="Inventory">🧳</button><button id="shopBtn" class="btn iconbtn" title="Shop">🛒</button></div>
     <div id="toast" class="toast"></div>
     <div id="hint">🎣 Press <b>CAST</b> — you're fishing in first person!</div>
@@ -154,7 +154,7 @@
       </div>
       <div id="reelHint">HOLD to reel up<br>RELEASE to sink</div>
     </div>
-    <button id="holdPad">🎣 HOLD — REEL UP</button>
+    <button id="holdPad" aria-label="Hold to reel up" title="Hold to reel up">🎣</button>
 
     <div id="catchCard">
       <div class="c-emoji" id="cEmoji">🐟</div>
@@ -282,7 +282,9 @@ function startCast(){
   if(document.querySelector('.panel.open')) return;
   gameState='casting'; stateT=0;
   castFrom={x:rodTip.x,y:rodTip.y};
-  $('castBtn').textContent='✋ Reel In';
+  $('castBtn').textContent='✋';
+  $('castBtn').setAttribute('aria-label','Reel in');
+  $('castBtn').setAttribute('title','Reel in');
   setHint('Cast! 🎣');
   tone(300,.22,'sine',.05,0,700);
 }
@@ -292,7 +294,9 @@ function resetToIdle(msg){
   $('reelGame').classList.remove('show');
   $('holdPad').classList.remove('show');
   heldSrc.pointer=heldSrc.space=heldSrc.key=false;
-  $('castBtn').style.display=''; $('castBtn').textContent='🎣 Cast';
+  $('castBtn').style.display=''; $('castBtn').textContent='🎣';
+  $('castBtn').setAttribute('aria-label','Cast');
+  $('castBtn').setAttribute('title','Cast');
   setHint('🎣 Press <b>CAST</b> — again, again!');
   if(msg) toast(msg);
 }
@@ -539,7 +543,9 @@ function update(dt,t){
       biteTimer=rand(1.8,5.0); nibblesLeft=Math.floor(rand(1,3)); nibbleTimer=rand(.8,1.6);
       spawnSplash(s.x,s.y,16); spawnRipple(s.x,s.y,3); sfxSplash();
       setHint('🌊 Waiting… watch the bobber. Small dips are nibbles — the <b>!</b> is the real bite!');
-      $('castBtn').textContent='✋ Reel In';
+      $('castBtn').textContent='✋';
+      $('castBtn').setAttribute('aria-label','Reel in');
+      $('castBtn').setAttribute('title','Reel in');
     }
   }
   else if(gameState==='waiting'){
