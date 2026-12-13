@@ -291,7 +291,7 @@
       <div id="lureHeading"><span>🧲 Lure speed</span><span id="lureValue">0%</span></div>
       <div id="lureTrack" role="progressbar" aria-label="Lure speed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="lureFill"></div></div>
     </div>
-    <button id="jigBtn" type="button" aria-label="Jig lure, add 5 percent and teleport" title="Jig lure · +5%">Jig · +5%</button>
+    <button id="jigBtn" type="button" aria-label="Jig lure and increase lure speed" title="Jig lure · +5%">Jig · +5%</button>
 
     <div id="bitePrompt"><div class="bang">!</div><div>HOOK!<br><small style="font-size:12px">TAP / CLICK / SPACE</small></div></div>
 
@@ -389,15 +389,15 @@ function rollMutation(){
   return {...mutations[roll<.055?0:roll<.082?1:2]};
 }
 const rodStats={
-  1:{name:'Training',control:.08,resilience:.22,weightLimit:8,luck:0},
-  2:{name:'Flimsy',control:.005,resilience:.015,weightLimit:35,luck:.01},
-  3:{name:'Toy',control:.01,resilience:.025,weightLimit:20,luck:.01},
-  4:{name:'Bamboo',control:.02,resilience:.04,weightLimit:120,luck:.025},
-  5:{name:'Fiberglass',control:.035,resilience:.07,weightLimit:220,luck:.05},
-  6:{name:'Carbon',control:.05,resilience:.10,weightLimit:350,luck:.10},
-  7:{name:'Steel',control:.06,resilience:.12,weightLimit:550,luck:.12},
-  8:{name:'Golden',control:.07,resilience:.15,weightLimit:850,luck:.16},
-  9:{name:'Faiz Slasher',control:.16,resilience:.30,weightLimit:1500,luck:.30,slash:true},
+  1:{name:'Training',control:.08,resilience:.22,weightLimit:8,luck:0,lure:5},
+  2:{name:'Flimsy',control:.005,resilience:.015,weightLimit:35,luck:.01,lure:5},
+  3:{name:'Toy',control:.01,resilience:.025,weightLimit:20,luck:.01,lure:5},
+  4:{name:'Bamboo',control:.02,resilience:.04,weightLimit:120,luck:.025,lure:5},
+  5:{name:'Fiberglass',control:.035,resilience:.07,weightLimit:220,luck:.05,lure:5.75},
+  6:{name:'Carbon',control:.05,resilience:.10,weightLimit:350,luck:.10,lure:6.25},
+  7:{name:'Steel',control:.06,resilience:.12,weightLimit:550,luck:.12,lure:6.75},
+  8:{name:'Golden',control:.07,resilience:.15,weightLimit:850,luck:.16,lure:7.5},
+  9:{name:'Faiz Slasher',control:.16,resilience:.30,weightLimit:1500,luck:.30,slash:true,lure:100},
 };
 
 // Exclusive low-resolution palettes/patterns for every rod tier.
@@ -554,7 +554,18 @@ function updateLureUI(){
   $('lureValue').textContent=lureSpeed+'%';
   $('lureTrack').setAttribute('aria-valuenow',String(lureSpeed));
 }
-function chargeLure(amount){
+const lureGainNow=()=>rodStats[rod]?.lure ?? 5;
+function formatLureGain(amount){
+  return Number.isInteger(amount)?String(amount):amount.toFixed(1).replace(/\.0$/, '');
+}
+function updateJigLabel(){
+  const gain=formatLureGain(lureGainNow());
+  const button=$('jigBtn');
+  button.textContent=`Jig · +${gain}%`;
+  button.title=`Jig lure · +${gain}%`;
+  button.setAttribute('aria-label',`Jig lure, add ${gain} percent and teleport`);
+}
+function chargeLure(amount=lureGainNow()){
   lureSpeed=clamp(lureSpeed+amount,0,100);
   updateLureUI();
   if(lureSpeed>=100&&gameState==='waiting') beginBite();
@@ -571,7 +582,7 @@ function teleportJig(){
 function startCast(){
   if(gameState!=='idle'||currentLocation==='town') return;
   if(document.querySelector('.panel.open')) return;
-  lureSpeed=0; lureTimer=0; updateLureUI();
+  lureSpeed=0; lureTimer=0; updateLureUI(); updateJigLabel();
   $('lureHud').classList.remove('show');
   $('jigBtn').classList.remove('show');
   gameState='casting'; stateT=0;
@@ -931,7 +942,7 @@ function update(dt,t){
     lureTimer+=dt;
     if(lureTimer>=3){
       lureTimer-=3;
-      chargeLure(5);
+      chargeLure();
       if(gameState!=='waiting') return;
     }
     nibbleTimer-=dt;
@@ -1374,8 +1385,8 @@ function renderShop(){
       else toast('Not enough coins');
       return;
     }
-    if(ownedRods.has(chosen.level)){rod=chosen.level;renderShop();updateHud();toast(chosen.name+` equipped — ${rodStats[rod].weightLimit} kg limit!`);return;}
-    if(coins>=chosen.price){coins-=chosen.price;ownedRods.add(chosen.level);rod=chosen.level;renderShop();updateHud();toast(chosen.name+` equipped — ${rodStats[rod].weightLimit} kg limit!`);}
+    if(ownedRods.has(chosen.level)){rod=chosen.level;updateJigLabel();renderShop();updateHud();toast(chosen.name+` equipped — ${rodStats[rod].weightLimit} kg limit!`);return;}
+    if(coins>=chosen.price){coins-=chosen.price;ownedRods.add(chosen.level);rod=chosen.level;updateJigLabel();renderShop();updateHud();toast(chosen.name+` equipped — ${rodStats[rod].weightLimit} kg limit!`);}
     else toast('Not enough coins');
   });
 }
@@ -1427,7 +1438,7 @@ function renderPlayerOverview(){
   document.querySelectorAll('#playerOverview [data-equip-rod]').forEach(button=>button.onclick=()=>{
     const id=+button.dataset.equipRod;
     if(!ownedRods.has(id)) return;
-    rod=id;renderShop();renderCollection();renderPlayerOverview();toast(`${rodStats[rod].name} Rod equipped — ${rodStats[rod].weightLimit} kg limit!`);
+    rod=id;updateJigLabel();renderShop();renderCollection();renderPlayerOverview();toast(`${rodStats[rod].name} Rod equipped — ${rodStats[rod].weightLimit} kg limit!`);
   });
 }
 function renderInventory(){
@@ -1587,7 +1598,7 @@ $('jigBtn').addEventListener('click',e=>{
   e.stopPropagation();
   if(gameState!=='waiting') return;
   teleportJig();
-  chargeLure(5);
+  chargeLure();
 });
 
 function openPanel(id){
@@ -1624,6 +1635,7 @@ $('redeemBtn').onclick=()=>{
     faizSlasherUnlocked=true;
     ownedRods.add(9);
     rod=9;
+    updateJigLabel();
     $('redeemStatus').textContent='✅ Faiz Slasher unlocked and equipped!';
     selectedShopItem=shopItemIndex(9);
     renderShop();
