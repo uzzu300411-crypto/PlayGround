@@ -512,10 +512,10 @@ const shopItems=[
   {name:'Carbon Rod',emoji:'🎣',price:430,level:6,note:'Lightweight with a little extra control'},
   {name:'Steel Rod',emoji:'🎣',price:650,level:7,note:'Strong and steady for larger fish'},
   {name:'Golden Rod',emoji:'🌟',price:950,level:8,note:'A polished late-game upgrade'},
-  {name:'Faiz Slasher',emoji:'⚔️',price:0,level:9,note:'Slashes fish each movement with chance to add +7% progress'},
-  {name:'Tidecaller Rod',emoji:'🪸',price:0,level:10,note:'Tidepool quest reward · favors rare coastal catches'},
-  {name:'Wraithline Rod',emoji:'👻',price:0,level:11,note:'Graveyard quest reward · steady against spectral fish'},
-  {name:'Leviathan Bane',emoji:'🐉',price:0,level:12,note:'Ocean boss reward · forged for legendary weights'},
+  {name:'Faiz Slasher',emoji:'⚔️',price:null,level:9,note:'Earned reward · unavailable in the shop'},
+  {name:'Tidecaller Rod',emoji:'🪸',price:null,level:10,note:'Tidepool quest reward · unavailable in the shop'},
+  {name:'Wraithline Rod',emoji:'👻',price:null,level:11,note:'Graveyard quest reward · unavailable in the shop'},
+  {name:'Leviathan Bane',emoji:'🐉',price:null,level:12,note:'Ocean boss reward · unavailable in the shop'},
   {name:'Fish Trap',emoji:'🪤',price:180,trap:true,note:'Catches tiny fish every 18 sec'},
 ];
 let caught=[];
@@ -1442,7 +1442,11 @@ let selectedShopItem=4;
 let shopPointerScrollTop=null;
 let npcDialogue='buy';
 let currentNpc='shop';
-function visibleShopItems(){ return shopItems.filter(it=>it.level!==9||faizSlasherUnlocked); }
+function visibleShopItems(){
+  // Only normal rods are purchasable in the Goose Town shop.
+  // Faiz and boss-quest rods are earned rewards and must never be free shop items.
+  return shopItems.filter(it=>it.trap || (it.level>=1 && it.level<=8));
+}
 function shopItemIndex(level){ return visibleShopItems().findIndex(it=>it.level===level); }
 function rodBonusLabel(value,type){
   const percent=Math.round(value*100);
@@ -1508,6 +1512,7 @@ function renderShop(){
   document.querySelectorAll('#shopDetails .buy').forEach(b=>b.onclick=()=>{
     if(b.disabled) return;
     const chosen=visibleShopItems()[+b.dataset.i];
+    if(!chosen || (!chosen.trap && (!chosen.price || chosen.level<1 || chosen.level>8))){toast('This rod is unlocked through quests or special rewards');return;}
     if(chosen.trap){
       if(coins>=chosen.price){coins-=chosen.price;traps++;trapTimer=18;renderShop();updateHud();toast('🪤 Trap set! One tiny fish every 18 seconds');}
       else toast('Not enough coins');
