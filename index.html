@@ -44,7 +44,7 @@
     .shop-slot:hover,.shop-slot.selected { border-color:#68aaa5; background:#f3fbf8; }
     .shop-slot.equipped { border-color:#e3b74b; background:#fff8dc; }
     .shop-slot canvas,.shop-slot .slot-emoji { width:82px;height:46px;border-radius:8px;background:#eaf7f2; }
-    .shop-slot canvas { display:block; image-rendering:pixelated; }
+    .shop-slot canvas { display:block; }
     .shop-slot .slot-emoji { display:grid;place-items:center;font-size:27px; }
     .shop-slot strong,.shop-slot small { display:block; }
     .shop-slot strong { font-size:12px; }
@@ -52,7 +52,7 @@
     .shop-slot .slot-price { color:#8a5a00;font-size:11px;font-weight:900;white-space:nowrap; }
     .shop-details { min-width:0; overflow:auto; border:2px solid #d8e9df; border-radius:15px; background:linear-gradient(145deg,#fff,#f3faf6); padding:14px; }
     .detail-preview { height:116px; border-radius:12px;background:#eaf7f2;overflow:hidden;margin-bottom:10px; }
-    .detail-preview canvas { width:100%;height:100%;display:block;image-rendering:pixelated; }
+    .detail-preview canvas { width:100%;height:100%;display:block; }
     .shop-details h3 { margin:0;font-size:20px; }
     .detail-subtitle { margin:4px 0 10px;color:#66808c;font-size:12px; }
     .detail-stats { display:grid;gap:7px;margin:10px 0; }
@@ -62,8 +62,8 @@
     .detail-stat strong { text-align:right;color:#174c76; }
     .shop-item { position:relative; border:2px solid #d8e9df; border-radius:15px; padding:12px 10px 10px; text-align:center; background:linear-gradient(160deg,#fff 55%,#f2faf6); overflow:hidden; }
     .shop-item.is-equipped { border-color:#f0bb48; box-shadow:inset 0 0 0 1px #f0bb4844; }
-    .rod-preview { position:relative; height:62px; margin:-3px 0 7px; border-radius:10px; background:linear-gradient(135deg,#eaf7f2,#d8ebe6); box-shadow:inset 0 0 0 1px #cfe1da; image-rendering:pixelated; overflow:hidden; }
-    .rod-preview canvas { width:100%; height:100%; display:block; image-rendering:pixelated; }
+    .rod-preview { position:relative; height:62px; margin:-3px 0 7px; border-radius:10px; background:linear-gradient(135deg,#eaf7f2,#d8ebe6); box-shadow:inset 0 0 0 1px #cfe1da; overflow:hidden; }
+    .rod-preview canvas { width:100%; height:100%; display:block; }
     .shop-item.trap-item { background:linear-gradient(145deg,#fff,#edf6f2); }
     .shop-item .emoji { display:grid; place-items:center; height:62px; margin:-3px 0 7px; border-radius:10px; background:#eaf7f2; font-size:34px; }
     .shop-item b { display:block; font-size:14px; }
@@ -95,7 +95,7 @@
     .owned-rods { display:flex; flex-wrap:wrap; gap:6px; }
     .owned-rod { display:flex; align-items:center; gap:5px; padding:4px 7px 4px 4px; border:1px solid #d8e9df; border-radius:9px; background:#f8fcf9; color:#315d68; font-size:11px; font-weight:900; cursor:pointer; }
     .owned-rod.active { border-color:#e8b63b; background:#fff5d5; color:#704e00; }
-    .owned-rod canvas { width:43px; height:20px; image-rendering:pixelated; }
+    .owned-rod canvas { width:43px; height:20px; }
     .overview-note { margin:8px 0 0; color:#708891; font-size:10px; }
     .inventory-panel .collection-tabs { margin:0 0 10px; }
     #lureHud { position:absolute; right:22px; top:72px; width:124px; padding:8px 10px; border:2px solid #eafcff; border-radius:12px; background:#123a5eeb; box-shadow:0 6px 18px #0005; text-align:right; display:none; }
@@ -316,44 +316,41 @@ const rodArt={
   8:{blank:'#f2c84f',shade:'#a86f27',handle:'#d79a38',grip:'#ffe98a',reel:'#fff1a2',accent:'#fffbe1',bg:'#f1df9e'}
 };
 
-function drawPixelRodPreview(canvas,rodId){
+function drawSmoothRodPreview(canvas,rodId){
   const art=rodArt[rodId]||rodArt[4];
   const c=canvas.getContext('2d');
-  c.imageSmoothingEnabled=false;
+  c.imageSmoothingEnabled=true;
   c.clearRect(0,0,canvas.width,canvas.height);
-  c.fillStyle=art.bg;c.fillRect(0,0,canvas.width,canvas.height);
-  // stepped sky/water-like preview background
-  c.fillStyle='#00000012';
-  for(let x=0;x<canvas.width;x+=12)c.fillRect(x,canvas.height-8-(x%24?3:7),8,3);
+
+  const gradient=c.createLinearGradient(0,0,canvas.width,canvas.height);
+  gradient.addColorStop(0,'#eff9f5');gradient.addColorStop(1,art.bg);
+  c.fillStyle=gradient;c.fillRect(0,0,canvas.width,canvas.height);
 
   const sx=canvas.width/160,sy=canvas.height/58;
   c.save();c.scale(sx,sy);
-  c.lineCap='square';
-  // handle: distinct cork bands, grips, or wrapped patterns
-  c.strokeStyle=art.handle;c.lineWidth=8;c.beginPath();c.moveTo(32,44);c.lineTo(62,34);c.stroke();
-  c.strokeStyle=art.grip;c.lineWidth=4;c.beginPath();c.moveTo(31,44);c.lineTo(62,34);c.stroke();
+  c.lineCap='round';c.lineJoin='round';
+
+  c.strokeStyle=art.handle;c.lineWidth=9;c.beginPath();c.moveTo(30,44);c.quadraticCurveTo(48,38,64,34);c.stroke();
+  c.strokeStyle=art.grip;c.lineWidth=5;c.beginPath();c.moveTo(31,44);c.quadraticCurveTo(48,38,64,34);c.stroke();
   if(rodId===1||rodId===4){
-    c.fillStyle=art.shade;for(let x=35;x<58;x+=7)c.fillRect(x,34+(44-x)*.22,2,7);
+    c.strokeStyle=art.shade;c.lineWidth=1.5;
+    for(let x=35;x<58;x+=7){c.beginPath();c.moveTo(x,36+(44-x)*.22);c.lineTo(x+4,39+(44-x)*.22);c.stroke();}
   }else if(rodId===3){
-    c.fillStyle=art.accent;for(let x=36;x<58;x+=8)c.fillRect(x,35+(44-x)*.20,5,4);
-  }else if(rodId===6||rodId===7){
-    c.fillStyle=art.accent;for(let x=36;x<58;x+=8)c.fillRect(x,35+(44-x)*.22,3,6);
-  }else if(rodId===8){
-    c.fillStyle='#fff8c3';for(let x=36;x<58;x+=6)c.fillRect(x,35+(44-x)*.22,2,7);
+    c.strokeStyle=art.accent;c.lineWidth=3;
+    for(let x=36;x<58;x+=8){c.beginPath();c.moveTo(x,35);c.lineTo(x+5,38);c.stroke();}
+  }else if(rodId===6||rodId===7||rodId===8){
+    c.strokeStyle=rodId===8?'#fff8c3':art.accent;c.lineWidth=1.5;c.setLineDash([5,4]);
+    c.beginPath();c.moveTo(36,40);c.lineTo(62,32);c.stroke();c.setLineDash([]);
   }
 
-  // stepped/tapered blank
-  c.strokeStyle=art.blank;c.lineWidth=5;c.beginPath();c.moveTo(61,34);c.lineTo(128,16);c.stroke();
-  c.strokeStyle=art.shade;c.lineWidth=2;c.beginPath();c.moveTo(63,36);c.lineTo(128,18);c.stroke();
-  c.strokeStyle=art.accent;c.lineWidth=2;c.beginPath();c.moveTo(65,32);c.lineTo(126,15);c.stroke();
-  c.strokeStyle=art.blank;c.lineWidth=2;c.beginPath();c.moveTo(128,16);c.lineTo(145,9);c.stroke();
+  c.strokeStyle=art.blank;c.lineWidth=5;c.beginPath();c.moveTo(61,34);c.quadraticCurveTo(98,25,145,9);c.stroke();
+  c.strokeStyle=art.shade;c.globalAlpha=.8;c.lineWidth=1.6;c.beginPath();c.moveTo(63,36);c.quadraticCurveTo(100,27,145,10);c.stroke();
+  c.globalAlpha=1;c.strokeStyle=art.accent;c.lineWidth=1.2;c.beginPath();c.moveTo(65,32);c.quadraticCurveTo(101,23,143,8);c.stroke();
 
-  // pixel guides
-  c.fillStyle=art.accent;
-  [79,96,112,126].forEach((x,i)=>{c.fillRect(x,29-i*3,5,3);c.fillRect(x+2,26-i*3,2,5);});
-  // reel and crank
-  c.fillStyle=art.reel;c.fillRect(54,31,18,16);c.fillStyle=art.shade;c.fillRect(58,35,10,8);
-  c.fillStyle=art.accent;c.fillRect(62,37,7,3);c.fillStyle='#263d48';c.fillRect(66,41,3,9);
+  c.fillStyle=art.reel;c.beginPath();c.ellipse(58,40,11,9,0,0,Math.PI*2);c.fill();
+  c.strokeStyle=art.accent;c.lineWidth=2;c.beginPath();c.ellipse(58,40,9,7,0,0,Math.PI*2);c.stroke();
+  c.fillStyle=art.shade;c.beginPath();c.arc(58,40,4,0,Math.PI*2);c.fill();
+  c.strokeStyle='#263d48';c.lineWidth=2;c.beginPath();c.moveTo(58,40);c.lineTo(67,46);c.stroke();
   c.restore();
 }
 
@@ -918,13 +915,13 @@ function drawRodAndHands(t){
   const {G,T,C}=rodPoints(t);
   const pt=p=>quad(p,G,C,T);
   const art=rodBlankPalette(rod);
-  ctx.save();ctx.imageSmoothingEnabled=false;
+  ctx.save();ctx.imageSmoothingEnabled=true;ctx.lineJoin='round';ctx.lineCap='round';
   // Exclusive tier textures: handle, cork/grip bands, blank, shade, and highlight.
   for(let i=0;i<14;i++){
     const p0=i/14,p1=(i+1)/14,a=pt(p0),b=pt(p1);
     ctx.strokeStyle=p0<.22?art.handle:(i%2===0?art.blank:art.shade);
-    ctx.lineWidth=Math.round(lerp(10,2.4,p0));ctx.lineCap='butt';
-    ctx.beginPath();ctx.moveTo(Math.round(a.x),Math.round(a.y));ctx.lineTo(Math.round(b.x),Math.round(b.y));ctx.stroke();
+    ctx.lineWidth=lerp(10,2.4,p0);ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
   }
   if(rod===1||rod===4){
     ctx.strokeStyle=art.grip;ctx.lineWidth=3;
@@ -936,9 +933,9 @@ function drawRodAndHands(t){
     ctx.strokeStyle=rod===8?'#fff9b0':art.accent;ctx.lineWidth=1.5;
     ctx.beginPath();ctx.moveTo(pt(.25).x,pt(.25).y-2);ctx.lineTo(pt(.92).x,pt(.92).y-2);ctx.stroke();
   }
-  // square, pixel-styled guides
+  // Smooth guides
   ctx.strokeStyle=art.accent;ctx.lineWidth=2;
-  [.45,.63,.79,.92].forEach(p=>{const a=pt(p);ctx.fillRect(Math.round(a.x-4),Math.round(a.y-6),8,3);ctx.fillRect(Math.round(a.x-1),Math.round(a.y-4),3,7);});
+  [.45,.63,.79,.92].forEach(p=>{const a=pt(p);ctx.beginPath();ctx.arc(a.x,a.y-5,3.2,0,Math.PI*2);ctx.stroke();});
   ctx.restore();
   // reel (under the blank, near the handle)
   const rp=pt(.22), tan=pt(.25);
@@ -1108,8 +1105,8 @@ function renderShop(){
       <div class="detail-stat"><span>Weight limit</span><i><b style="width:${Math.min(100,rs.weightLimit/8.5)}%"></b></i><strong>${rs.weightLimit} kg</strong></div>
     </div><button class="buy" data-i="${selectedIndex}">${equipped?'✓ Equipped':owned?'Equip rod':'🪙 '+it.price+' · Buy & equip'}</button>`;
   }
-  document.querySelectorAll('[data-rod-preview]').forEach(canvas=>drawPixelRodPreview(canvas,+canvas.dataset.rodPreview));
-  document.querySelectorAll('[data-detail-rod]').forEach(canvas=>drawPixelRodPreview(canvas,+canvas.dataset.detailRod));
+  document.querySelectorAll('[data-rod-preview]').forEach(canvas=>drawSmoothRodPreview(canvas,+canvas.dataset.rodPreview));
+  document.querySelectorAll('[data-detail-rod]').forEach(canvas=>drawSmoothRodPreview(canvas,+canvas.dataset.detailRod));
   document.querySelectorAll('[data-shop-index]').forEach(button=>button.onclick=()=>{selectedShopItem=+button.dataset.shopIndex;renderShop();});
   document.querySelectorAll('#shopDetails .buy').forEach(b=>b.onclick=()=>{
     const chosen=shopItems[+b.dataset.i];
@@ -1144,7 +1141,7 @@ function renderPlayerOverview(){
       <section class="overview-block"><h3>Fish traps</h3><div class="equipped-summary"><strong style="font-size:20px">🪤 ${traps} active</strong><small>${traps?`Next catch in about ${Math.ceil(trapTimer)} sec`:'No traps set — visit the Harbor Shop'}</small></div></section>
       <section class="overview-block"><h3>Collection record</h3><div class="equipped-summary"><strong style="font-size:16px">${caught.length?`${caught.length} catch${caught.length===1?'':'es'} logged`:'No catches yet'}</strong><small>${speciesCount?`${speciesCount} unique species · ${catalog.length-speciesCount} still undiscovered`:'Cast a line or use a net to start your collection'}</small></div></section>
     </div>`;
-  document.querySelectorAll('#playerOverview [data-rod-preview]').forEach(canvas=>drawPixelRodPreview(canvas,+canvas.dataset.rodPreview));
+  document.querySelectorAll('#playerOverview [data-rod-preview]').forEach(canvas=>drawSmoothRodPreview(canvas,+canvas.dataset.rodPreview));
   document.querySelectorAll('#playerOverview [data-equip-rod]').forEach(button=>button.onclick=()=>{
     const id=+button.dataset.equipRod;
     if(!ownedRods.has(id)) return;
