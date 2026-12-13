@@ -34,7 +34,7 @@
     .panel.open { opacity:1; visibility:visible; transform:translate(-50%,-50%) scale(1); }
     .panel h2 { margin:0 0 14px; font-size:22px; }
     .close { position:absolute; right:12px; top:10px; width:36px; height:36px; border:0; border-radius:50%; background:#e8f4ed; color:#315d68; font-size:21px; cursor:pointer; }
-    .shop-panel { width:min(940px,calc(100% - 28px)); }
+    .shop-panel { width:min(940px,calc(100% - 28px)); max-height:calc(100% - 100px); }
     .shop-panel h2 { margin-bottom:5px; }
     .panel-intro { margin:0 0 14px; color:#66808c; font-size:13px; }
     .shop-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
@@ -156,12 +156,13 @@
     @keyframes continuePulse { from { opacity:.55; } to { opacity:1; } }
 
     @media(max-width:700px){
+      .panel{max-height:calc(100% - 70px);padding:14px}.shop-panel{width:calc(100% - 16px);max-height:calc(100% - 70px)}.inventory-panel{width:calc(100% - 16px)}
       .brand span{display:none}.brand small{display:none}
       .mission{top:68px;width:175px;font-size:12px}
       .stats{gap:5px}.stat{min-width:68px;height:36px;font-size:13px}
       .topbar{left:10px;right:10px}.controls{left:10px;bottom:10px;gap:6px}.right-controls{right:10px;bottom:10px;display:flex;flex-direction:row;gap:6px}
       .btn{min-width:44px}.cast{width:44px;height:44px;padding:0;font-size:18px}.controls .btn:not(.cast){width:44px;height:48px;padding:0}.iconbtn{width:44px;height:44px;padding:0;font-size:18px}
-      .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.shop-item{padding:10px 7px}.inventory-grid{grid-template-columns:repeat(3,1fr)}
+      .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.shop-item{padding:10px 7px}.shop-item b{font-size:13px}.shop-item small{font-size:10px}.rod-stats{font-size:10px}.rod-stats b{font-size:10px}.buy{min-height:38px}.inventory-grid{grid-template-columns:repeat(3,1fr)}
       .overview-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.overview-stat{min-height:64px;padding:8px}.overview-stat strong{font-size:18px}.overview-details{gap:7px}.overview-block{padding:9px}.equipped-summary .rod-preview{flex-basis:90px;width:90px}
       #reelGame{width:calc(100% - 28px)} #track{height:78px;min-height:68px} #fishIcon{width:54px;height:32px}
       #bitePrompt{left:36%;font-size:16px;padding:8px 13px 8px 9px}
