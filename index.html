@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Fish & Fortune</title>
+  <style>
+    :root { --ink:#08243d; --cream:#fff8dc; --gold:#ffc94a; --sea:#55c6cf; --coral:#ff745b; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html,body { width:100%; height:100%; margin:0; overflow:hidden; font-family:"Trebuchet MS",Arial,sans-serif; background:#5ed0d6; }
+    canvas { position:fixed; inset:0; width:100%; height:100%; }
+    #hud { position:fixed; inset:0; pointer-events:none; color:white; text-shadow:0 2px 3px #1238; }
+    .topbar { position:absolute; left:18px; right:18px; top:14px; display:flex; align-items:flex-start; justify-content:space-between; }
+    .brand { display:flex; align-items:center; gap:9px; font-weight:900; letter-spacing:-1px; font-size:23px; }
+    .brand-badge { width:46px; height:46px; border-radius:50%; background:linear-gradient(145deg,#ffe76a,#ff9d37); border:3px solid #fff6c8; box-shadow:0 4px 12px #254b; display:grid; place-items:center; font-size:25px; }
+    .stats { display:flex; gap:8px; }
+    .stat { height:40px; min-width:92px; border:2px solid #dffbff; border-radius:12px; background:#174c76cc; box-shadow:0 4px 12px #1a6e; display:flex; align-items:center; justify-content:center; gap:7px; font-weight:900; backdrop-filter:blur(8px); }
+    .stat .icon { font-size:18px; }
+    .mission { position:absolute; left:18px; top:82px; width:215px; background:#163f68dd; border:2px solid #b9eff4; border-radius:14px; padding:10px 12px; box-shadow:0 5px 14px #2357; }
+    .mission h3 { margin:0 0 7px; font-size:12px; text-transform:uppercase; letter-spacing:1.2px; color:#bfeefa; }
+    .mission-row { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:800; }
+    .mission-progress { height:7px; flex:1; border-radius:99px; background:#092c49; overflow:hidden; }
+    .mission-progress i { display:block; height:100%; width:0; background:linear-gradient(90deg,#7ef3dd,#ffe56a); transition:.25s; }
+    .controls { position:absolute; left:22px; bottom:22px; display:flex; gap:10px; pointer-events:auto; }
+    .btn { border:2px solid #fff6; border-radius:14px; background:#164f78dd; color:white; height:56px; min-width:56px; box-shadow:0 5px 13px #1745; font-weight:900; cursor:pointer; backdrop-filter:blur(8px); }
+    .btn:active { transform:translateY(2px); }
+    .cast { width:112px; background:linear-gradient(145deg,#ffb94b,#ff7b48); border-color:#ffe8a3; font-size:17px; }
+    .reel { display:none; width:112px; background:linear-gradient(145deg,#58d9a8,#23a6a2); border-color:#bffff0; }
+    .right-controls { position:absolute; right:22px; bottom:22px; display:flex; gap:10px; pointer-events:auto; }
+    .iconbtn { width:56px; font-size:21px; }
+    .toast { position:absolute; left:50%; top:94px; transform:translate(-50%,20px); opacity:0; background:#173f65ed; border:2px solid #bdefff; border-radius:12px; padding:10px 16px; font-weight:900; transition:.25s; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .panel { position:absolute; pointer-events:auto; left:50%; top:50%; transform:translate(-50%,-50%) scale(.96); width:min(520px,calc(100% - 28px)); max-height:calc(100% - 120px); overflow:auto; background:#fffaf0f5; color:var(--ink); border:4px solid #fff; border-radius:20px; box-shadow:0 20px 60px #163d68aa; padding:18px; opacity:0; visibility:hidden; transition:.18s; }
+    .panel.open { opacity:1; visibility:visible; transform:translate(-50%,-50%) scale(1); }
+    .panel h2 { margin:0 0 14px; font-size:22px; }
+    .close { position:absolute; right:12px; top:10px; width:36px; height:36px; border:0; border-radius:50%; background:#e8f4ed; color:#315d68; font-size:21px; cursor:pointer; }
+    .shop-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    .shop-item { border:2px solid #d8e9df; border-radius:13px; padding:12px 8px; text-align:center; background:white; }
+    .shop-item .emoji { font-size:34px; height:44px; }
+    .shop-item b { display:block; font-size:13px; }
+    .shop-item small { color:#66808c; }
+    .buy { margin-top:8px; border:0; border-radius:8px; background:#f5b74d; color:#173d55; height:32px; width:100%; font-weight:900; cursor:pointer; }
+    .inventory-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    .fish-card { min-height:82px; border:2px solid #d7e9df; border-radius:12px; background:white; display:flex; flex-direction:column; justify-content:center; align-items:center; font-size:12px; font-weight:900; }
+    .fish-card i { font-style:normal; font-size:31px; }
+    .fish-card small { color:#66808c; }
+    #reelBar { position:absolute; left:50%; bottom:92px; width:min(370px,calc(100% - 40px)); height:20px; transform:translateX(-50%); border:3px solid #fff; border-radius:99px; background:#1a4e70aa; opacity:0; transition:.15s; overflow:hidden; }
+    #reelBar.show { opacity:1; }
+    #catchZone { position:absolute; left:58%; top:-3px; width:18%; height:26px; background:#70edb1; border-radius:99px; }
+    #fishMarker { position:absolute; left:0; top:-5px; width:32px; height:30px; text-align:center; font-size:24px; filter:drop-shadow(0 2px 2px #063); }
+    #bitePrompt { position:absolute; left:50%; top:38%; transform:translate(-50%,0) scale(.9); opacity:0; background:#fff5b0; color:#234b61; border:4px solid white; border-radius:16px; padding:13px 18px; font-size:18px; font-weight:900; box-shadow:0 8px 25px #1747; transition:.12s; pointer-events:auto; }
+    #bitePrompt.show { opacity:1; transform:translate(-50%,0) scale(1); }
+    @media(max-width:700px){ .brand span{display:none}.mission{top:68px;width:190px}.stats{gap:5px}.stat{min-width:70px;height:36px;font-size:13px}.topbar{left:10px;right:10px}.controls{left:10px;bottom:10px}.right-controls{right:10px;bottom:10px}.shop-grid{grid-template-columns:repeat(2,1fr)}.inventory-grid{grid-template-columns:repeat(3,1fr)} }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="hud">
+    <div class="topbar">
+      <div class="brand"><div class="brand-badge">🐟</div><span>Fish & Fortune</span></div>
+      <div class="stats"><div class="stat"><span class="icon">🪙</span><span id="coins">240</span></div><div class="stat"><span class="icon">🌟</span><span id="level">1</span></div></div>
+    </div>
+    <div class="mission"><h3>Today's Quest</h3><div class="mission-row"><span id="questText">Catch 3 fish</span><div class="mission-progress"><i id="questFill"></i></div><b id="questNum">0/3</b></div></div>
+    <div class="controls"><button id="castBtn" class="btn cast">Cast</button><button id="reelBtn" class="btn reel">Hold Reel</button></div>
+    <div class="right-controls"><button id="inventoryBtn" class="btn iconbtn" title="Inventory">🧳</button><button id="shopBtn" class="btn iconbtn" title="Shop">🛒</button></div>
+    <div id="toast" class="toast"></div>
+    <div id="bitePrompt">Hook! <b>Click</b></div>
+    <div id="reelBar"><div id="catchZone"></div><div id="fishMarker">🐟</div></div>
+    <div id="shop" class="panel"><button class="close">×</button><h2>Harbor Shop</h2><div class="shop-grid" id="shopGrid"></div></div>
+    <div id="inventory" class="panel"><button class="close">×</button><h2>Catch Collection</h2><div id="inventoryGrid" class="inventory-grid"></div></div>
+  </div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W,H,dpr;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+let coins=240,level=1,xp=0,quest=0,rod=1,gameState='idle',lineX=0,lineY=0,fishPos=0,fishDir=1,biteTimer=0,castTime=0,catchProgress=.42,catchFish=null;
+const fishTypes=[{name:'Bluegill',emoji:'🐟',value:18,color:'#69c8dd',rarity:'Common'},{name:'Goldfish',emoji:'🐠',value:34,color:'#f7a33b',rarity:'Common'},{name:'Clownfish',emoji:'🐠',value:52,color:'#ff7b56',rarity:'Uncommon'},{name:'Puffer',emoji:'🐡',value:78,color:'#9bd5ae',rarity:'Rare'},{name:'Angelfish',emoji:'🐟',value:115,color:'#8ba7ef',rarity:'Epic'}];
+let caught=[];
+const shopItems=[{name:'Bamboo Rod',emoji:'🎣',price:100,level:1},{name:'Steel Rod',emoji:'🎣',price:320,level:2},{name:'Golden Rod',emoji:'🎣',price:750,level:3}];
+function draw(){
+  const t=performance.now()/1000;
+  const sky=ctx.createLinearGradient(0,0,0,H*.72);sky.addColorStop(0,'#76d4df');sky.addColorStop(.7,'#bfe9da');sky.addColorStop(1,'#ddedbe');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#f9df91';ctx.beginPath();ctx.arc(W*.82,H*.18,38,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=.2;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(W*.82,H*.18,55,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+  ctx.fillStyle='#78a99a';ctx.beginPath();ctx.moveTo(0,H*.47);ctx.quadraticCurveTo(W*.15,H*.38,W*.32,H*.48);ctx.quadraticCurveTo(W*.5,H*.42,W*.65,H*.49);ctx.quadraticCurveTo(W*.82,H*.41,W,H*.46);ctx.lineTo(W,H*.64);ctx.lineTo(0,H*.64);ctx.fill();
+  ctx.fillStyle='#55b6a8';ctx.beginPath();ctx.moveTo(0,H*.52);ctx.quadraticCurveTo(W*.2,H*.43,W*.38,H*.53);ctx.quadraticCurveTo(W*.58,H*.46,W*.76,H*.53);ctx.quadraticCurveTo(W*.9,H*.47,W,H*.51);ctx.lineTo(W,H*.64);ctx.lineTo(0,H*.64);ctx.fill();
+  ctx.fillStyle='#4bb5c2';ctx.fillRect(0,H*.56,W,H*.44);
+  ctx.fillStyle='#72d0cf';for(let y=H*.58;y<H*.98;y+=18){ctx.globalAlpha=.22;for(let x=(y%36);x<W;x+=58){ctx.beginPath();ctx.ellipse(x+y*.02,y+Math.sin(t*1.5+x)*3,26,3,0,0,Math.PI*2);ctx.fill()}}ctx.globalAlpha=1;
+  drawPier();drawCharacter(t);drawWaterFish(t);if(gameState==='cast'||gameState==='bite'||gameState==='reel')drawLine(t);
+  requestAnimationFrame(draw);
+}
+function drawPier(){
+  const pH=H*.48,pW=Math.min(W*.31,260),px=W*.68;
+  ctx.fillStyle='#a86c43';ctx.fillRect(px,pH,pW,H-pH);
+  ctx.fillStyle='#74472f';for(let x=px;x<px+pW;x+=24){ctx.fillRect(x,pH,3,H-pH)}
+  ctx.fillStyle='#d69a58';ctx.fillRect(px,pH,pW,18);
+  ctx.fillStyle='#70472f';for(let x=px+20;x<px+pW;x+=70){ctx.fillRect(x,pH+18,12,H-pH)}
+}
+function drawCharacter(t){
+  const px=W*.64,py=H*.56;
+  ctx.save();ctx.translate(px,py);
+  ctx.strokeStyle='#2a3f54';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-12,55);ctx.lineTo(-28,118);ctx.moveTo(12,55);ctx.lineTo(28,118);ctx.stroke();
+  ctx.fillStyle='#f0b078';ctx.beginPath();ctx.arc(0,-13,22,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#6f3b2a';ctx.beginPath();ctx.arc(0,-20,22,Math.PI,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#2c6f8b';ctx.beginPath();ctx.roundRect(-30,5,60,58,12);ctx.fill();
+  ctx.fillStyle='#f3c95a';ctx.fillRect(-30,8,60,10);
+  ctx.strokeStyle='#e09a68';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(25,18);ctx.lineTo(42,62);ctx.stroke();
+  ctx.restore();
+}
+function drawWaterFish(t){for(let i=0;i<5;i++){let y=H*.68+i*42,x=((i*137+t*(16+i*3))%(W+100))-50;ctx.globalAlpha=.28;ctx.fillStyle=fishTypes[i%fishTypes.length].color;ctx.beginPath();ctx.ellipse(x,y,13,6,0,0,Math.PI*2);ctx.moveTo(x-10,y);ctx.lineTo(x-21,y-7);ctx.lineTo(x-21,y+7);ctx.fill()}ctx.globalAlpha=1}
+function drawLine(t){
+  const sx=W*.64+42,sy=H*.56+62;
+  let ex=lineX||W*.82,ey=lineY||H*.73;
+  ctx.strokeStyle='#e8ddbd';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(W*.74,H*.72,ex,ey);ctx.stroke();
+  ctx.fillStyle='#f3bf43';ctx.beginPath();ctx.arc(ex,ey,5,0,Math.PI*2);ctx.fill();
+}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(el.hideTimer);el.hideTimer=setTimeout(()=>el.classList.remove('show'),1800)}
+function startCast(){if(gameState==='shop'||gameState==='inventory')return;if(gameState==='idle'){gameState='cast';castTime=0;document.getElementById('castBtn').textContent='Cancel';toast('Cast the line!');}}
+function updateCast(){if(gameState==='cast'){castTime+=.016;if(castTime<1.1){lineX=W*.64+(W*.18*castTime);lineY=H*.56+(H*.17*castTime)}else{gameState='bite';biteTimer=1.2+Math.random()*2;document.getElementById('bitePrompt').classList.add('show')}}else if(gameState==='bite'){biteTimer-=.016;if(biteTimer<=0){biteTimer=0;document.getElementById('bitePrompt').classList.remove('show');gameState='idle';document.getElementById('castBtn').textContent='Cast';toast('The fish got away...')}}}
+function hookFish(){if(gameState==='bite'){gameState='reel';document.getElementById('bitePrompt').classList.remove('show');document.getElementById('reelBar').classList.add('show');document.getElementById('castBtn').style.display='none';document.getElementById('reelBtn').style.display='block';catchProgress=.42;fishPos=.25;catchFish=fishTypes[Math.floor(Math.random()*fishTypes.length)];}}
+let reelHeld=false;
+function reelLoop(){if(gameState==='reel'){fishDir+= (Math.random()<.025? (Math.random()<.5?-1:1)*1.7:0);fishPos+=fishDir*.008;if(fishPos<0||fishPos>1){fishPos=Math.max(0,Math.min(1,fishPos));fishDir*=-.7}if(reelHeld)catchProgress+=.0033;else catchProgress-=.0017;catchProgress=Math.max(0,Math.min(1,catchProgress));document.getElementById('fishMarker').style.left=(fishPos*100)+'%';let zone=parseFloat(document.getElementById('catchZone').style.left||58);catchProgress+=(fishPos>.58&&fishPos<.76?.006:-.002);if(catchProgress>=1)finishCatch();if(catchProgress<=0){gameState='idle';cancelReel();toast('The fish escaped!')}}}
+setInterval(()=>{updateCast();reelLoop()},16);
+function finishCatch(){gameState='idle';cancelReel();caught.push(catchFish);coins+=catchFish.value;xp+=catchFish.rarity==='Epic'?30:catchFish.rarity==='Rare'?20:10;quest++;if(xp>=100){level++;xp-=100;toast('Level up!')}updateHud();toast(`Caught ${catchFish.name}! +🪙${catchFish.value}`)}
+function cancelReel(){document.getElementById('reelBar').classList.remove('show');document.getElementById('reelBtn').style.display='none';document.getElementById('castBtn').style.display='block';document.getElementById('castBtn').textContent='Cast';reelHeld=false}
+function updateHud(){document.getElementById('coins').textContent=coins;document.getElementById('level').textContent=level;document.getElementById('questNum').textContent=quest+'/3';document.getElementById('questFill').style.width=Math.min(100,quest/3*100)+'%';renderInventory()}
+function renderShop(){document.getElementById('shopGrid').innerHTML=shopItems.map((it,i)=>`<div class="shop-item"><div class="emoji">${it.emoji}</div><b>${it.name}</b><small>Power ${it.level}</small><button class="buy" data-i="${i}">🪙 ${it.price}</button></div>`).join('');document.querySelectorAll('.buy').forEach(b=>b.onclick=()=>{let i=+b.dataset.i,it=shopItems[i];if(rod>=it.level){toast('Already equipped');return}if(coins>=it.price){coins-=it.price;rod=it.level;updateHud();toast('Rod equipped!')}else toast('Not enough coins')})}
+function renderInventory(){document.getElementById('inventoryGrid').innerHTML=caught.length?caught.map(f=>`<div class="fish-card"><i>${f.emoji}</i><span>${f.name}</span><small>🪙 ${f.value}</small></div>`).join(''):'<div style="grid-column:1/-1;text-align:center;color:#789;padding:30px">No fish caught yet</div>'}
+renderShop();updateHud();draw();
+const castBtn=document.getElementById('castBtn');castBtn.onclick=()=>{if(gameState==='cast'||gameState==='bite'){gameState='idle';castTime=0;document.getElementById('bitePrompt').classList.remove('show');castBtn.textContent='Cast';toast('Line retrieved')}else if(gameState==='idle')startCast();else if(gameState==='reel')cancelReel()};
+const reelBtn=document.getElementById('reelBtn');reelBtn.onpointerdown=e=>{reelHeld=true;e.preventTarget};reelBtn.onpointerup=()=>reelHeld=false;reelBtn.onpointerleave=()=>reelHeld=false;
+canvas.addEventListener('pointerdown',hookFish);document.getElementById('bitePrompt').addEventListener('pointerdown',e=>{e.stopPropagation();hookFish()});
+document.getElementById('shopBtn').onclick=()=>{document.getElementById('shop').classList.add('open')};document.getElementById('inventoryBtn').onclick=()=>{renderInventory();document.getElementById('inventory').classList.add('open')};document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.parentElement.classList.remove('open'));
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(gameState==='bite')hookFish();else if(gameState==='idle')startCast();else if(gameState==='reel')reelHeld=true}});addEventListener('keyup',e=>{if(e.code==='Space')reelHeld=false});
+</script>
+</body>
+</html>
