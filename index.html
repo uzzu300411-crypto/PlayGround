@@ -109,6 +109,8 @@
     #catchCard .c-stars { font-size:20px; color:#f5a623; letter-spacing:3px; }
     #catchCard .c-coins { font-size:17px; font-weight:900; color:#c77400; margin-top:2px; }
     #catchCard .c-perfect { display:inline-block; background:#ffc94a; border-radius:99px; padding:2px 12px; font-size:12px; font-weight:900; color:#5a3b00; margin-top:5px; }
+    #catchContinue { display:none; margin:10px -10px -8px; padding-top:9px; border-top:2px solid #d7e9df; color:#315d68; font-size:13px; font-weight:900; cursor:pointer; animation:continuePulse .8s ease-in-out infinite alternate; }
+    @keyframes continuePulse { from { opacity:.55; } to { opacity:1; } }
 
     @media(max-width:700px){
       .brand span{display:none}.brand small{display:none}
@@ -165,6 +167,7 @@
       <div class="c-stars" id="cStars">★★★</div>
       <div class="c-coins" id="cCoins">+🪙 18</div>
       <div id="cPerfect" class="c-perfect" style="display:none">PERFECT CATCH!</div>
+      <div id="catchContinue" role="button" tabindex="-1">Click to continue</div>
     </div>
 
     <div id="shop" class="panel"><button class="close">×</button><h2>Harbor Shop</h2><div class="shop-grid" id="shopGrid"></div></div>
@@ -402,10 +405,16 @@ function presentCatch(fish,leveled=false){
   $('cStars').textContent='★'.repeat(fish.quality||1)+'☆'.repeat(3-(fish.quality||1));
   $('cCoins').textContent=`+🪙 ${fish.value}`+(leveled?' · 🌟 LEVEL UP! +🪙100':'');
   $('cPerfect').style.display=fish.quality===3?'inline-block':'none';
+  $('catchContinue').style.display='none';
+  $('catchContinue').tabIndex=-1;
   $('catchCard').classList.add('show');
-  clearTimeout(presentCatch._cardTimer); clearTimeout(presentCatch._idleTimer);
-  presentCatch._cardTimer=setTimeout(()=>$('catchCard').classList.remove('show'),3600);
-  presentCatch._idleTimer=setTimeout(()=>{if(gameState==='caught')resetToIdle();},3600);
+  clearTimeout(presentCatch._continueTimer);
+  presentCatch._continueTimer=setTimeout(()=>{
+    if(gameState==='caught'){
+      $('catchContinue').style.display='block';
+      $('catchContinue').tabIndex=0;
+    }
+  },5000);
 }
 function finishCatch(){
   const perfectRatio=inZoneTime>0?perfectTime/inZoneTime:0;
@@ -909,6 +918,17 @@ function renderCollection(){
 }
 $('inventoryTab').onclick=()=>{collectionView='inventory';renderCollection();};
 $('bestiaryTab').onclick=()=>{collectionView='bestiary';renderCollection();};
+
+function continueFromCatch(){
+  if(gameState!=='caught'||$('catchContinue').style.display==='none') return;
+  clearTimeout(presentCatch._continueTimer);
+  $('catchContinue').style.display='none';
+  $('catchContinue').tabIndex=-1;
+  $('catchCard').classList.remove('show');
+  resetToIdle();
+}
+$('catchContinue').addEventListener('pointerdown',e=>{e.stopPropagation();continueFromCatch();});
+$('catchCard').addEventListener('pointerdown',e=>{if(e.target!==$('catchContinue'))continueFromCatch();});
 
 /* ================= input ================= */
 const castBtn=$('castBtn');
