@@ -202,6 +202,7 @@
     #zone { position:absolute; top:6px; bottom:6px; left:40%; width:26%; background:linear-gradient(90deg,#7dffb0aa,#39d97e99); border-left:3px solid #eafff3; border-right:3px solid #eafff3; border-radius:8px; box-shadow:0 0 14px #4dff9a66; }
     #fishIcon { position:absolute; left:50%; top:50%; width:64px; height:38px; transform:translate(-50%,-50%); filter:drop-shadow(0 3px 3px #063a); will-change:left,transform; }
     #fishIcon svg { width:100%; height:100%; animation:wag .22s ease-in-out infinite alternate; transform-origin:20% 50%; }
+    #fishIcon.creature-icon { display:grid; place-items:center; font-size:30px; line-height:1; }
     #fishIcon.slash-hit { z-index:3; animation:slashFishHit .34s ease-out; }
     #fishIcon.slash-hit::after { content:""; position:absolute; z-index:2; left:-8%; top:47%; width:116%; height:5px; border-radius:99px; background:linear-gradient(90deg,transparent 0%,#fff 22%,#baffff 48%,#fff 72%,transparent 100%); box-shadow:0 0 7px 2px #57f5ff,0 0 16px 4px #f4ffff; transform:rotate(-35deg) scaleX(0); animation:slashSwipe .34s cubic-bezier(.15,.75,.3,1) both; pointer-events:none; }
     #fishIcon.slash-hit svg { filter:brightness(1.7) drop-shadow(0 0 5px #fff); }
@@ -211,6 +212,25 @@
     #perfectTag { position:absolute; left:50%; top:-8px; transform:translate(-50%,-100%) scale(.7); background:#ffc94a; color:#5a3b00; border:3px solid #fff; border-radius:99px; padding:4px 12px; font-size:13px; font-weight:900; opacity:0; transition:.12s; text-shadow:none; white-space:nowrap; }
     #perfectTag.show { opacity:1; transform:translate(-50%,-100%) scale(1); }
     #reelHint { margin-top:9px; text-align:center; font-size:11px; font-weight:900; line-height:1.45; background:#123a5ec9; border-radius:10px; padding:6px 4px; }
+
+    /* ---------- Net scooping minigame ---------- */
+    #netGame { position:fixed; inset:0; z-index:35; display:grid; place-items:center; padding:18px; background:#09243dcc; opacity:0; visibility:hidden; pointer-events:none; transition:.18s; text-shadow:none; }
+    #netGame.show { opacity:1; visibility:visible; pointer-events:auto; }
+    .net-card { width:min(440px,100%); border:4px solid #e8fbf2; border-radius:22px; background:linear-gradient(155deg,#fffdf0,#e5f7ed); color:#174c65; padding:20px; box-shadow:0 18px 55px #001c3d88; text-align:center; }
+    .net-card h2 { margin:0 0 5px; font-size:23px; }
+    #netTimer { display:inline-block; margin:4px 0 12px; border-radius:99px; padding:4px 12px; background:#174c76; color:white; font-size:13px; font-weight:900; }
+    .net-lane { position:relative; height:100px; overflow:hidden; border:3px solid #b9e6d9; border-radius:16px; background:linear-gradient(180deg,#b9eff0,#4eb7c5); box-shadow:inset 0 0 18px #247d9680; }
+    .net-lane::before,.net-lane::after { content:""; position:absolute; left:0; right:0; height:2px; background:#ffffff75; }
+    .net-lane::before { top:25%; }.net-lane::after { bottom:25%; }
+    #netTarget { position:absolute; left:5%; top:50%; transform:translate(-50%,-50%); font-size:38px; line-height:1; filter:drop-shadow(0 3px 2px #174c7666); will-change:left; }
+    #netTarget.flip { transform:translate(-50%,-50%) scaleX(-1); }
+    .net-scoop-zone { position:absolute; left:50%; top:8px; bottom:8px; width:27%; transform:translateX(-50%); border:3px solid #fff4b1; border-radius:13px; background:#fff3a455; box-shadow:0 0 16px #fff7; }
+    .net-scoop-zone span { position:absolute; left:50%; bottom:3px; transform:translateX(-50%); font-size:22px; }
+    #netMessage { min-height:20px; margin:10px 0 12px; color:#52747c; font-size:13px; font-weight:800; }
+    #scoopBtn { width:100%; min-height:52px; border:0; border-radius:13px; background:linear-gradient(145deg,#ffc94a,#ff9e43); color:#573900; font-size:17px; font-weight:1000; box-shadow:0 5px 0 #c97932; cursor:pointer; touch-action:manipulation; }
+    #scoopBtn:active { transform:translateY(3px); box-shadow:0 2px 0 #c97932; }
+    #scoopBtn:disabled { filter:grayscale(.45); cursor:default; }
+    @media(max-width:700px){ .net-card{padding:16px}.net-lane{height:88px} }
 
     /* ---------- HOLD pad (touch / mouse) ---------- */
     #holdPad { position:absolute; left:50%; bottom:74px; transform:translateX(-50%); width:60px; height:60px; border-radius:50%; border:3px solid #bffff0; background:linear-gradient(145deg,#58d9a8,#1f9e9a); color:white; font-size:21px; font-weight:900; box-shadow:0 8px 22px #0006; display:none; pointer-events:auto; touch-action:none; }
@@ -275,6 +295,19 @@
 
     <div id="bitePrompt"><div class="bang">!</div><div>HOOK!<br><small style="font-size:12px">TAP / CLICK / SPACE</small></div></div>
 
+    <div id="netGame" role="dialog" aria-modal="true" aria-labelledby="netTitle">
+      <div class="net-card">
+        <h2 id="netTitle">🥅 Scoop the tiny fish!</h2>
+        <div id="netTimer" aria-live="off">8.0s</div>
+        <div class="net-lane" aria-label="A fish swims past the net scoop zone">
+          <div class="net-scoop-zone"><span>🥅</span></div>
+          <div id="netTarget" aria-hidden="true">🐟</div>
+        </div>
+        <div id="netMessage" aria-live="polite">Tap SCOOP when the fish reaches the net.</div>
+        <button id="scoopBtn" type="button">SCOOP!</button>
+      </div>
+    </div>
+
     <div id="reelGame">
       <div id="reelBang" class="rarity-common" aria-label="Common rarity">!</div>
       <div id="reelSpecies">🐟 Bluegill</div>
@@ -321,6 +354,7 @@ const rand=(a,b)=>a+Math.random()*(b-a);
 let coins=240,level=1,xp=0;
 let rod=4; // Bamboo is the starting rod; rod IDs match rodStats
 let traps=0, netCooldown=0, trapTimer=18;
+let netGameActive=false, netGameTime=0, netFishPos=.05, netFishDirection=1;
 // speed = cruise speed (track/sec), dart = burst strength, dartGap = sec between darts,
 // zone = catch-zone height (fraction of track), weight = kg range, w = rarity weight
 const tinyFish=[
@@ -329,15 +363,18 @@ const tinyFish=[
   {name:'Silver Fry',emoji:'🐟', value:12, color:'#c7edf2', rarity:'Common', weight:[.04,.18], w:17},
 ];
 const fishTypes=[
-  {name:'Brook Trout', emoji:'🐟', value:62, color:'#79aeb0', rarity:'Common', speed:.42, dart:1.25, dartGap:2.1, zone:.22, weight:[2.0,7.5], w:35},
-  {name:'Rainbow Trout', emoji:'🐟', value:78, color:'#e1a56f', rarity:'Uncommon', speed:.46, dart:1.45, dartGap:1.9, zone:.20, weight:[3.0,9.5], w:24},
-  {name:'Bluefin Tuna', emoji:'🐟', value:105, color:'#3f78a8', rarity:'Rare', speed:.52, dart:1.7, dartGap:1.7, zone:.18, weight:[45,180], w:17},
-  {name:'Golden Tuna', emoji:'🐠', value:150, color:'#f5b84b', rarity:'Epic', speed:.58, dart:2.0, dartGap:1.5, zone:.16, weight:[70,220], w:10},
-  {name:'Sunscale Marlin', emoji:'🐡', value:230, color:'#f5d35b', rarity:'Legendary', speed:.62, dart:2.2, dartGap:1.4, zone:.15, weight:[90,260], w:6},
-  {name:'Abyssal Angler', emoji:'🐟', value:340, color:'#8754c7', rarity:'Mythical', speed:.68, dart:2.45, dartGap:1.25, zone:.14, weight:[35,140], w:3},
-  {name:'Phantom Eel', emoji:'🐍', value:500, color:'#a86bea', rarity:'Exotic', speed:.72, dart:2.7, dartGap:1.1, zone:.13, weight:[12,80], w:2},
-  {name:'Prism Koi', emoji:'🐠', value:800, color:'#ff76bd', rarity:'Rainbow', speed:.77, dart:2.9, dartGap:1.0, zone:.12, weight:[8,60], w:1.5},
-  {name:'The Nameless', emoji:'🦈', value:1500, color:'#202532', rarity:'Secret', speed:.83, dart:3.2, dartGap:.9, zone:.11, weight:[180,900], w:1.5},
+  {name:'Brook Trout', emoji:'🐟', value:62, color:'#79aeb0', rarity:'Common', speed:.34, dart:1.25, dartGap:2.1, zone:.22, weight:[2.0,7.5], w:35},
+  {name:'Rainbow Trout', emoji:'🐟', value:78, color:'#e1a56f', rarity:'Uncommon', speed:.37, dart:1.45, dartGap:1.9, zone:.20, weight:[3.0,9.5], w:24},
+  {name:'Bluefin Tuna', emoji:'🐟', value:105, color:'#3f78a8', rarity:'Rare', speed:.46, dart:1.85, dartGap:1.5, zone:.16, weight:[45,180], w:17},
+  {name:'Golden Tuna', emoji:'🐠', value:150, color:'#f5b84b', rarity:'Epic', speed:.62, dart:2.2, dartGap:1.35, zone:.145, weight:[70,220], w:10},
+  {name:'Sunscale Marlin', emoji:'🐡', value:230, color:'#f5d35b', rarity:'Legendary', speed:.67, dart:2.4, dartGap:1.25, zone:.14, weight:[90,260], w:6},
+  {name:'Abyssal Angler', emoji:'🐟', value:340, color:'#8754c7', rarity:'Mythical', speed:.73, dart:2.7, dartGap:1.1, zone:.12, weight:[35,140], w:3},
+  {name:'Phantom Eel', emoji:'🐍', value:500, color:'#a86bea', rarity:'Exotic', speed:.77, dart:2.9, dartGap:1.0, zone:.11, weight:[12,80], w:2},
+  {name:'Prism Koi', emoji:'🐠', value:800, color:'#ff76bd', rarity:'Rainbow', speed:.82, dart:3.15, dartGap:.9, zone:.10, weight:[8,60], w:1.5},
+  {name:'The Nameless', emoji:'🦈', value:1500, color:'#202532', rarity:'Secret', speed:.88, dart:3.5, dartGap:.8, zone:.09, weight:[180,900], w:1.5},
+  {name:'Shore Crab', emoji:'🦀', kind:'creature', value:72, color:'#e97950', rarity:'Uncommon', speed:.47, dart:1.8, dartGap:1.55, zone:.17, weight:[.2,1.1], w:3.5},
+  {name:'Tidepool Snail', emoji:'🐌', kind:'creature', value:125, color:'#a77e59', rarity:'Rare', speed:.54, dart:2.15, dartGap:1.35, zone:.145, weight:[.05,.35], w:2},
+  {name:'Pearl Oyster', emoji:'🦪', kind:'creature', value:210, color:'#b6c8d6', rarity:'Epic', speed:.63, dart:2.5, dartGap:1.15, zone:.12, weight:[.3,2], w:1.2},
 ];
 const rarityClass=rarity=>'rarity-'+String(rarity).toLowerCase().replace(/[^a-z]+/g,'-');
 const rarityRank={Common:1,Uncommon:2,Rare:3,Epic:4,Legendary:5,Mythical:6,Exotic:7,Rainbow:8,Secret:9};
@@ -599,8 +636,10 @@ function hookFish(){
   bang.textContent='!';
   const fishIcon=$('fishIcon');
   fishIcon.classList.remove('slash-hit');
+  fishIcon.classList.toggle('creature-icon',catchFish.kind==='creature');
   clearTimeout(fishIcon.slashAnimationTimer);
-  fishIcon.innerHTML=fishSVG('#9ca5a8',catchFish.name);
+  if(catchFish.kind==='creature')fishIcon.textContent=catchFish.emoji;
+  else fishIcon.innerHTML=fishSVG('#9ca5a8',catchFish.name);
   $('reelGame').classList.remove('playing');
   $('reelGame').classList.add('show','intro');
   $('holdPad').classList.add('show');
@@ -630,7 +669,7 @@ function pickTinyFish(){
   return tinyFish[0];
 }
 function catchTinyFish(source='Net'){
-  if(gameState!=='idle'){
+  if(gameState!=='idle'||netGameActive){
     toast('Finish fishing first!');return;
   }
   const base=pickTinyFish(), mutation=rollMutation();
@@ -643,6 +682,48 @@ function catchTinyFish(source='Net'){
   updateHud(); sfxCatch(); spawnSplash(W*.33,H*.68,18);
   toast(`${fish.emoji} ${source} caught ${fish.name}! +🪙${fish.value}${questMsg?' · '+questMsg:''}`);
 }
+function finishNetGame(success){
+  if(!netGameActive)return;
+  netGameActive=false;
+  netCooldown=3;
+  $('netGame').classList.remove('show');
+  if(success){
+    $('netMessage').textContent='Nice scoop!';
+    catchTinyFish('Net');
+  }else{
+    toast('The tiny fish slipped away! Try another scoop.');
+    $('netBtn').focus({preventScroll:true});
+  }
+}
+function updateNetGame(dt){
+  if(!netGameActive)return;
+  netGameTime-=dt;
+  netFishPos+=netFishDirection*dt*.34;
+  if(netFishPos>=.95){netFishPos=.95;netFishDirection=-1;}
+  else if(netFishPos<=.05){netFishPos=.05;netFishDirection=1;}
+  $('netTarget').style.left=(netFishPos*100)+'%';
+  $('netTarget').classList.toggle('flip',netFishDirection<0);
+  $('netTimer').textContent=Math.max(0,netGameTime).toFixed(1)+'s';
+  if(netGameTime<=0)finishNetGame(false);
+}
+function startNetGame(){
+  if(currentLocation==='town'){toast('No fishing in Goose Town');return;}
+  if(gameState!=='idle'||netGameActive){toast('Finish fishing first! 🎣');return;}
+  if(document.querySelector('.panel.open')){toast('Close the open panel before using the net');return;}
+  if(netCooldown>0){toast(`Net ready in ${Math.ceil(netCooldown)}s`);return;}
+  netGameActive=true;netGameTime=8;netFishPos=.05;netFishDirection=1;
+  $('netTimer').textContent='8.0s';
+  $('netMessage').textContent='Tap SCOOP when the fish reaches the net.';
+  $('netTarget').style.left='5%';
+  $('netTarget').classList.remove('flip');
+  $('netGame').classList.add('show');
+  $('scoopBtn').focus({preventScroll:true});
+}
+$('scoopBtn').addEventListener('click',()=>{
+  if(!netGameActive)return;
+  if(Math.abs(netFishPos-.5)<=.135)finishNetGame(true);
+  else $('netMessage').textContent=netFishPos<.365?'Too early — wait for it!':'Too late — watch for the next pass!';
+});
 function escapeFish(reason){
   gameState='escaped'; stateT=0;
   const s=bobberSpot(); spawnSplash(s.x+(Math.random()<.5?-30:30),s.y,16); spawnRipple(s.x,s.y,2);
@@ -806,7 +887,8 @@ function spawnRipple(x,y,n){ for(let i=0;i<n;i++) ripples.push({x,y,r:6+i*8,t:-i
 function update(dt,t){
   stateT+=dt;
   netCooldown=Math.max(0,netCooldown-dt);
-  if(traps>0){
+  if(netGameActive)updateNetGame(dt);
+  if(traps>0&&!netGameActive){
     trapTimer-=dt;
     if(trapTimer<=0){trapTimer=18;catchTinyFish('Trap');}
   }
@@ -1393,6 +1475,7 @@ $('catchCard').addEventListener('click',e=>{if(e.target!==$('catchContinue'))con
 const castBtn=$('castBtn');
 
 function cancelFishingForLocation(){
+  if(netGameActive){finishNetGame(false);return;}
   if(gameState==='idle') return;
   cancelLine();
 }
@@ -1418,7 +1501,7 @@ function updateLocationUi(){
 
 function travelTo(location){
   if(location!== 'ocean'&&location!== 'town') return;
-  if(gameState!=='idle'){toast('Finish fishing first! 🎣');return;}
+  if(gameState!=='idle'||netGameActive){toast('Finish fishing first! 🎣');return;}
   currentLocation=location;
   closeAllPanels();
   updateLocationUi();
@@ -1445,15 +1528,11 @@ function renderTownQuests(){
 }
 castBtn.onclick=()=>{
   if(currentLocation==='town'){toast('No fishing in Goose Town');return;}
+  if(netGameActive){toast('Finish the net scoop first!');return;}
   if(gameState==='idle') startCast();
   else if(gameState==='casting'||gameState==='waiting'||gameState==='bite'||gameState==='reel') cancelLine();
 };
-$('netBtn').onclick=()=>{
-  if(currentLocation==='town'){toast('No fishing in Goose Town');return;}
-  if(netCooldown>0){toast(`Net ready in ${Math.ceil(netCooldown)}s`);return;}
-  netCooldown=3;
-  catchTinyFish('Net');
-};
+$('netBtn').onclick=startNetGame;
 $('trapBtn').onclick=()=>{
   if(currentLocation==='town'){toast('No fishing in Goose Town');return;}
   if(traps===0){toast('Visit the Goose Town stallkeeper for a fish trap 🪤');}
@@ -1490,6 +1569,7 @@ canvas.addEventListener('pointerdown',e=>{
 $('bitePrompt').addEventListener('pointerdown',e=>{e.stopPropagation();hookFish();});
 addEventListener('pointerup',()=>{ if(heldSrc.pointer) setPointerHeld(false); });
 addEventListener('keydown',e=>{
+  if(netGameActive)return;
   if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){
     e.preventDefault();
     if(gameState==='bite') hookFish();
@@ -1511,7 +1591,7 @@ $('jigBtn').addEventListener('click',e=>{
 });
 
 function openPanel(id){
-  if(gameState!=='idle'){ toast('Finish fishing first! 🎣'); return; }
+  if(gameState!=='idle'||netGameActive){ toast('Finish fishing first! 🎣'); return; }
   if(id==='inventory') renderCollection();
   if(id==='shop') renderShop();
   if(id==='quest') renderTownQuests();
