@@ -284,7 +284,7 @@
     <div class="controls"><button id="castBtn" class="btn cast" aria-label="Cast" title="Cast">🎣</button><button id="netBtn" class="btn" title="Catch a tiny fish with a net">🥅 Net</button></div>
     <div class="location-bar"><button id="mapBtn" class="location-pill" title="Open map">🗺️ Map</button><div id="locationName" class="location-pill">🌊 Ocean</div></div>
     <button id="npcPrompt" type="button"></button>
-    <div class="right-controls"><button id="trapBtn" class="btn iconbtn" title="Fish trap status">🪤</button><button id="soundBtn" class="btn iconbtn" title="Sound">🔊</button><button id="settingsBtn" class="btn iconbtn" title="Settings" aria-label="Open settings">⚙️</button></div>
+    <div class="right-controls"><button id="trapBtn" class="btn iconbtn" title="Fish trap status">🪤</button><button id="inventoryBtn" class="btn iconbtn" title="Open inventory" aria-label="Open inventory">🎒</button><button id="soundBtn" class="btn iconbtn" title="Sound">🔊</button><button id="settingsBtn" class="btn iconbtn" title="Settings" aria-label="Open settings">⚙️</button></div>
     <div id="toast" class="toast"></div>
     <div id="hint">🎣 Press <b>CAST</b> — you're fishing in first person!</div>
     <div id="lureHud" role="group" aria-label="Lure charge">
@@ -1756,6 +1756,7 @@ function openPanel(id){
 }
 
 $('mapBtn').onclick=()=>openPanel('map');
+$('inventoryBtn').onclick=()=>openPanel('inventory');
 document.querySelectorAll('[data-location]').forEach(button=>button.onclick=()=>travelTo(button.dataset.location));
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.parentElement.classList.remove('open'));
 $('soundBtn').onclick=()=>{muted=!muted;$('soundBtn').textContent=muted?'🔇':'🔊';if(!muted)tone(880,.12,'sine',.06);};
