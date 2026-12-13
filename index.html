@@ -55,7 +55,7 @@
     .shop-panel { width:min(820px,calc(100% - 28px)); height:min(620px,calc(100% - 100px)); max-height:calc(100% - 100px); overflow:hidden; }
     .shop-panel h2 { margin-bottom:5px; }
     .panel-intro { margin:0 0 10px; color:#66808c; font-size:13px; }
-    #shopGrid { height:calc(100% - 72px); min-height:0; }
+    #shopGrid { height:calc(100% - 52px); min-height:0; }
     .shop-layout { display:grid; grid-template-columns:minmax(210px,34%) 1fr; gap:12px; height:100%; min-height:0; }
     .shop-slots { overflow:auto; display:grid; align-content:start; gap:7px; padding-right:3px; }
     .shop-slot { display:grid; grid-template-columns:82px 1fr auto; align-items:center; min-height:64px; gap:8px; width:100%; border:2px solid #d8e9df; border-radius:12px; background:#fff; padding:7px; color:var(--ink); text-align:left; cursor:pointer; }
@@ -265,7 +265,7 @@
       <button id="catchContinue" type="button" tabindex="-1">Click to continue</button>
     </div>
 
-    <div id="shop" class="panel shop-panel"><button class="close" aria-label="Close shop">×</button><h2>Goose Town Rod Shop</h2><p class="panel-intro">Select a slot to inspect stats, price, and bonuses.</p><div id="shopGrid"></div></div>
+    <div id="shop" class="panel shop-panel"><button class="close" aria-label="Close shop">×</button><h2>Goose Town Rod Shop</h2><div id="shopGrid"></div></div>
     <div id="inventory" class="panel inventory-panel"><button class="close" aria-label="Close inventory">×</button><h2 id="collectionTitle">Player Inventory</h2><div id="playerOverview"></div><div class="collection-tabs"><button id="inventoryTab" class="collection-tab active">🐟 Catches</button><button id="bestiaryTab" class="collection-tab">📖 Bestiary</button></div><div id="inventoryGrid" class="inventory-grid"></div></div>
     <div id="map" class="panel map-panel"><button class="close" aria-label="Close map">×</button><h2>Travel Map</h2><p class="panel-intro">Choose a destination.</p><div class="map-locations"><button class="map-location" data-location="ocean"><span class="map-icon">🌊</span><strong>Ocean</strong><small>Cast your line and catch fish.</small></button><button class="map-location" data-location="town"><span class="map-icon">🪿</span><strong>Goose Town</strong><small>Buy rods and traps, or take quests. No fishing here.</small></button></div></div>
     <div id="quest" class="panel quest-panel"><button class="close" aria-label="Close quests">×</button><h2>Goose Town Quests</h2><p class="panel-intro">Take a task from the town notice board.</p><div id="questList" class="quest-list"></div></div>
