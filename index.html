@@ -34,17 +34,47 @@
     .panel.open { opacity:1; visibility:visible; transform:translate(-50%,-50%) scale(1); }
     .panel h2 { margin:0 0 14px; font-size:22px; }
     .close { position:absolute; right:12px; top:10px; width:36px; height:36px; border:0; border-radius:50%; background:#e8f4ed; color:#315d68; font-size:21px; cursor:pointer; }
-    .shop-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
-    .shop-item { border:2px solid #d8e9df; border-radius:13px; padding:12px 8px; text-align:center; background:white; overflow:hidden; }
-    .rod-preview { position:relative; height:58px; margin:-4px 0 5px; border-radius:9px; background:linear-gradient(135deg,#eaf7f2,#d8ebe6); box-shadow:inset 0 0 0 1px #cfe1da; image-rendering:pixelated; }
+    .shop-panel { width:min(940px,calc(100% - 28px)); }
+    .shop-panel h2 { margin-bottom:5px; }
+    .panel-intro { margin:0 0 14px; color:#66808c; font-size:13px; }
+    .shop-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    .shop-item { position:relative; border:2px solid #d8e9df; border-radius:15px; padding:12px 10px 10px; text-align:center; background:linear-gradient(160deg,#fff 55%,#f2faf6); overflow:hidden; }
+    .shop-item.is-equipped { border-color:#f0bb48; box-shadow:inset 0 0 0 1px #f0bb4844; }
+    .rod-preview { position:relative; height:62px; margin:-3px 0 7px; border-radius:10px; background:linear-gradient(135deg,#eaf7f2,#d8ebe6); box-shadow:inset 0 0 0 1px #cfe1da; image-rendering:pixelated; overflow:hidden; }
     .rod-preview canvas { width:100%; height:100%; display:block; image-rendering:pixelated; }
     .shop-item.trap-item { background:linear-gradient(145deg,#fff,#edf6f2); }
-    .shop-item b { display:block; font-size:13px; }
-    .shop-item small { color:#66808c; }
-    .rod-stats { display:grid; gap:4px; margin:9px 0 2px; text-align:left; font-size:11px; color:#486979; }
-    .rod-stats span { display:flex; justify-content:space-between; gap:5px; }
-    .rod-stats b { color:#173d55; font-size:11px; }
-    .buy { margin-top:8px; border:0; border-radius:8px; background:#f5b74d; color:#173d55; height:32px; width:100%; font-weight:900; cursor:pointer; }
+    .shop-item .emoji { display:grid; place-items:center; height:62px; margin:-3px 0 7px; border-radius:10px; background:#eaf7f2; font-size:34px; }
+    .shop-item b { display:block; font-size:14px; }
+    .shop-item small { color:#66808c; line-height:1.35; }
+    .shop-item .rod-rank { display:inline-block; margin-top:4px; color:#397283; font-weight:900; }
+    .item-status { position:absolute; top:8px; right:8px; z-index:1; border-radius:99px; padding:4px 7px; background:#e4f4ed; color:#276b54; font-size:9px; font-weight:1000; text-transform:uppercase; letter-spacing:.4px; }
+    .item-status.equipped { background:#fff0c1; color:#855900; }
+    .rod-stats { display:grid; gap:5px; margin:10px 0 2px; text-align:left; font-size:11px; color:#486979; }
+    .rod-stats span { display:flex; justify-content:space-between; gap:5px; border-bottom:1px solid #edf2ef; padding-bottom:3px; }
+    .rod-stats b { color:#173d55; font-size:11px; white-space:nowrap; }
+    .buy { margin-top:9px; border:0; border-radius:9px; background:#f5b74d; color:#173d55; min-height:35px; width:100%; font-weight:900; cursor:pointer; }
+    .buy:hover { filter:brightness(.97); }
+    .inventory-panel { width:min(900px,calc(100% - 28px)); }
+    .inventory-panel h2 { margin-bottom:12px; }
+    .overview-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-bottom:12px; }
+    .overview-stat { min-height:72px; border:2px solid #dcece3; border-radius:13px; background:linear-gradient(145deg,#fff,#f3faf6); padding:10px 12px; }
+    .overview-stat small { display:block; color:#6b8790; font-size:10px; font-weight:900; letter-spacing:.7px; text-transform:uppercase; }
+    .overview-stat strong { display:block; margin-top:4px; color:#174c76; font-size:20px; line-height:1.1; }
+    .overview-stat .xp-track { height:6px; margin-top:7px; border-radius:99px; background:#dce9e5; overflow:hidden; }
+    .overview-stat .xp-track i { display:block; height:100%; background:linear-gradient(90deg,#58d9a8,#ffe16a); }
+    .overview-details { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+    .overview-block { min-width:0; border:2px solid #dcece3; border-radius:14px; background:white; padding:11px 12px; }
+    .overview-block h3 { margin:0 0 8px; color:#315d68; font-size:12px; letter-spacing:.6px; text-transform:uppercase; }
+    .equipped-summary { display:flex; align-items:center; gap:10px; }
+    .equipped-summary .rod-preview { flex:0 0 125px; width:125px; height:48px; margin:0; }
+    .equipped-summary strong,.equipped-summary small { display:block; }
+    .equipped-summary small { margin-top:3px; color:#66808c; font-size:11px; }
+    .owned-rods { display:flex; flex-wrap:wrap; gap:6px; }
+    .owned-rod { display:flex; align-items:center; gap:5px; padding:4px 7px 4px 4px; border:1px solid #d8e9df; border-radius:9px; background:#f8fcf9; color:#315d68; font-size:11px; font-weight:900; cursor:pointer; }
+    .owned-rod.active { border-color:#e8b63b; background:#fff5d5; color:#704e00; }
+    .owned-rod canvas { width:43px; height:20px; image-rendering:pixelated; }
+    .overview-note { margin:8px 0 0; color:#708891; font-size:10px; }
+    .inventory-panel .collection-tabs { margin:0 0 10px; }
     #lureHud { position:absolute; right:22px; top:72px; width:124px; padding:8px 10px; border:2px solid #eafcff; border-radius:12px; background:#123a5eeb; box-shadow:0 6px 18px #0005; text-align:right; display:none; }
     #lureHud.show { display:block; }
     #lureHeading { display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:900; margin-bottom:6px; }
@@ -131,7 +161,8 @@
       .stats{gap:5px}.stat{min-width:68px;height:36px;font-size:13px}
       .topbar{left:10px;right:10px}.controls{left:10px;bottom:10px;gap:6px}.right-controls{right:10px;bottom:10px;display:flex;flex-direction:row;gap:6px}
       .btn{min-width:44px}.cast{width:44px;height:44px;padding:0;font-size:18px}.controls .btn:not(.cast){width:44px;height:48px;padding:0}.iconbtn{width:44px;height:44px;padding:0;font-size:18px}
-      .shop-grid{grid-template-columns:repeat(2,1fr)}.inventory-grid{grid-template-columns:repeat(3,1fr)}
+      .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.shop-item{padding:10px 7px}.inventory-grid{grid-template-columns:repeat(3,1fr)}
+      .overview-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.overview-stat{min-height:64px;padding:8px}.overview-stat strong{font-size:18px}.overview-details{gap:7px}.overview-block{padding:9px}.equipped-summary .rod-preview{flex-basis:90px;width:90px}
       #reelGame{width:calc(100% - 28px)} #track{height:78px;min-height:68px} #fishIcon{width:54px;height:32px}
       #bitePrompt{left:36%;font-size:16px;padding:8px 13px 8px 9px}
       #hint{display:none}
@@ -190,8 +221,8 @@
       <button id="catchContinue" type="button" tabindex="-1">Click to continue</button>
     </div>
 
-    <div id="shop" class="panel"><button class="close">×</button><h2>Harbor Shop</h2><div class="shop-grid" id="shopGrid"></div></div>
-    <div id="inventory" class="panel"><button class="close">×</button><h2 id="collectionTitle">Catch Collection</h2><div class="collection-tabs"><button id="inventoryTab" class="collection-tab active">🎒 Inventory</button><button id="bestiaryTab" class="collection-tab">📖 Bestiary</button></div><div id="inventoryGrid" class="inventory-grid"></div></div>
+    <div id="shop" class="panel shop-panel"><button class="close" aria-label="Close shop">×</button><h2>Harbor Shop</h2><p class="panel-intro">Choose a rod for your style, or stock up on a helpful fish trap.</p><div class="shop-grid" id="shopGrid"></div></div>
+    <div id="inventory" class="panel inventory-panel"><button class="close" aria-label="Close inventory">×</button><h2 id="collectionTitle">Player Inventory</h2><div id="playerOverview"></div><div class="collection-tabs"><button id="inventoryTab" class="collection-tab active">🐟 Catches</button><button id="bestiaryTab" class="collection-tab">📖 Bestiary</button></div><div id="inventoryGrid" class="inventory-grid"></div></div>
   </div>
 <script>
 "use strict";
@@ -1019,16 +1050,18 @@ function updateHud(){
   $('coins').textContent=coins; $('level').textContent=level;
   $('questNum').textContent=quest+'/'+QUEST_GOAL;
   $('questFill').style.width=Math.min(100,quest/QUEST_GOAL*100)+'%';
+  if($('playerOverview')) renderPlayerOverview();
   renderCollection();
 }
 function renderShop(){
   $('shopGrid').innerHTML=shopItems.map((it,i)=>{
     const rs=it.trap?null:rodStats[it.level];
     const stats=rs?`<div class="rod-stats"><span>Resilience <b>${Math.round(rs.resilience*100)}%</b></span><span>Control <b>${Math.round(rs.control*100)}%</b></span><span>Luck <b>+${Math.round(rs.luck*100)}%</b></span><span>Weight limit <b>${rs.weightLimit} kg</b></span></div>`:'';
-    const owned=ownedRods.has(it.level);
+    const owned=rs&&ownedRods.has(it.level),equipped=rs&&rod===it.level;
     const preview=it.trap?`<div class="emoji" aria-label="Fish trap">🪤</div>`:`<div class="rod-preview"><canvas width="160" height="58" data-rod-preview="${it.level}" aria-label="${it.name} pixel-art preview"></canvas></div>`;
-    return `<div class="shop-item${it.trap?' trap-item':''}">${preview}<b>${it.name}</b><small>${it.note}</small><br>${it.trap?'':`<small>${rs.name} rod · Rank ${it.level}</small>`}${stats}
-    <button class="buy" data-i="${i}">${it.trap?'🪙 '+it.price:(rod===it.level?'✓ Equipped':owned?'Equip':'🪙 '+it.price)}</button></div>`;
+    const status=rs&&owned?`<span class="item-status${equipped?' equipped':''}">${equipped?'Equipped':'Owned'}</span>`:'';
+    return `<div class="shop-item${it.trap?' trap-item':''}${equipped?' is-equipped':''}">${status}${preview}<b>${it.name}</b><small>${it.note}</small><br>${rs?`<small class="rod-rank">${rs.name} rod · Rank ${it.level}</small>`:''}${stats}
+      <button class="buy" data-i="${i}">${it.trap?'🪙 '+it.price:(equipped?'✓ Equipped':owned?'Equip':'🪙 '+it.price)}</button></div>`;
   }).join('');
   document.querySelectorAll('[data-rod-preview]').forEach(canvas=>drawPixelRodPreview(canvas,+canvas.dataset.rodPreview));
   document.querySelectorAll('.buy').forEach(b=>b.onclick=()=>{
@@ -1039,10 +1072,38 @@ function renderShop(){
       return;
     }
     if(ownedRods.has(it.level)){
-      rod=it.level;renderShop();toast(it.name+` equipped — ${rodStats[rod].weightLimit} kg limit!`);return;
+      rod=it.level;renderShop();updateHud();toast(it.name+` equipped — ${rodStats[rod].weightLimit} kg limit!`);return;
     }
     if(coins>=it.price){coins-=it.price;ownedRods.add(it.level);rod=it.level;renderShop();updateHud();toast(it.name+` equipped — ${rodStats[rod].weightLimit} kg limit!`);}
     else toast('Not enough coins');
+  });
+}
+function renderPlayerOverview(){
+  const speciesCount=new Set(caught.map(f=>f.name)).size;
+  const catalog=[...tinyFish,...fishTypes];
+  const totalValue=caught.reduce((sum,f)=>sum+(f.value||0),0);
+  const totalWeight=caught.reduce((sum,f)=>sum+(f.weight||0),0);
+  const rs=rodStats[rod];
+  $('playerOverview').innerHTML=`
+    <div class="overview-stats">
+      <div class="overview-stat"><small>🪙 Coins</small><strong>${coins.toLocaleString()}</strong></div>
+      <div class="overview-stat"><small>🌟 Level</small><strong>${level}</strong><div class="xp-track" role="progressbar" aria-label="Experience to next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${xp}"><i style="width:${Math.min(100,xp)}%"></i></div><small>${xp}/100 XP to next level</small></div>
+      <div class="overview-stat"><small>🐟 Fish caught</small><strong>${caught.length}</strong></div>
+      <div class="overview-stat"><small>📖 Species found</small><strong>${speciesCount} / ${catalog.length}</strong></div>
+      <div class="overview-stat"><small>💰 Catch value</small><strong>${totalValue.toLocaleString()} coins</strong></div>
+      <div class="overview-stat"><small>⚖️ Total weight</small><strong>${totalWeight.toFixed(1)} kg</strong></div>
+    </div>
+    <div class="overview-details">
+      <section class="overview-block"><h3>Currently equipped</h3><div class="equipped-summary"><div class="rod-preview"><canvas width="160" height="58" data-rod-preview="${rod}" aria-label="${rs.name} rod preview"></canvas></div><div><strong>${rs.name} Rod</strong><small>Limit ${rs.weightLimit} kg · Control +${Math.round(rs.control*100)}%</small><small>Resilience +${Math.round(rs.resilience*100)}% · Luck +${Math.round(rs.luck*100)}%</small></div></div></section>
+      <section class="overview-block"><h3>Owned rods · ${ownedRods.size}</h3><div class="owned-rods">${[...ownedRods].sort((a,b)=>a-b).map(id=>`<button class="owned-rod${id===rod?' active':''}" data-equip-rod="${id}" title="Equip ${rodStats[id].name} Rod"><canvas width="86" height="40" data-rod-preview="${id}" aria-hidden="true"></canvas><span>${rodStats[id].name}${id===rod?' ✓':''}</span></button>`).join('')}</div><p class="overview-note">Select an owned rod to equip it.</p></section>
+      <section class="overview-block"><h3>Fish traps</h3><div class="equipped-summary"><strong style="font-size:20px">🪤 ${traps} active</strong><small>${traps?`Next catch in about ${Math.ceil(trapTimer)} sec`:'No traps set — visit the Harbor Shop'}</small></div></section>
+      <section class="overview-block"><h3>Collection record</h3><div class="equipped-summary"><strong style="font-size:16px">${caught.length?`${caught.length} catch${caught.length===1?'':'es'} logged`:'No catches yet'}</strong><small>${speciesCount?`${speciesCount} unique species · ${catalog.length-speciesCount} still undiscovered`:'Cast a line or use a net to start your collection'}</small></div></section>
+    </div>`;
+  document.querySelectorAll('#playerOverview [data-rod-preview]').forEach(canvas=>drawPixelRodPreview(canvas,+canvas.dataset.rodPreview));
+  document.querySelectorAll('#playerOverview [data-equip-rod]').forEach(button=>button.onclick=()=>{
+    const id=+button.dataset.equipRod;
+    if(!ownedRods.has(id)) return;
+    rod=id;renderShop();renderCollection();renderPlayerOverview();toast(`${rodStats[rod].name} Rod equipped — ${rodStats[rod].weightLimit} kg limit!`);
   });
 }
 function renderInventory(){
@@ -1068,7 +1129,8 @@ let collectionView='inventory';
 function renderCollection(){
   $('inventoryTab').classList.toggle('active',collectionView==='inventory');
   $('bestiaryTab').classList.toggle('active',collectionView==='bestiary');
-  $('collectionTitle').textContent=collectionView==='inventory'?'Catch Collection':'Fish Bestiary';
+  $('collectionTitle').textContent=collectionView==='inventory'?'Player Inventory':'Fish Bestiary';
+  if($('playerOverview')) renderPlayerOverview();
   if(collectionView==='bestiary') renderBestiary(); else renderInventory();
 }
 $('inventoryTab').onclick=()=>{collectionView='inventory';renderCollection();};
@@ -1137,6 +1199,7 @@ $('jigBtn').addEventListener('click',e=>{
 function openPanel(id){
   if(gameState!=='idle'){ toast('Finish fishing first! 🎣'); return; }
   if(id==='inventory') renderCollection();
+  if(id==='shop') renderShop();
   $(id).classList.add('open');
 }
 $('shopBtn').onclick=()=>openPanel('shop');
