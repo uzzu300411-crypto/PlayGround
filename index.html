@@ -1159,45 +1159,71 @@ function drawScene(t){
 
   if(currentLocation==='town'){ drawTownScene(t); ctx.restore(); return; }
 
-  // sky
+  // Each fishing map gets its own sky, coastline and water palette.
+  const tidepool=currentLocation==='tidepool', graveyard=currentLocation==='graveyard';
   const sky=ctx.createLinearGradient(0,0,0,hy);
-  sky.addColorStop(0,'#6ecfe0');sky.addColorStop(.65,'#bfe9da');sky.addColorStop(1,'#f2e7b8');
+  if(graveyard){sky.addColorStop(0,'#182c50');sky.addColorStop(.62,'#465b78');sky.addColorStop(1,'#84909b');}
+  else if(tidepool){sky.addColorStop(0,'#54c9e6');sky.addColorStop(.62,'#b9eddf');sky.addColorStop(1,'#fff0c1');}
+  else{sky.addColorStop(0,'#6ecfe0');sky.addColorStop(.65,'#bfe9da');sky.addColorStop(1,'#f2e7b8');}
   ctx.fillStyle=sky; ctx.fillRect(-20,-20,W+40,hy+20);
-  // sun + glow
-  ctx.globalAlpha=.22;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(W*.79,H*.15,58,0,7);ctx.fill();ctx.globalAlpha=1;
-  ctx.fillStyle='#f9df91';ctx.beginPath();ctx.arc(W*.79,H*.15,36,0,7);ctx.fill();
-  // clouds (bumpy puffs, drifting)
+  // Sunlit coastal maps use a warm sun; the graveyard has a cold moon.
+  const lightX=graveyard?W*.76:W*(tidepool?.72:.79), lightY=graveyard?H*.16:H*.15;
+  ctx.globalAlpha=graveyard?.13:.22;ctx.fillStyle=graveyard?'#c4d9f4':'#fff';ctx.beginPath();ctx.arc(lightX,lightY,58,0,7);ctx.fill();ctx.globalAlpha=1;
+  ctx.fillStyle=graveyard?'#d8e5ee':tidepool?'#fff0aa':'#f9df91';ctx.beginPath();ctx.arc(lightX,lightY,graveyard?29:36,0,7);ctx.fill();
+  // Clouds drift over the open sea and tidepools; the graveyard keeps a heavy misty sky.
   [[.12,.12,1,.011],[.42,.07,.7,.007],[.66,.2,.85,.009],[.9,.1,.6,.006]].forEach(([fx,fy,s,sp],i)=>{
     const x=(((fx*W+t*sp*(W*.1)+i*173)%(W+260))-130), y=H*fy;
-    ctx.fillStyle='#ffffffcc';
+    ctx.fillStyle=graveyard?'#9caec455':tidepool?'#ffffffd9':'#ffffffcc';
     ctx.beginPath();ctx.ellipse(x,y,52*s,14*s,0,0,7);ctx.fill();
-    [[-30,2,20],[ -8,-7,26],[18,-4,22],[38,3,16]].forEach(([dx,dy,r])=>{ctx.beginPath();ctx.arc(x+dx*s,y+dy*s,r*s,0,7);ctx.fill();});
+    [[-30,2,20],[-8,-7,26],[18,-4,22],[38,3,16]].forEach(([dx,dy,r])=>{ctx.beginPath();ctx.arc(x+dx*s,y+dy*s,r*s,0,7);ctx.fill();});
   });
-  // birds
-  ctx.strokeStyle='#2c5a6b';ctx.lineWidth=2;ctx.lineCap='round';
-  for(let i=0;i<3;i++){
-    const bx=((t*(14+i*4)+i*260)%(W+120))-60, by=H*(.13+i*.045)+Math.sin(t*2+i)*4, flap=Math.sin(t*7+i*2)*4;
-    ctx.beginPath();ctx.moveTo(bx-9,by+flap);ctx.quadraticCurveTo(bx,by-4,bx+2,by);ctx.quadraticCurveTo(bx+6,by-4,bx+13,by+flap);ctx.stroke();
+  if(!graveyard){
+    ctx.strokeStyle=tidepool?'#397b77':'#2c5a6b';ctx.lineWidth=2;ctx.lineCap='round';
+    for(let i=0;i<3;i++){
+      const bx=((t*(14+i*4)+i*260)%(W+120))-60, by=H*(.13+i*.045)+Math.sin(t*2+i)*4, flap=Math.sin(t*7+i*2)*4;
+      ctx.beginPath();ctx.moveTo(bx-9,by+flap);ctx.quadraticCurveTo(bx,by-4,bx+2,by);ctx.quadraticCurveTo(bx+6,by-4,bx+13,by+flap);ctx.stroke();
+    }
   }
-  // far hills + treeline
-  ctx.fillStyle='#7aa794';ctx.beginPath();ctx.moveTo(-20,hy);
-  ctx.quadraticCurveTo(W*.16,hy-H*.085,W*.34,hy-H*.01);ctx.quadraticCurveTo(W*.52,hy-H*.07,W*.68,hy-H*.015);
-  ctx.quadraticCurveTo(W*.86,hy-H*.06,W+20,hy-H*.02);ctx.lineTo(W+20,hy);ctx.fill();
-  ctx.fillStyle='#4d8468';
-  ctx.beginPath();ctx.moveTo(-20,hy);
-  for(let x=-10;x<=W+20;x+=26){ ctx.arc(x,hy-4,13+((x*7)%9),Math.PI,0); }
-  ctx.lineTo(W+20,hy);ctx.fill();
+  // The open sea has a distant green coast; tidepools sit beneath a rocky shore.
+  if(tidepool){
+    ctx.fillStyle='#82b9a0';ctx.beginPath();ctx.moveTo(-20,hy);ctx.quadraticCurveTo(W*.14,hy-H*.10,W*.31,hy-H*.025);ctx.quadraticCurveTo(W*.55,hy-H*.13,W*.72,hy-H*.025);ctx.quadraticCurveTo(W*.88,hy-H*.08,W+20,hy-H*.02);ctx.lineTo(W+20,hy);ctx.fill();
+    ctx.fillStyle='#4d8875';ctx.beginPath();ctx.moveTo(-20,hy);ctx.quadraticCurveTo(W*.16,hy-H*.04,W*.34,hy-H*.015);ctx.quadraticCurveTo(W*.55,hy-H*.06,W*.78,hy-H*.012);ctx.lineTo(W+20,hy);ctx.fill();
+    ctx.fillStyle='#d5a77c';
+    for(let i=0;i<7;i++){const x=((i*173+W*.04)%(W+80))-40,y=hy-5+(i%3)*3,r=12+(i*7)%15;ctx.beginPath();ctx.ellipse(x,y,r*1.5,r*.7,0,0,7);ctx.fill();}
+    ctx.fillStyle='#e99c86';
+    for(let i=0;i<5;i++){const x=((i*211+W*.08)%(W+60))-30;ctx.beginPath();ctx.moveTo(x,hy+2);ctx.quadraticCurveTo(x-9,hy-24-(i%2)*9,x-3,hy-34);ctx.quadraticCurveTo(x+2,hy-22,x+5,hy-38);ctx.quadraticCurveTo(x+15,hy-18,x+7,hy+2);ctx.fill();}
+  }else if(graveyard){
+    ctx.fillStyle='#26354c';ctx.beginPath();ctx.moveTo(-20,hy);ctx.quadraticCurveTo(W*.22,hy-H*.06,W*.42,hy-H*.015);ctx.quadraticCurveTo(W*.68,hy-H*.09,W+20,hy-H*.02);ctx.lineTo(W+20,hy);ctx.fill();
+    // Broken masts and hulls silhouette the haunted horizon.
+    ctx.fillStyle='#202b3b';
+    for(const [fx,scale] of [[.18,.72],[.48,1],[.82,.8]]){
+      const x=W*fx, base=hy+2, mast=H*.19*scale;
+      ctx.beginPath();ctx.moveTo(x-W*.075*scale,base);ctx.lineTo(x-W*.055*scale,base-H*.035*scale);ctx.lineTo(x+W*.075*scale,base-H*.02*scale);ctx.lineTo(x+W*.06*scale,base);ctx.closePath();ctx.fill();
+      ctx.fillRect(x-2*scale,base-mast,4*scale,mast);
+      ctx.strokeStyle='#202b3b';ctx.lineWidth=3*scale;ctx.beginPath();ctx.moveTo(x,base-mast*.76);ctx.lineTo(x-W*.055*scale,base-mast*.45);ctx.moveTo(x,base-mast*.58);ctx.lineTo(x+W*.045*scale,base-mast*.34);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x,base-mast);ctx.lineTo(x-W*.025*scale,base-mast*.86);ctx.lineTo(x,base-mast*.72);ctx.closePath();ctx.fill();
+    }
+  }else{
+    ctx.fillStyle='#7aa794';ctx.beginPath();ctx.moveTo(-20,hy);
+    ctx.quadraticCurveTo(W*.16,hy-H*.085,W*.34,hy-H*.01);ctx.quadraticCurveTo(W*.52,hy-H*.07,W*.68,hy-H*.015);
+    ctx.quadraticCurveTo(W*.86,hy-H*.06,W+20,hy-H*.02);ctx.lineTo(W+20,hy);ctx.fill();
+    ctx.fillStyle='#4d8468';ctx.beginPath();ctx.moveTo(-20,hy);
+    for(let x=-10;x<=W+20;x+=26){ctx.arc(x,hy-4,13+((x*7)%9),Math.PI,0);}
+    ctx.lineTo(W+20,hy);ctx.fill();
+  }
 
-  // water
+  // Map-specific water colors make each destination immediately recognizable.
   const wat=ctx.createLinearGradient(0,hy,0,H);
-  wat.addColorStop(0,'#77cdd2');wat.addColorStop(.35,'#4bb5c2');wat.addColorStop(1,'#2b84a8');
-  ctx.fillStyle=wat; ctx.fillRect(-20,hy,W+40,H-hy+20);
-  // sun glitter path
-  ctx.fillStyle='#fff7c880';
+  if(graveyard){wat.addColorStop(0,'#435f78');wat.addColorStop(.35,'#24445f');wat.addColorStop(1,'#101f36');}
+  else if(tidepool){wat.addColorStop(0,'#74ded0');wat.addColorStop(.35,'#35b9b1');wat.addColorStop(1,'#197d91');}
+  else{wat.addColorStop(0,'#77cdd2');wat.addColorStop(.35,'#4bb5c2');wat.addColorStop(1,'#2b84a8');}
+  ctx.fillStyle=wat;ctx.fillRect(-20,hy,W+40,H-hy+20);
+  // Sun-road shimmer is replaced with spectral reflections at the wrecks.
+  ctx.fillStyle=graveyard?'#b9d5e980':tidepool?'#fff7c880':'#fff7c880';
   for(let i=0;i<14;i++){
-    const p=i/14, y=hy+8+Math.pow(p,1.5)*(H-hy)*.9, wdt=10+p*46;
-    const x=W*.79+Math.sin(t*1.6+i*1.7)*wdt*.7+((i*53)%40-20)*p;
-    ctx.globalAlpha=.25+((i*7)%5)*.09;
+    const p=i/14,y=hy+8+Math.pow(p,1.5)*(H-hy)*.9,wdt=10+p*46;
+    const x=lightX+Math.sin(t*1.6+i*1.7)*wdt*.7+((i*53)%40-20)*p;
+    ctx.globalAlpha=(graveyard?.10:.25)+((i*7)%5)*(graveyard?.045:.09);
     ctx.beginPath();ctx.ellipse(x,y,wdt*.4,2.2+p*2.4,0,0,7);ctx.fill();
   }
   ctx.globalAlpha=1;
