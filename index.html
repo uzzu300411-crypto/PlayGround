@@ -35,8 +35,10 @@
     .panel h2 { margin:0 0 14px; font-size:22px; }
     .close { position:absolute; right:12px; top:10px; width:36px; height:36px; border:0; border-radius:50%; background:#e8f4ed; color:#315d68; font-size:21px; cursor:pointer; }
     .shop-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
-    .shop-item { border:2px solid #d8e9df; border-radius:13px; padding:12px 8px; text-align:center; background:white; }
-    .shop-item .emoji { font-size:34px; height:44px; }
+    .shop-item { border:2px solid #d8e9df; border-radius:13px; padding:12px 8px; text-align:center; background:white; overflow:hidden; }
+    .rod-preview { position:relative; height:58px; margin:-4px 0 5px; border-radius:9px; background:linear-gradient(135deg,#eaf7f2,#d8ebe6); box-shadow:inset 0 0 0 1px #cfe1da; image-rendering:pixelated; }
+    .rod-preview canvas { width:100%; height:100%; display:block; image-rendering:pixelated; }
+    .shop-item.trap-item { background:linear-gradient(145deg,#fff,#edf6f2); }
     .shop-item b { display:block; font-size:13px; }
     .shop-item small { color:#66808c; }
     .rod-stats { display:grid; gap:4px; margin:9px 0 2px; text-align:left; font-size:11px; color:#486979; }
@@ -246,6 +248,64 @@ const rodStats={
   7:{name:'Steel',control:.06,resilience:.12,weightLimit:550,luck:.12},
   8:{name:'Golden',control:.07,resilience:.15,weightLimit:850,luck:.16},
 };
+
+// Exclusive low-resolution palettes/patterns for every rod tier.
+const rodArt={
+  1:{blank:'#8ed0dd',shade:'#4e9db1',handle:'#d8a25f',grip:'#f4d78a',reel:'#edf3ef',accent:'#fff4a8',bg:'#d9edf0'},
+  2:{blank:'#a8a58f',shade:'#6f7067',handle:'#9b6b45',grip:'#c99059',reel:'#7f8b82',accent:'#d7d4c2',bg:'#e7e4d8'},
+  3:{blank:'#ef6d67',shade:'#a83c58',handle:'#41a7a5',grip:'#77d0c9',reel:'#f4bd52',accent:'#fff0a0',bg:'#f2e2da'},
+  4:{blank:'#c8a45d',shade:'#80613b',handle:'#a96f3a',grip:'#ddb973',reel:'#46636a',accent:'#f1dc82',bg:'#ebe1bd'},
+  5:{blank:'#b9e3d7',shade:'#3d8c82',handle:'#d66d3a',grip:'#f5a45b',reel:'#e5edf0',accent:'#fff59a',bg:'#d9eee7'},
+  6:{blank:'#6f8798',shade:'#263c4c',handle:'#9eafb6',grip:'#d6e1e4',reel:'#1e2f3c',accent:'#79d7d1',bg:'#ccdce2'},
+  7:{blank:'#9daab0',shade:'#505c64',handle:'#5d6970',grip:'#cfd6d7',reel:'#3d474c',accent:'#dfe85a',bg:'#d8dedf'},
+  8:{blank:'#f2c84f',shade:'#a86f27',handle:'#d79a38',grip:'#ffe98a',reel:'#fff1a2',accent:'#fffbe1',bg:'#f1df9e'}
+};
+
+function drawPixelRodPreview(canvas,rodId){
+  const art=rodArt[rodId]||rodArt[4];
+  const c=canvas.getContext('2d');
+  c.imageSmoothingEnabled=false;
+  c.clearRect(0,0,canvas.width,canvas.height);
+  c.fillStyle=art.bg;c.fillRect(0,0,canvas.width,canvas.height);
+  // stepped sky/water-like preview background
+  c.fillStyle='#00000012';
+  for(let x=0;x<canvas.width;x+=12)c.fillRect(x,canvas.height-8-(x%24?3:7),8,3);
+
+  const sx=canvas.width/160,sy=canvas.height/58;
+  c.save();c.scale(sx,sy);
+  c.lineCap='square';
+  // handle: distinct cork bands, grips, or wrapped patterns
+  c.strokeStyle=art.handle;c.lineWidth=8;c.beginPath();c.moveTo(32,44);c.lineTo(62,34);c.stroke();
+  c.strokeStyle=art.grip;c.lineWidth=4;c.beginPath();c.moveTo(31,44);c.lineTo(62,34);c.stroke();
+  if(rodId===1||rodId===4){
+    c.fillStyle=art.shade;for(let x=35;x<58;x+=7)c.fillRect(x,34+(44-x)*.22,2,7);
+  }else if(rodId===3){
+    c.fillStyle=art.accent;for(let x=36;x<58;x+=8)c.fillRect(x,35+(44-x)*.20,5,4);
+  }else if(rodId===6||rodId===7){
+    c.fillStyle=art.accent;for(let x=36;x<58;x+=8)c.fillRect(x,35+(44-x)*.22,3,6);
+  }else if(rodId===8){
+    c.fillStyle='#fff8c3';for(let x=36;x<58;x+=6)c.fillRect(x,35+(44-x)*.22,2,7);
+  }
+
+  // stepped/tapered blank
+  c.strokeStyle=art.blank;c.lineWidth=5;c.beginPath();c.moveTo(61,34);c.lineTo(128,16);c.stroke();
+  c.strokeStyle=art.shade;c.lineWidth=2;c.beginPath();c.moveTo(63,36);c.lineTo(128,18);c.stroke();
+  c.strokeStyle=art.accent;c.lineWidth=2;c.beginPath();c.moveTo(65,32);c.lineTo(126,15);c.stroke();
+  c.strokeStyle=art.blank;c.lineWidth=2;c.beginPath();c.moveTo(128,16);c.lineTo(145,9);c.stroke();
+
+  // pixel guides
+  c.fillStyle=art.accent;
+  [79,96,112,126].forEach((x,i)=>{c.fillRect(x,29-i*3,5,3);c.fillRect(x+2,26-i*3,2,5);});
+  // reel and crank
+  c.fillStyle=art.reel;c.fillRect(54,31,18,16);c.fillStyle=art.shade;c.fillRect(58,35,10,8);
+  c.fillStyle=art.accent;c.fillRect(62,37,7,3);c.fillStyle='#263d48';c.fillRect(66,41,3,9);
+  c.restore();
+}
+
+function rodBlankPalette(id){
+  const art=rodArt[id]||rodArt[4];
+  return art;
+}
 const ownedRods=new Set([4]);
 const shopItems=[
   {name:'Training Rod',emoji:'🪄',price:90,level:1,note:'Lightweight practice rod: forgiving, but only for tiny catches'},
@@ -802,22 +862,35 @@ function rodPoints(t){
 function drawRodAndHands(t){
   const {G,T,C}=rodPoints(t);
   const pt=p=>quad(p,G,C,T);
-  // rod body (tapered, cork handle → graphite blank)
+  const art=rodBlankPalette(rod);
+  ctx.save();ctx.imageSmoothingEnabled=false;
+  // Exclusive tier textures: handle, cork/grip bands, blank, shade, and highlight.
   for(let i=0;i<14;i++){
     const p0=i/14,p1=(i+1)/14,a=pt(p0),b=pt(p1);
-    ctx.strokeStyle=p0<.22?'#b98952':(rod===8?'#c9962e':'#33566b');
-    ctx.lineWidth=lerp(10,2.4,p0);ctx.lineCap='round';
-    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+    ctx.strokeStyle=p0<.22?art.handle:(i%2===0?art.blank:art.shade);
+    ctx.lineWidth=Math.round(lerp(10,2.4,p0));ctx.lineCap='butt';
+    ctx.beginPath();ctx.moveTo(Math.round(a.x),Math.round(a.y));ctx.lineTo(Math.round(b.x),Math.round(b.y));ctx.stroke();
   }
-  // guides
-  ctx.strokeStyle='#e8c96a';ctx.lineWidth=2;
-  [.45,.63,.79,.92].forEach(p=>{const a=pt(p);ctx.beginPath();ctx.arc(a.x,a.y-3,3.4,0,7);ctx.stroke();});
+  if(rod===1||rod===4){
+    ctx.strokeStyle=art.grip;ctx.lineWidth=3;
+    [.04,.08,.12,.16,.20].forEach(p=>{const a=pt(p);ctx.beginPath();ctx.moveTo(a.x-4,a.y-5);ctx.lineTo(a.x+4,a.y+5);ctx.stroke();});
+  }else if(rod===3){
+    ctx.strokeStyle=art.accent;ctx.lineWidth=4;
+    [.04,.09,.14,.19].forEach(p=>{const a=pt(p);ctx.fillRect(Math.round(a.x)-3,Math.round(a.y)-3,6,6);});
+  }else if(rod===6||rod===7||rod===8){
+    ctx.strokeStyle=rod===8?'#fff9b0':art.accent;ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(pt(.25).x,pt(.25).y-2);ctx.lineTo(pt(.92).x,pt(.92).y-2);ctx.stroke();
+  }
+  // square, pixel-styled guides
+  ctx.strokeStyle=art.accent;ctx.lineWidth=2;
+  [.45,.63,.79,.92].forEach(p=>{const a=pt(p);ctx.fillRect(Math.round(a.x-4),Math.round(a.y-6),8,3);ctx.fillRect(Math.round(a.x-1),Math.round(a.y-4),3,7);});
+  ctx.restore();
   // reel (under the blank, near the handle)
   const rp=pt(.22), tan=pt(.25);
   ctx.save();ctx.translate(rp.x,rp.y+10);
-  ctx.fillStyle='#22343f';ctx.beginPath();ctx.arc(0,0,14,0,7);ctx.fill();
-  ctx.strokeStyle='#e8c96a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,12,0,7);ctx.stroke();
-  ctx.fillStyle='#9db8c6';ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();
+  ctx.fillStyle=art.reel;ctx.beginPath();ctx.arc(0,0,14,0,7);ctx.fill();
+  ctx.strokeStyle=art.accent;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,12,0,7);ctx.stroke();
+  ctx.fillStyle=art.shade;ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();
   const crankA=isHeld()&&gameState==='reel'?t*11:.7;
   ctx.strokeStyle='#d7e6ee';ctx.lineWidth=3.5;ctx.beginPath();
   ctx.moveTo(0,0);ctx.lineTo(Math.cos(crankA)*13,Math.sin(crankA)*13);ctx.stroke();
@@ -953,9 +1026,11 @@ function renderShop(){
     const rs=it.trap?null:rodStats[it.level];
     const stats=rs?`<div class="rod-stats"><span>Resilience <b>${Math.round(rs.resilience*100)}%</b></span><span>Control <b>${Math.round(rs.control*100)}%</b></span><span>Luck <b>+${Math.round(rs.luck*100)}%</b></span><span>Weight limit <b>${rs.weightLimit} kg</b></span></div>`:'';
     const owned=ownedRods.has(it.level);
-    return `<div class="shop-item"><div class="emoji">${it.emoji}</div><b>${it.name}</b><small>${it.note}</small><br>${it.trap?'':`<small>${rs.name} rod · Rank ${it.level}</small>`}${stats}
+    const preview=it.trap?`<div class="emoji" aria-label="Fish trap">🪤</div>`:`<div class="rod-preview"><canvas width="160" height="58" data-rod-preview="${it.level}" aria-label="${it.name} pixel-art preview"></canvas></div>`;
+    return `<div class="shop-item${it.trap?' trap-item':''}">${preview}<b>${it.name}</b><small>${it.note}</small><br>${it.trap?'':`<small>${rs.name} rod · Rank ${it.level}</small>`}${stats}
     <button class="buy" data-i="${i}">${it.trap?'🪙 '+it.price:(rod===it.level?'✓ Equipped':owned?'Equip':'🪙 '+it.price)}</button></div>`;
   }).join('');
+  document.querySelectorAll('[data-rod-preview]').forEach(canvas=>drawPixelRodPreview(canvas,+canvas.dataset.rodPreview));
   document.querySelectorAll('.buy').forEach(b=>b.onclick=()=>{
     const it=shopItems[+b.dataset.i];
     if(it.trap){
@@ -964,9 +1039,9 @@ function renderShop(){
       return;
     }
     if(ownedRods.has(it.level)){
-      rod=it.level;renderShop();toast(it.emoji+' '+it.name+` equipped — ${rodStats[rod].weightLimit} kg limit!`);return;
+      rod=it.level;renderShop();toast(it.name+` equipped — ${rodStats[rod].weightLimit} kg limit!`);return;
     }
-    if(coins>=it.price){coins-=it.price;ownedRods.add(it.level);rod=it.level;renderShop();updateHud();toast(it.emoji+' '+it.name+` equipped — ${rodStats[rod].weightLimit} kg limit!`);}
+    if(coins>=it.price){coins-=it.price;ownedRods.add(it.level);rod=it.level;renderShop();updateHud();toast(it.name+` equipped — ${rodStats[rod].weightLimit} kg limit!`);}
     else toast('Not enough coins');
   });
 }
