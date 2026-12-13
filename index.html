@@ -27,6 +27,20 @@
     .btn:active { transform:translateY(2px); }
     .cast { width:56px; background:linear-gradient(145deg,#ffb94b,#ff7b48); border-color:#ffe8a3; font-size:21px; }
     .right-controls { position:absolute; right:22px; bottom:22px; display:flex; gap:10px; pointer-events:auto; }
+    .settings-panel { width:min(420px,calc(100% - 28px)); }
+    .settings-section { border-top:1px solid #d7e5df; padding:12px 0 2px; }
+    .settings-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:8px 0; }
+    .settings-row strong { font-size:14px; }
+    .toggle-btn { border:0; border-radius:99px; background:#5aa9a2; color:#fff; padding:8px 14px; font-weight:900; cursor:pointer; }
+    .redeem-row { display:flex; gap:8px; }
+    .redeem-row input { flex:1; min-width:0; border:2px solid #b9d3cd; border-radius:10px; padding:9px 10px; color:var(--ink); background:#fff; text-transform:uppercase; }
+    .redeem-row button { border:0; border-radius:10px; background:#ffb84d; color:#6a3f00; padding:9px 12px; font-weight:900; cursor:pointer; }
+    body.dark-theme { --ink:#edf8f7; --cream:#172b3a; --gold:#ffc94a; --sea:#245a72; --coral:#ff745b; background:#0c1c29; }
+    body.dark-theme .panel,body.dark-theme #catchCard { background:#132936f5; border-color:#294657; }
+    body.dark-theme .panel-intro,body.dark-theme .shop-slot small,body.dark-theme .shop-slot .rod-bonus-summary { color:#b1c9cc; }
+    body.dark-theme .shop-slot,body.dark-theme .redeem-row input { background:#1b3543; border-color:#355c6b; color:#edf8f7; }
+    body.dark-theme .shop-slot:hover,body.dark-theme .shop-slot.selected { background:#244656; }
+    body.dark-theme .shop-slot.equipped { background:#4b3d20; }
     .location-bar { position:absolute; left:50%; top:72px; transform:translateX(-50%); display:flex; align-items:center; gap:8px; pointer-events:auto; }
     .location-pill { height:38px; border:2px solid #ffffff88; border-radius:99px; background:#123a5ed9; color:white; padding:0 13px; box-shadow:0 5px 13px #1745; font-weight:900; }
     #npcPrompt { position:absolute; left:50%; bottom:28px; transform:translateX(-50%) translateY(12px); display:none; height:48px; border:2px solid #fff6; border-radius:14px; background:#fffaf0ed; color:#174c76; padding:0 16px; box-shadow:0 5px 13px #1745; font-weight:900; cursor:pointer; pointer-events:auto; opacity:0; transition:.18s; }
@@ -245,7 +259,7 @@
     <div class="controls"><button id="castBtn" class="btn cast" aria-label="Cast" title="Cast">🎣</button><button id="netBtn" class="btn" title="Catch a tiny fish with a net">🥅 Net</button></div>
     <div class="location-bar"><button id="mapBtn" class="location-pill" title="Open map">🗺️ Map</button><div id="locationName" class="location-pill">🌊 Ocean</div></div>
     <button id="npcPrompt" type="button"></button>
-    <div class="right-controls"><button id="trapBtn" class="btn iconbtn" title="Fish trap status">🪤</button><button id="soundBtn" class="btn iconbtn" title="Sound">🔊</button></div>
+    <div class="right-controls"><button id="trapBtn" class="btn iconbtn" title="Fish trap status">🪤</button><button id="soundBtn" class="btn iconbtn" title="Sound">🔊</button><button id="settingsBtn" class="btn iconbtn" title="Settings" aria-label="Open settings">⚙️</button></div>
     <div id="toast" class="toast"></div>
     <div id="hint">🎣 Press <b>CAST</b> — you're fishing in first person!</div>
     <div id="lureHud" role="group" aria-label="Lure charge">
@@ -285,6 +299,7 @@
     <div id="shop" class="panel shop-panel npc-panel"><button class="close" aria-label="Close NPC dialogue">×</button><h2>Shop Stall</h2><div id="shopGrid"></div></div>
     <div id="inventory" class="panel inventory-panel"><button class="close" aria-label="Close inventory">×</button><h2 id="collectionTitle">Player Inventory</h2><div id="playerOverview"></div><div class="collection-tabs"><button id="inventoryTab" class="collection-tab active">🐟 Catches</button><button id="bestiaryTab" class="collection-tab">📖 Bestiary</button></div><div id="inventoryGrid" class="inventory-grid"></div></div>
     <div id="map" class="panel map-panel"><button class="close" aria-label="Close map">×</button><h2>Travel Map</h2><p class="panel-intro">Choose a destination.</p><div class="map-locations"><button class="map-location" data-location="ocean"><span class="map-icon">🌊</span><strong>Ocean</strong><small>Cast your line and catch fish.</small></button><button class="map-location" data-location="town"><span class="map-icon">🪿</span><strong>Goose Town</strong><small>Meet the stallkeeper and quest giver. No fishing here.</small></button></div></div>
+    <div id="settings" class="panel settings-panel"><button class="close" aria-label="Close settings">×</button><h2>Settings</h2><div class="settings-section"><div class="settings-row"><strong>Theme</strong><button id="themeBtn" class="toggle-btn" type="button">🌙 Dark</button></div><div class="settings-row"><strong>Noise</strong><button id="noiseBtn" class="toggle-btn" type="button">🔊 Enabled</button></div></div><div class="settings-section"><strong>Redeem code</strong><div class="redeem-row" style="margin-top:8px"><input id="redeemInput" type="text" maxlength="30" placeholder="Enter code" autocomplete="off"><button id="redeemBtn" type="button">Redeem</button></div><p id="redeemStatus" class="panel-intro" style="margin-top:8px">Unlock special rewards.</p></div></div>
   </div>
 <script>
 "use strict";
@@ -340,6 +355,7 @@ const rodStats={
   6:{name:'Carbon',control:.05,resilience:.10,weightLimit:350,luck:.10},
   7:{name:'Steel',control:.06,resilience:.12,weightLimit:550,luck:.12},
   8:{name:'Golden',control:.07,resilience:.15,weightLimit:850,luck:.16},
+  9:{name:'Faiz Slasher',control:.16,resilience:.30,weightLimit:1500,luck:.30,slash:true},
 };
 
 // Exclusive low-resolution palettes/patterns for every rod tier.
@@ -351,7 +367,8 @@ const rodArt={
   5:{blank:'#b9e3d7',shade:'#3d8c82',handle:'#d66d3a',grip:'#f5a45b',reel:'#e5edf0',accent:'#fff59a',bg:'#d9eee7'},
   6:{blank:'#6f8798',shade:'#263c4c',handle:'#9eafb6',grip:'#d6e1e4',reel:'#1e2f3c',accent:'#79d7d1',bg:'#ccdce2'},
   7:{blank:'#9daab0',shade:'#505c64',handle:'#5d6970',grip:'#cfd6d7',reel:'#3d474c',accent:'#dfe85a',bg:'#d8dedf'},
-  8:{blank:'#f2c84f',shade:'#a86f27',handle:'#d79a38',grip:'#ffe98a',reel:'#fff1a2',accent:'#fffbe1',bg:'#f1df9e'}
+  8:{blank:'#f2c84f',shade:'#a86f27',handle:'#d79a38',grip:'#ffe98a',reel:'#fff1a2',accent:'#fffbe1',bg:'#f1df9e'},
+  9:{blank:'#67f5ff',shade:'#a728ff',handle:'#121a3a',grip:'#ff4df8',reel:'#f8ff84',accent:'#ffffff',bg:'#2a1452'}
 };
 
 function drawSmoothRodPreview(canvas,rodId){
@@ -406,6 +423,7 @@ const shopItems=[
   {name:'Carbon Rod',emoji:'🎣',price:430,level:6,note:'Lightweight with a little extra control'},
   {name:'Steel Rod',emoji:'🎣',price:650,level:7,note:'Strong and steady for larger fish'},
   {name:'Golden Rod',emoji:'🌟',price:950,level:8,note:'A polished late-game upgrade'},
+  {name:'Faiz Slasher',emoji:'⚔️',price:0,level:9,note:'Slashes fish each movement with chance to add +7% progress'},
   {name:'Fish Trap',emoji:'🪤',price:180,trap:true,note:'Catches tiny fish every 18 sec'},
 ];
 let caught=[];
@@ -422,7 +440,9 @@ const zoneSizeNow=()=>clamp(catchFish.zone+rodStats[rod].control,.14,.40);
 const speedMulNow =()=>1-rodStats[rod].resilience;
 
 /* ================= tiny synth sfx ================= */
-let audioCtx=null,muted=false;
+let audioCtx=null,muted=false,noiseEnabled=true;
+let darkTheme=false;
+let faizSlasherUnlocked=false;
 function tone(freq,dur,type='sine',vol=.07,when=0,slideTo=null){
   if(muted) return;
   try{
@@ -471,6 +491,7 @@ let lureSpeed=0, lureTimer=0;
 let fishPos=.5, fishVel=0, fishCruiseDir=1, fishDirTimer=0, dartTimer=0;
 let zonePos=.5, zoneVel=0, zoneSize=.28;
 let progress=.35, perfectTime=0, inZoneTime=0, reelTime=0, perfectSfxCd=0;
+let slashTimer=0;
 let hookReaction=0, reelIntro=.0;
 // held inputs (pointer / space / W / ↑)
 const heldSrc={pointer:false,space:false,key:false};
@@ -560,7 +581,7 @@ function hookFish(){
   fishPos=rand(.3,.7); fishVel=0; fishCruiseDir=Math.random()<.5?-1:1; fishDirTimer=rand(.6,1.4);
   dartTimer=rand(1.2,catchFish.dartGap);
   zonePos=.5; zoneVel=0;
-  progress=.35+(hookReaction<.3?.12:0); perfectTime=0; inZoneTime=0; reelTime=0; perfectSfxCd=0;
+  progress=.35+(hookReaction<.3?.12:0); perfectTime=0; inZoneTime=0; reelTime=0; perfectSfxCd=0; slashTimer=0;
   reelIntro=1.35;
   $('bitePrompt').classList.remove('show');
   // Identity stays hidden in the reel; the catch card reveals the name and rarity.
@@ -705,6 +726,19 @@ function updateReel(dt){
   const desired=fishCruiseDir*spd;
   fishVel+=(desired-fishVel)*Math.min(1,dt*3.2);
   fishPos+=fishVel*dt;
+  if(rodStats[rod].slash&&rod===9){
+    slashTimer-=dt;
+    const movement=Math.abs(fishVel);
+    if(slashTimer<=0&&movement>.15){
+      slashTimer=.12;
+      if(Math.random()<.30){
+        progress+=.07;
+        progress=clamp(progress,0,1);
+        tone(980,.07,'square',.055,0,1450);
+        toast('⚔️ Slash! +7% progress');
+      }
+    }
+  }
   if(fishPos>1){fishPos=1;fishVel*=-.45;fishCruiseDir=-1;fishDirTimer=Math.max(fishDirTimer,.5);}
   if(fishPos<0){fishPos=0;fishVel*=-.45;fishCruiseDir=1;fishDirTimer=Math.max(fishDirTimer,.5);}
 
@@ -1473,6 +1507,38 @@ $('mapBtn').onclick=()=>openPanel('map');
 document.querySelectorAll('[data-location]').forEach(button=>button.onclick=()=>travelTo(button.dataset.location));
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.parentElement.classList.remove('open'));
 $('soundBtn').onclick=()=>{muted=!muted;$('soundBtn').textContent=muted?'🔇':'🔊';if(!muted)tone(880,.12,'sine',.06);};
+$('settingsBtn').onclick=()=>openPanel('settings');
+$('themeBtn').onclick=()=>{
+  darkTheme=!darkTheme;
+  document.body.classList.toggle('dark-theme',darkTheme);
+  $('themeBtn').textContent=darkTheme?'☀️ Light':'🌙 Dark';
+  if(darkTheme) toast('Dark theme enabled');
+  else toast('Light theme enabled');
+};
+$('noiseBtn').onclick=()=>{
+  noiseEnabled=!noiseEnabled;
+  if(!noiseEnabled) muted=true;
+  else muted=false;
+  $('noiseBtn').textContent=noiseEnabled?'🔊 Enabled':'🔇 Disabled';
+  $('soundBtn').textContent=noiseEnabled?'🔊':'🔇';
+  if(noiseEnabled) tone(880,.12,'sine',.06);
+};
+$('redeemBtn').onclick=()=>{
+  const code=$('redeemInput').value.trim().toUpperCase();
+  if(code==='FAIZOWNERCOOL'){
+    faizSlasherUnlocked=true;
+    ownedRods.add(9);
+    rod=9;
+    $('redeemStatus').textContent='✅ Faiz Slasher unlocked and equipped!';
+    selectedShopItem=shopItemIndex(9);
+    renderShop();
+    updateHud();
+    toast('⚔️ Faiz Slasher unlocked!');
+  }else{
+    $('redeemStatus').textContent='❌ Invalid code.';
+    toast('Invalid redeem code');
+  }
+};
 
 /* ================= main loop (delta-time) ================= */
 let lastT=performance.now();
