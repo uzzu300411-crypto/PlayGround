@@ -64,8 +64,8 @@
     #bitePrompt .bang { width:40px; height:40px; border-radius:50%; background:#ff5a3c; color:white; display:grid; place-items:center; font-size:27px; box-shadow:inset 0 -4px 0 #0003; }
     @keyframes bitePulse { from { transform:translate(-50%,-50%) scale(1) rotate(-1.5deg);} to { transform:translate(-50%,-50%) scale(1.09) rotate(1.5deg);} }
 
-    /* ---------- Stardew-style vertical reel track ---------- */
-    #reelGame { position:absolute; right:20px; top:52%; transform:translateY(-50%); width:104px; opacity:0; visibility:hidden; transition:.18s; pointer-events:none; }
+    /* ---------- Horizontal reel minigame ---------- */
+    #reelGame { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(460px,calc(100% - 36px)); opacity:0; visibility:hidden; transition:.18s; pointer-events:none; }
     #reelGame.show { opacity:1; visibility:visible; }
     #reelSpecies { display:none; text-align:center; font-weight:900; font-size:14px; margin-bottom:2px; text-shadow:0 2px 4px #0009; }
     #reelRarity { display:none; text-align:center; font-size:10px; letter-spacing:2px; font-weight:900; opacity:.9; margin-bottom:7px; }
@@ -80,13 +80,13 @@
     #progressWrap { height:14px; border:2px solid #fff; border-radius:99px; background:#0d3555cc; overflow:hidden; margin-bottom:8px; box-shadow:0 3px 8px #0006; }
     #catchFill { height:100%; width:30%; background:linear-gradient(90deg,#58d9a8,#b6ff7a); transition:width .08s linear; }
     #catchFill.danger { background:linear-gradient(90deg,#ff745b,#ffb03a); }
-    #track { position:relative; height:min(46vh,400px); border:3px solid #eafcff; border-radius:18px; overflow:hidden; background:linear-gradient(180deg,#9fe3f2 0%,#4db8d4 45%,#227aa5 100%); box-shadow:inset 0 0 24px #0b4a6d88, 0 8px 24px #0005; }
-    #track::before { content:""; position:absolute; inset:0; background-image:radial-gradient(circle at 22% 18%,#ffffff70 0 3px,transparent 4px),radial-gradient(circle at 68% 36%,#ffffff60 0 2px,transparent 3px),radial-gradient(circle at 40% 58%,#ffffff55 0 4px,transparent 5px),radial-gradient(circle at 78% 76%,#ffffff60 0 3px,transparent 4px),radial-gradient(circle at 28% 88%,#ffffff50 0 2px,transparent 3px); }
-    #track::after { content:""; position:absolute; left:0; right:0; top:0; height:16px; background:linear-gradient(180deg,#ffffff90,transparent); }
-    #zone { position:absolute; left:6px; right:6px; bottom:40%; height:26%; background:linear-gradient(180deg,#7dffb0aa,#39d97e99); border-top:3px solid #eafff3; border-bottom:3px solid #eafff3; border-radius:8px; box-shadow:0 0 14px #4dff9a66; }
-    #perfectStrip { position:absolute; left:0; right:0; top:50%; height:34%; transform:translateY(-50%); background:linear-gradient(180deg,#ffe76aaa,#ffc94a99); border-top:2px dashed #fff3b0; border-bottom:2px dashed #fff3b0; }
-    #zone.perfect { background:linear-gradient(180deg,#ffe76acc,#7dffb0bb); box-shadow:0 0 22px #ffe76a; }
-    #fishIcon { position:absolute; left:50%; bottom:50%; width:64px; height:38px; transform:translate(-50%,50%); filter:drop-shadow(0 3px 3px #063a); will-change:bottom,transform; }
+    #track { position:relative; height:min(22vh,116px); min-height:82px; border:3px solid #eafcff; border-radius:18px; overflow:hidden; background:linear-gradient(90deg,#9fe3f2 0%,#4db8d4 45%,#227aa5 100%); box-shadow:inset 0 0 24px #0b4a6d88, 0 8px 24px #0005; }
+    #track::before { content:""; position:absolute; inset:0; background-image:radial-gradient(circle at 12% 25%,#ffffff70 0 3px,transparent 4px),radial-gradient(circle at 36% 72%,#ffffff60 0 2px,transparent 3px),radial-gradient(circle at 61% 38%,#ffffff55 0 4px,transparent 5px),radial-gradient(circle at 83% 76%,#ffffff60 0 3px,transparent 4px),radial-gradient(circle at 94% 18%,#ffffff50 0 2px,transparent 3px); }
+    #track::after { content:""; position:absolute; top:0; bottom:0; left:0; width:16px; background:linear-gradient(90deg,#ffffff90,transparent); }
+    #zone { position:absolute; top:6px; bottom:6px; left:40%; width:26%; background:linear-gradient(90deg,#7dffb0aa,#39d97e99); border-left:3px solid #eafff3; border-right:3px solid #eafff3; border-radius:8px; box-shadow:0 0 14px #4dff9a66; }
+    #perfectStrip { position:absolute; top:0; bottom:0; left:50%; width:34%; transform:translateX(-50%); background:linear-gradient(90deg,#ffe76aaa,#ffc94a99); border-left:2px dashed #fff3b0; border-right:2px dashed #fff3b0; }
+    #zone.perfect { background:linear-gradient(90deg,#ffe76acc,#7dffb0bb); box-shadow:0 0 22px #ffe76a; }
+    #fishIcon { position:absolute; left:50%; top:50%; width:64px; height:38px; transform:translate(-50%,-50%); filter:drop-shadow(0 3px 3px #063a); will-change:left,transform; }
     #fishIcon svg { width:100%; height:100%; animation:wag .22s ease-in-out infinite alternate; transform-origin:20% 50%; }
     @keyframes wag { from { transform:rotate(-4deg);} to { transform:rotate(4deg);} }
     #perfectTag { position:absolute; left:50%; top:-8px; transform:translate(-50%,-100%) scale(.7); background:#ffc94a; color:#5a3b00; border:3px solid #fff; border-radius:99px; padding:4px 12px; font-size:13px; font-weight:900; opacity:0; transition:.12s; text-shadow:none; white-space:nowrap; }
@@ -118,9 +118,9 @@
       .mission{top:68px;width:175px;font-size:12px}
       .stats{gap:5px}.stat{min-width:68px;height:36px;font-size:13px}
       .topbar{left:10px;right:10px}.controls{left:10px;bottom:10px;gap:6px}.right-controls{right:10px;bottom:10px;display:flex;flex-direction:row;gap:6px}
-      .btn{min-width:44px}.cast{width:96px;height:48px;font-size:15px}.controls .btn:not(.cast){width:44px;height:48px;padding:0}.iconbtn{width:44px;height:44px;padding:0;font-size:18px}
+      .btn{min-width:44px}.cast{width:44px;height:44px;padding:0;font-size:18px}.controls .btn:not(.cast){width:44px;height:48px;padding:0}.iconbtn{width:44px;height:44px;padding:0;font-size:18px}
       .shop-grid{grid-template-columns:repeat(2,1fr)}.inventory-grid{grid-template-columns:repeat(3,1fr)}
-      #reelGame{right:10px;width:82px} #track{height:42vh} #fishIcon{width:52px;height:31px}
+      #reelGame{width:calc(100% - 28px)} #track{height:92px;min-height:82px} #fishIcon{width:54px;height:32px}
       #bitePrompt{left:36%;font-size:16px;padding:8px 13px 8px 9px}
       #hint{display:none}
       #holdPad{bottom:84px}
@@ -497,14 +497,14 @@ function updateReel(dt){
   progress=clamp(progress,0,1);
 
   // --- DOM ---
-  $('zone').style.bottom=((zonePos-zoneSize/2)*100)+'%';
-  $('zone').style.height=(zoneSize*100)+'%';
+  $('zone').style.left=((zonePos-zoneSize/2)*100)+'%';
+  $('zone').style.width=(zoneSize*100)+'%';
   $('zone').classList.toggle('perfect',inPerfect);
   $('perfectTag').classList.toggle('show',inPerfect);
   const fi=$('fishIcon');
-  fi.style.bottom=(fishPos*100)+'%';
-  const tilt=clamp(-fishVel*55,-55,55);
-  fi.style.transform=`translate(-50%,50%) rotate(${tilt}deg)`;
+  fi.style.left=(fishPos*100)+'%';
+  const tilt=clamp(fishVel*55,-55,55);
+  fi.style.transform=`translate(-50%,-50%) rotate(${tilt}deg)`;
   const fill=$('catchFill');
   fill.style.width=(progress*100)+'%';
   fill.classList.toggle('danger',progress<.22);
