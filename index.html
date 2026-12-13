@@ -29,9 +29,19 @@
     .right-controls { position:absolute; right:22px; bottom:22px; display:flex; gap:10px; pointer-events:auto; }
     .location-bar { position:absolute; left:50%; top:72px; transform:translateX(-50%); display:flex; align-items:center; gap:8px; pointer-events:auto; }
     .location-pill { height:38px; border:2px solid #ffffff88; border-radius:99px; background:#123a5ed9; color:white; padding:0 13px; box-shadow:0 5px 13px #1745; font-weight:900; }
-    #townActions { position:absolute; left:50%; bottom:92px; transform:translateX(-50%); display:none; gap:10px; pointer-events:auto; }
-    #townActions.show { display:flex; }
-    #townActions .town-action { height:48px; border:2px solid #fff6; border-radius:14px; background:#fffaf0ed; color:#174c76; padding:0 16px; box-shadow:0 5px 13px #1745; font-weight:900; cursor:pointer; }
+    #npcPrompt { position:absolute; left:50%; bottom:28px; transform:translateX(-50%) translateY(12px); display:none; height:48px; border:2px solid #fff6; border-radius:14px; background:#fffaf0ed; color:#174c76; padding:0 16px; box-shadow:0 5px 13px #1745; font-weight:900; cursor:pointer; pointer-events:auto; opacity:0; transition:.18s; }
+    #npcPrompt.show { display:block; opacity:1; transform:translateX(-50%) translateY(0); }
+    .npc-panel { width:min(720px,calc(100% - 28px)); }
+    .dialogue-name { margin:0 0 8px; color:#b47725; font-size:12px; text-transform:uppercase; letter-spacing:1.2px; }
+    .dialogue-text { min-height:44px; margin:0 0 14px; font-size:16px; font-weight:800; line-height:1.35; }
+    .npc-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+    .npc-choice { min-height:48px; border:2px solid #d8e9df; border-radius:12px; background:white; color:#174c76; font-weight:900; cursor:pointer; }
+    .npc-choice:hover { border-color:#68aaa5; background:#f3fbf8; }
+    .fish-sell-list { display:grid; gap:7px; max-height:260px; overflow:auto; }
+    .fish-sell-card { display:grid; grid-template-columns:40px 1fr auto; align-items:center; gap:8px; border:2px solid #d8e9df; border-radius:12px; background:white; color:#174c76; padding:8px; text-align:left; }
+    .fish-sell-card i { font-size:28px; font-style:normal; }
+    .fish-sell-card strong,.fish-sell-card small { display:block; }
+    .fish-sell-card button { border:0; border-radius:9px; background:#f5b74d; color:#173d55; min-height:38px; padding:0 10px; font-weight:900; cursor:pointer; }
     .map-panel { width:min(620px,calc(100% - 28px)); }
     .map-locations { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
     .map-location { min-height:180px; border:2px solid #d8e9df; border-radius:16px; background:linear-gradient(145deg,#fff,#edf8f4); color:#174c76; padding:16px; text-align:left; cursor:pointer; }
@@ -230,7 +240,7 @@
     <div class="mission"><h3>Today's Quest</h3><div class="mission-row"><span id="questText">Catch 3 fish</span><div class="mission-progress"><i id="questFill"></i></div><b id="questNum">0/3</b></div></div>
     <div class="controls"><button id="castBtn" class="btn cast" aria-label="Cast" title="Cast">🎣</button><button id="netBtn" class="btn" title="Catch a tiny fish with a net">🥅 Net</button></div>
     <div class="location-bar"><button id="mapBtn" class="location-pill" title="Open map">🗺️ Map</button><div id="locationName" class="location-pill">🌊 Ocean</div></div>
-    <div id="townActions"><button id="townShopBtn" class="town-action">🏪 Shop</button><button id="townQuestBtn" class="town-action">📜 Quest</button></div>
+    <button id="npcPrompt" type="button"></button>
     <div class="right-controls"><button id="trapBtn" class="btn iconbtn" title="Fish trap status">🪤</button><button id="soundBtn" class="btn iconbtn" title="Sound">🔊</button></div>
     <div id="toast" class="toast"></div>
     <div id="hint">🎣 Press <b>CAST</b> — you're fishing in first person!</div>
@@ -268,10 +278,9 @@
       <button id="catchContinue" type="button" tabindex="-1">Click to continue</button>
     </div>
 
-    <div id="shop" class="panel shop-panel"><button class="close" aria-label="Close shop">×</button><h2>Goose Town Rod Shop</h2><div id="shopGrid"></div></div>
+    <div id="shop" class="panel shop-panel npc-panel"><button class="close" aria-label="Close NPC dialogue">×</button><h2>Shop Stall</h2><div id="shopGrid"></div></div>
     <div id="inventory" class="panel inventory-panel"><button class="close" aria-label="Close inventory">×</button><h2 id="collectionTitle">Player Inventory</h2><div id="playerOverview"></div><div class="collection-tabs"><button id="inventoryTab" class="collection-tab active">🐟 Catches</button><button id="bestiaryTab" class="collection-tab">📖 Bestiary</button></div><div id="inventoryGrid" class="inventory-grid"></div></div>
-    <div id="map" class="panel map-panel"><button class="close" aria-label="Close map">×</button><h2>Travel Map</h2><p class="panel-intro">Choose a destination.</p><div class="map-locations"><button class="map-location" data-location="ocean"><span class="map-icon">🌊</span><strong>Ocean</strong><small>Cast your line and catch fish.</small></button><button class="map-location" data-location="town"><span class="map-icon">🪿</span><strong>Goose Town</strong><small>Buy rods and traps, or take quests. No fishing here.</small></button></div></div>
-    <div id="quest" class="panel quest-panel"><button class="close" aria-label="Close quests">×</button><h2>Goose Town Quests</h2><p class="panel-intro">Take a task from the town notice board.</p><div id="questList" class="quest-list"></div></div>
+    <div id="map" class="panel map-panel"><button class="close" aria-label="Close map">×</button><h2>Travel Map</h2><p class="panel-intro">Choose a destination.</p><div class="map-locations"><button class="map-location" data-location="ocean"><span class="map-icon">🌊</span><strong>Ocean</strong><small>Cast your line and catch fish.</small></button><button class="map-location" data-location="town"><span class="map-icon">🪿</span><strong>Goose Town</strong><small>Meet the stallkeeper and quest giver. No fishing here.</small></button></div></div>
   </div>
 <script>
 "use strict";
@@ -285,7 +294,7 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 const rand=(a,b)=>a+Math.random()*(b-a);
 
 /* ================= data ================= */
-let coins=240,level=1,xp=0,quest=0; const QUEST_GOAL=3;
+let coins=240,level=1,xp=0;
 let rod=4; // Bamboo is the starting rod; rod IDs match rodStats
 let traps=0, netCooldown=0, trapTimer=18;
 // speed = cruise speed (track/sec), dart = burst strength, dartGap = sec between darts,
@@ -437,6 +446,19 @@ const townQuests=[
   {id:'heavy-catch',title:'Big Order',text:'Catch a fish weighing at least 2 kg.',goal:1,reward:220},
   {id:'tiny-traps',title:'Tiny Trouble',text:'Catch 2 tiny fish with a net or trap.',goal:2,reward:120}
 ];
+function advanceTownQuest(fish,source='Rod'){
+  if(!activeQuest)return '';
+  const qualifies=activeQuest.id==='three-fish'||(activeQuest.id==='heavy-catch'&&fish.weight>=2)||(activeQuest.id==='tiny-traps'&&fish.weight<1&&(source==='Net'||source==='Trap'));
+  if(!qualifies)return '';
+  activeQuest.progress++;
+  if(activeQuest.progress>=activeQuest.goal){
+    const title=activeQuest.title,reward=activeQuest.reward;
+    coins+=reward;activeQuest=null;updateHud();
+    return ` · ${title} complete! +🪙${reward}`;
+  }
+  updateHud();
+  return '';
+}
 let biteTimer=0, nibbleTimer=0, nibblesLeft=0, biteStartT=0;
 let castFrom={x:0,y:0};
 let catchFish=null;
@@ -480,7 +502,7 @@ function teleportJig(){
   button.style.transform='none';
 }
 function startCast(){
-  if(gameState!=='idle') return;
+  if(gameState!=='idle'||currentLocation==='town') return;
   if(document.querySelector('.panel.open')) return;
   lureSpeed=0; lureTimer=0; updateLureUI();
   $('lureHud').classList.remove('show');
@@ -582,9 +604,8 @@ function catchTinyFish(source='Net'){
   const value=Math.round(base.value*(mutation?.multiplier||1));
   const fish={...base,value,weight:Math.round(rand(base.weight[0],base.weight[1])*100)/100,quality:1,source,mutation};
   caught.push(fish);
-  coins+=value; xp+=3; quest++;
-  let questMsg='';
-  if(quest>=QUEST_GOAL){quest=0;coins+=60;questMsg='🏆 Quest complete! +🪙60';}
+  coins+=value; xp+=3;
+  const questMsg=advanceTownQuest(fish,source);
   presentCatch(fish,false);
   updateHud(); sfxCatch(); spawnSplash(W*.33,H*.68,18);
   toast(`${fish.emoji} ${source} caught ${fish.name}! +🪙${fish.value}${questMsg?' · '+questMsg:''}`);
@@ -640,9 +661,7 @@ function finishCatch(){
   xp+=({Common:10,Uncommon:14,Rare:20,Epic:30,Legendary:45,Mythical:65,Exotic:85,Rainbow:110,Secret:150}[catchFish.rarity]||10)+(quality===3?12:0);
   let leveled=false;
   if(xp>=100){ level++; xp-=100; coins+=100; leveled=true; }
-  quest++;
-  let questMsg='';
-  if(quest>=QUEST_GOAL){ quest=0; coins+=60; questMsg='🏆 Quest complete! +🪙60'; }
+  const questMsg=advanceTownQuest(fish,'Rod');
   const s=bobberSpot(); spawnSplash(s.x,s.y,26); spawnRipple(s.x,s.y,4);
   presentCatch(fish,leveled);
   sfxCatch(); updateHud();
@@ -827,10 +846,44 @@ let nibbleDip=0;
 const horizonY=()=>H*.44;
 function quad(p,a,c,b){ const q=1-p; return {x:q*q*a.x+2*q*p*c.x+p*p*b.x, y:q*q*a.y+2*q*p*c.y+p*p*b.y}; }
 
+function drawNPC(ctx,x,y,scale,kind,t){
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  ctx.fillStyle=kind==='shop'?'#7b4b32':'#4d8069';ctx.beginPath();ctx.arc(0,-72,24,0,7);ctx.fill();
+  ctx.fillStyle='#f0b078';ctx.beginPath();ctx.arc(0,-98,20,0,7);ctx.fill();
+  ctx.fillStyle='#ffffff';ctx.fillRect(-36,-62,72,68);
+  ctx.fillStyle=kind==='shop'?'#d98e42':'#6c9e66';ctx.fillRect(-40,-34,80,40);
+  ctx.fillStyle='#233f58';ctx.fillRect(-29,6,18,36);ctx.fillRect(11,6,18,36);
+  ctx.fillStyle='#ffe18b';ctx.beginPath();ctx.arc(-7,-102,24,Math.PI,0);ctx.fill();
+  ctx.fillStyle='#173f65';ctx.font='900 11px Trebuchet MS';ctx.textAlign='center';ctx.fillText(kind==='shop'?'STALLKEEPER':'QUEST GIVER',0,-132);
+  ctx.restore();
+}
+function drawTownScene(t){
+  const sky=ctx.createLinearGradient(0,0,0,H*.72);sky.addColorStop(0,'#75cadd');sky.addColorStop(1,'#f4dfaa');ctx.fillStyle=sky;ctx.fillRect(-20,-20,W+40,H*.72+20);
+  ctx.fillStyle='#f9df91';ctx.beginPath();ctx.arc(W*.82,H*.12,38,0,7);ctx.fill();
+  ctx.fillStyle='#f1c86d';ctx.fillRect(-20,H*.66,W+40,H*.34);
+  ctx.fillStyle='#dca55f';ctx.beginPath();ctx.moveTo(-20,H*.82);ctx.lineTo(W+20,H*.82);ctx.lineTo(W+20,H);ctx.lineTo(-20,H);ctx.fill();
+  ctx.fillStyle='#dff1e8';ctx.fillRect(W*.06,H*.25,W*.88,H*.43);
+  ctx.fillStyle='#fff8dc';ctx.fillRect(W*.08,H*.27,W*.84,H*.39);
+  ctx.fillStyle='#b96f45';ctx.fillRect(W*.08,H*.57,W*.84,H*.09);
+  ctx.strokeStyle='#76533a';ctx.lineWidth=5;for(let i=1;i<8;i++){const x=W*.1+i*W*.112;ctx.beginPath();ctx.moveTo(x,H*.66);ctx.lineTo(x,H*.29);ctx.stroke();}
+  ctx.fillStyle='#8d5b3d';ctx.fillRect(W*.12,H*.25,W*.76,H*.05);
+  ctx.fillStyle='#5c9b79';ctx.fillRect(W*.39,H*.34,W*.22,H*.23);
+  ctx.fillStyle='#ffe8a1';ctx.fillRect(W*.43,H*.39,W*.14,H*.12);
+  ctx.fillStyle='#a66d46';ctx.beginPath();ctx.moveTo(W*.47,H*.08);ctx.lineTo(W*.58,H*.25);ctx.lineTo(W*.36,H*.25);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#8d5b3d';ctx.fillRect(W*.46,H*.13,W*.02,H*.12);
+  ctx.fillStyle='#f6c76a';ctx.fillRect(W*.10,H*.70,W*.80,H*.12);
+  ctx.fillStyle='#b86f43';ctx.fillRect(W*.10,H*.80,W*.80,H*.03);
+  drawNPC(ctx,W*.28,H*.78,Math.max(.72,Math.min(1.15,W/900)), 'shop',t);
+  drawNPC(ctx,W*.72,H*.78,Math.max(.72,Math.min(1.15,W/900)), 'quest',t);
+  ctx.fillStyle='#173f65';ctx.font='900 14px Trebuchet MS';ctx.textAlign='center';ctx.fillText('GOOSE TOWN',W*.5,H*.22);
+}
+
 function drawScene(t){
   const hy=horizonY();
   const shx=Math.sin(t*.5)*5+(Math.random()-.5)*shakeAmt, shy=Math.sin(t*.8)*3.5+(Math.random()-.5)*shakeAmt;
   ctx.save(); ctx.translate(shx,shy);
+
+  if(currentLocation==='town'){ drawTownScene(t); ctx.restore(); return; }
 
   // sky
   const sky=ctx.createLinearGradient(0,0,0,hy);
@@ -1101,12 +1154,21 @@ function drawFx(){
 /* ================= HUD / shop / inventory ================= */
 function updateHud(){
   $('coins').textContent=coins; $('level').textContent=level;
-  $('questNum').textContent=quest+'/'+QUEST_GOAL;
-  $('questFill').style.width=Math.min(100,quest/QUEST_GOAL*100)+'%';
+  if(activeQuest){
+    $('questText').textContent=activeQuest.title;
+    $('questNum').textContent=activeQuest.progress+'/'+activeQuest.goal;
+    $('questFill').style.width=Math.min(100,activeQuest.progress/activeQuest.goal*100)+'%';
+  }else{
+    $('questText').textContent='No active quest';
+    $('questNum').textContent='0/—';
+    $('questFill').style.width='0%';
+  }
   if($('playerOverview')) renderPlayerOverview();
   renderCollection();
 }
 let selectedShopItem=4;
+let npcDialogue='shop-main';
+let currentNpc='shop';
 function shopItemIndex(level){ return shopItems.findIndex(it=>it.level===level); }
 function rodBonusLabel(value,type){
   const percent=Math.round(value*100);
@@ -1116,6 +1178,23 @@ function rodBonusLabel(value,type){
   return `${percent}%`;
 }
 function renderShop(){
+  $('shop').querySelector('h2').textContent=currentNpc==='quest'?'Quest Giver':'Stallkeeper';
+  if(currentNpc==='quest'){
+    renderTownQuests();
+    return;
+  }
+  if(npcDialogue==='sell'){
+    renderSellFish();
+    return;
+  }
+  if(npcDialogue==='sell-chosen'){
+    renderChosenFish();
+    return;
+  }
+  if(npcDialogue==='shop-main'){
+    renderShopChoices();
+    return;
+  }
   const selectedIndex=shopItems.some((it,i)=>i===selectedShopItem)?selectedShopItem:0;
   selectedShopItem=selectedIndex;
   const it=shopItems[selectedIndex];
@@ -1156,6 +1235,29 @@ function renderShop(){
     else toast('Not enough coins');
   });
 }
+function renderShopChoices(){
+  $('shopGrid').innerHTML=`<p class="dialogue-name">Martha · Stallkeeper</p><p class="dialogue-text">Welcome to the Goose Town tackle stall! What can I get for you?</p><div class="npc-choices"><button type="button" class="npc-choice" data-npc-action="buy">🎣 Buy Rod / Trap</button><button type="button" class="npc-choice" data-npc-action="sell">🐟 Sell Fish</button></div>`;
+  document.querySelector('[data-npc-action="buy"]').onclick=()=>{npcDialogue='buy';renderShop();};
+  document.querySelector('[data-npc-action="sell"]').onclick=()=>{npcDialogue='sell';renderShop();};
+}
+function renderSellFish(){
+  const total=caught.reduce((sum,f)=>sum+(f.value||0),0);
+  $('shopGrid').innerHTML=`<p class="dialogue-name">Martha · Stallkeeper</p><p class="dialogue-text">I can buy ${caught.length?`all ${caught.length} fish for 🪙 ${total}`:'your fish, if you have caught one yet'}. Which way should we do it?</p><div class="npc-choices"><button type="button" class="npc-choice" data-npc-action="sell-all" ${caught.length?'':'disabled'}>Sell All · 🪙 ${total}</button><button type="button" class="npc-choice" data-npc-action="chosen">Choose Fish</button><button type="button" class="npc-choice" data-npc-action="back">← Back</button></div>`;
+  document.querySelector('[data-npc-action="sell-all"]')?.addEventListener('click',()=>{
+    if(!caught.length){toast('No fish to sell');return;} coins+=total;caught=[];updateHud();toast(`Sold all fish for 🪙 ${total}`);renderSellFish();
+  });
+  document.querySelector('[data-npc-action="chosen"]').onclick=()=>{npcDialogue='sell-chosen';renderShop();};
+  document.querySelector('[data-npc-action="back"]').onclick=()=>{npcDialogue='shop-main';renderShop();};
+}
+function renderChosenFish(){
+  const cards=caught.map((f,i)=>`<div class="fish-sell-card"><i>${f.emoji}</i><span><strong>${f.name}</strong><small>${f.rarity} · ${f.weight?f.weight.toFixed(1)+' kg':''}</small></span><button type="button" data-sell-index="${i}">🪙 ${f.value||0}</button></div>`).join('');
+  $('shopGrid').innerHTML=`<p class="dialogue-name">Martha · Stallkeeper</p><p class="dialogue-text">Choose a fish to sell.</p><div class="fish-sell-list">${cards||'<p>No fish in your inventory.</p>'}</div><div class="npc-choices" style="margin-top:9px"><button type="button" class="npc-choice" data-npc-action="back-sell">← Back</button></div>`;
+  document.querySelectorAll('[data-sell-index]').forEach(button=>button.onclick=()=>{
+    const i=+button.dataset.sellIndex,fish=caught[i];if(!fish)return;
+    coins+=fish.value||0;caught.splice(i,1);updateHud();toast(`Sold ${fish.name} for 🪙 ${fish.value||0}`);renderChosenFish();
+  });
+  document.querySelector('[data-npc-action="back-sell"]').onclick=()=>{npcDialogue='sell';renderShop();};
+}
 function renderPlayerOverview(){
   const speciesCount=new Set(caught.map(f=>f.name)).size;
   const catalog=[...tinyFish,...fishTypes];
@@ -1174,7 +1276,7 @@ function renderPlayerOverview(){
     <div class="overview-details">
       <section class="overview-block"><h3>Currently equipped</h3><div class="equipped-summary"><div class="rod-preview"><canvas width="160" height="58" data-rod-preview="${rod}" aria-label="${rs.name} rod preview"></canvas></div><div><strong>${rs.name} Rod</strong><small>Limit ${rs.weightLimit} kg · Control +${Math.round(rs.control*100)}%</small><small>Resilience +${Math.round(rs.resilience*100)}% · Luck +${Math.round(rs.luck*100)}%</small></div></div></section>
       <section class="overview-block"><h3>Owned rods · ${ownedRods.size}</h3><div class="owned-rods">${[...ownedRods].sort((a,b)=>a-b).map(id=>`<button class="owned-rod${id===rod?' active':''}" data-equip-rod="${id}" title="Equip ${rodStats[id].name} Rod"><canvas width="86" height="40" data-rod-preview="${id}" aria-hidden="true"></canvas><span>${rodStats[id].name}${id===rod?' ✓':''}</span></button>`).join('')}</div><p class="overview-note">Owned rod bonuses: select a rod to equip it. Control, resilience, and luck show as percentage bonuses.</p></section>
-      <section class="overview-block"><h3>Fish traps</h3><div class="equipped-summary"><strong style="font-size:20px">🪤 ${traps} active</strong><small>${traps?`Next catch in about ${Math.ceil(trapTimer)} sec`:'No traps set — visit the Harbor Shop'}</small></div></section>
+      <section class="overview-block"><h3>Fish traps</h3><div class="equipped-summary"><strong style="font-size:20px">🪤 ${traps} active</strong><small>${traps?`Next catch in about ${Math.ceil(trapTimer)} sec`:'No traps set — visit the Goose Town stallkeeper'}</small></div></section>
       <section class="overview-block"><h3>Collection record</h3><div class="equipped-summary"><strong style="font-size:16px">${caught.length?`${caught.length} catch${caught.length===1?'':'es'} logged`:'No catches yet'}</strong><small>${speciesCount?`${speciesCount} unique species · ${catalog.length-speciesCount} still undiscovered`:'Cast a line or use a net to start your collection'}</small></div></section>
     </div>`;
   document.querySelectorAll('#playerOverview [data-rod-preview]').forEach(canvas=>drawSmoothRodPreview(canvas,+canvas.dataset.rodPreview));
@@ -1236,7 +1338,6 @@ function cancelFishingForLocation(){
 function updateLocationUi(){
   const atTown=currentLocation==='town';
   $('locationName').textContent=atTown?'🪿 Goose Town':'🌊 Ocean';
-  $('townActions').classList.toggle('show',atTown);
   ['castBtn','netBtn','trapBtn','jigBtn','bitePrompt','holdPad','reelGame'].forEach(id=>{
     const el=$(id); if(el) el.classList.toggle('location-hidden',atTown);
   });
@@ -1244,7 +1345,7 @@ function updateLocationUi(){
     $('castBtn').style.display='none';
     $('netBtn').style.display='none';
     $('trapBtn').style.display='none';
-    $('hint').textContent='🪿 Goose Town — visit the shop or take a quest';
+    $('hint').textContent='🪿 Goose Town — talk to the stallkeeper or quest giver';
   }else{
     $('castBtn').style.display='';
     $('netBtn').style.display='';
@@ -1267,7 +1368,8 @@ function closeAllPanels(){
 }
 
 function renderTownQuests(){
-  $('questList').innerHTML=townQuests.map(q=>`<div class="quest-card"><h3>${q.title}</h3><p>${q.text}</p><p>Reward: 🪙 ${q.reward}</p><button type="button" data-quest="${q.id}" ${activeQuest?.id===q.id?'disabled':''}>${activeQuest?.id===q.id?'Accepted':'Accept Quest'}</button></div>`).join('');
+  const active=activeQuest?`<p class="dialogue-text">Your current task: <strong>${activeQuest.title}</strong> · ${activeQuest.progress}/${activeQuest.goal}</p>`:'<p class="dialogue-text">Pick a task for your next trip to the Ocean. I’ll keep track of your progress!</p>';
+  $('shopGrid').innerHTML=`<p class="dialogue-name">Elliot · Quest Giver</p>${active}<div class="quest-list">${townQuests.map(q=>`<div class="quest-card"><h3>${q.title}</h3><p>${q.text}</p><p>Reward: 🪙 ${q.reward}</p><button type="button" data-quest="${q.id}" ${activeQuest?.id===q.id?'disabled':''}>${activeQuest?.id===q.id?'In Progress':activeQuest?'Choose This Quest':'Accept Quest'}</button></div>`).join('')}</div>`;
   document.querySelectorAll('[data-quest]').forEach(button=>button.onclick=()=>{
     const q=townQuests.find(item=>item.id===button.dataset.quest);
     if(!q)return;
@@ -1275,7 +1377,6 @@ function renderTownQuests(){
     $('questText').textContent=q.title;
     $('questNum').textContent='0/'+q.goal;
     $('questFill').style.width='0%';
-    renderTownQuests();
     closeAllPanels();
     toast(`Quest accepted: ${q.title}`);
   });
@@ -1293,7 +1394,7 @@ $('netBtn').onclick=()=>{
 };
 $('trapBtn').onclick=()=>{
   if(currentLocation==='town'){toast('No fishing in Goose Town');return;}
-  if(traps===0){toast('Buy a fish trap in the shop 🪤');openPanel('shop');}
+  if(traps===0){toast('Visit the Goose Town stallkeeper for a fish trap 🪤');}
   else toast(`🪤 ${traps} trap${traps===1?'':'s'} active · next catch in ${Math.ceil(trapTimer)}s`);
 };
 const holdPad=$('holdPad');
@@ -1303,7 +1404,24 @@ holdPad.addEventListener('pointerup',()=>setPointerHeld(false));
 holdPad.addEventListener('pointercancel',()=>setPointerHeld(false));
 holdPad.addEventListener('lostpointercapture',()=>setPointerHeld(false));
 
-canvas.addEventListener('pointerdown',()=>{
+canvas.addEventListener('pointerdown',e=>{
+  if(currentLocation==='town'){
+    const rect=canvas.getBoundingClientRect();
+    const x=(e.clientX-rect.left)*W/rect.width;
+    const y=(e.clientY-rect.top)*H/rect.height;
+    const scale=Math.max(.72,Math.min(1.15,W/900));
+    const shop={x:W*.28,y:H*.78};
+    const quest={x:W*.72,y:H*.78};
+    const hitNpc=(npc)=>Math.abs(x-npc.x)<90*scale&&Math.abs(y-npc.y)<150*scale;
+    if(hitNpc(shop)||hitNpc(quest)){
+      currentNpc=hitNpc(shop)?'shop':'quest';
+      npcDialogue='shop-main';
+      if(currentNpc==='quest') renderTownQuests();
+      else renderShop();
+      openPanel('shop');
+      return;
+    }
+  }
   if(gameState==='bite') hookFish();
   else if(gameState==='reel') setPointerHeld(true);
 });
@@ -1339,8 +1457,6 @@ function openPanel(id){
 }
 
 $('mapBtn').onclick=()=>openPanel('map');
-$('townShopBtn').onclick=()=>{ if(currentLocation==='town') openPanel('shop'); };
-$('townQuestBtn').onclick=()=>{ if(currentLocation==='town') openPanel('quest'); };
 document.querySelectorAll('[data-location]').forEach(button=>button.onclick=()=>travelTo(button.dataset.location));
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.parentElement.classList.remove('open'));
 $('soundBtn').onclick=()=>{muted=!muted;$('soundBtn').textContent=muted?'🔇':'🔊';if(!muted)tone(880,.12,'sine',.06);};
