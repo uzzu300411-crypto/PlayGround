@@ -204,7 +204,7 @@ const rand=(a,b)=>a+Math.random()*(b-a);
 
 /* ================= data ================= */
 let coins=240,level=1,xp=0,quest=0; const QUEST_GOAL=3;
-let rod=1; // 1 Bamboo, 2 Steel, 3 Golden
+let rod=4; // Bamboo is the starting rod; rod IDs match rodStats
 let traps=0, netCooldown=0, trapTimer=18;
 // speed = cruise speed (track/sec), dart = burst strength, dartGap = sec between darts,
 // zone = catch-zone height (fraction of track), weight = kg range, w = rarity weight
@@ -237,22 +237,33 @@ function rollMutation(){
   return {...mutations[roll<.055?0:roll<.082?1:2]};
 }
 const rodStats={
-  1:{name:'Bamboo',control:0,resilience:0,weightLimit:120},
-  2:{name:'Steel',control:.03,resilience:.07,weightLimit:400},
-  3:{name:'Golden',control:.06,resilience:.14,weightLimit:1000},
+  1:{name:'Training',control:.08,resilience:.22,weightLimit:8,luck:0},
+  2:{name:'Flimsy',control:.005,resilience:.015,weightLimit:35,luck:.01},
+  3:{name:'Toy',control:.01,resilience:.025,weightLimit:20,luck:.01},
+  4:{name:'Bamboo',control:.02,resilience:.04,weightLimit:120,luck:.025},
+  5:{name:'Fiberglass',control:.035,resilience:.07,weightLimit:220,luck:.05},
+  6:{name:'Carbon',control:.05,resilience:.10,weightLimit:350,luck:.08},
+  7:{name:'Steel',control:.06,resilience:.12,weightLimit:550,luck:.12},
+  8:{name:'Golden',control:.07,resilience:.15,weightLimit:850,luck:.16},
 };
+const ownedRods=new Set([4]);
 const shopItems=[
-  {name:'Bamboo Rod',emoji:'🎣',price:100,level:1,note:'Starter rod'},
-  {name:'Steel Rod', emoji:'🎣',price:320,level:2,note:'A steadier line and wider control'},
-  {name:'Golden Rod',emoji:'🎣',price:750,level:3,note:'Maximum control and strength'},
+  {name:'Training Rod',emoji:'🪄',price:90,level:1,note:'Lightweight practice rod: forgiving, but only for tiny catches'},
+  {name:'Flimsy Rod',emoji:'🎣',price:120,level:2,note:'A simple, light rod for small fish'},
+  {name:'Toy Rod',emoji:'🧸',price:160,level:3,note:'A playful short rod with a very low weight limit'},
+  {name:'Bamboo Rod',emoji:'🎋',price:100,level:4,note:'A dependable, traditional starter rod'},
+  {name:'Fiberglass Rod',emoji:'🎣',price:260,level:5,note:'Flexible and sturdy for everyday fishing'},
+  {name:'Carbon Rod',emoji:'🎣',price:430,level:6,note:'Lightweight with a little extra control'},
+  {name:'Steel Rod',emoji:'🎣',price:650,level:7,note:'Strong and steady for larger fish'},
+  {name:'Golden Rod',emoji:'🌟',price:950,level:8,note:'A polished late-game upgrade'},
   {name:'Fish Trap',emoji:'🪤',price:180,trap:true,note:'Catches tiny fish every 18 sec'},
 ];
 let caught=[];
 
 function pickFish(){
-  // Better rods slightly improve the odds of rare fish.
-  const bonus=[0,.12,.28][rod-1];
-  const weights=fishTypes.map(f=>f.w*(rarityRank[f.rarity]>=3?1+bonus*2:1-bonus*.4));
+  // Luck gently shifts odds toward uncommon and rarer fish without changing fish weights.
+  const luck=rodStats[rod].luck;
+  const weights=fishTypes.map(f=>f.w*(rarityRank[f.rarity]>=3?1+luck*2:1-luck*.45));
   let r=Math.random()*weights.reduce((a,b)=>a+b,0);
   for(let i=0;i<fishTypes.length;i++){ r-=weights[i]; if(r<=0) return fishTypes[i]; }
   return fishTypes[0];
@@ -794,7 +805,7 @@ function drawRodAndHands(t){
   // rod body (tapered, cork handle → graphite blank)
   for(let i=0;i<14;i++){
     const p0=i/14,p1=(i+1)/14,a=pt(p0),b=pt(p1);
-    ctx.strokeStyle=p0<.22?'#b98952':(rod===3?'#c9962e':'#33566b');
+    ctx.strokeStyle=p0<.22?'#b98952':(rod===8?'#c9962e':'#33566b');
     ctx.lineWidth=lerp(10,2.4,p0);ctx.lineCap='round';
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
   }
@@ -940,9 +951,10 @@ function updateHud(){
 function renderShop(){
   $('shopGrid').innerHTML=shopItems.map((it,i)=>{
     const rs=it.trap?null:rodStats[it.level];
-    const stats=rs?`<div class="rod-stats"><span>Resilience <b>${Math.round(rs.resilience*100)}%</b></span><span>Control <b>${Math.round(rs.control*100)}%</b></span><span>Weight limit <b>${rs.weightLimit} kg</b></span><span>Lure speed <b>Charge gear</b></span></div>`:'';
-    return `<div class="shop-item"><div class="emoji">${it.emoji}</div><b>${it.name}</b><small>${it.note}</small><br>${it.trap?'':`<small>${rs.name} tier · Power ${it.level}</small>`}${stats}
-    <button class="buy" data-i="${i}">${it.trap?'🪙 '+it.price:(rod===it.level?'✓ Equipped':rod>it.level?'Owned':'🪙 '+it.price)}</button></div>`;
+    const stats=rs?`<div class="rod-stats"><span>Resilience <b>${Math.round(rs.resilience*100)}%</b></span><span>Control <b>${Math.round(rs.control*100)}%</b></span><span>Luck <b>+${Math.round(rs.luck*100)}%</b></span><span>Weight limit <b>${rs.weightLimit} kg</b></span></div>`:'';
+    const owned=ownedRods.has(it.level);
+    return `<div class="shop-item"><div class="emoji">${it.emoji}</div><b>${it.name}</b><small>${it.note}</small><br>${it.trap?'':`<small>${rs.name} rod · Rank ${it.level}</small>`}${stats}
+    <button class="buy" data-i="${i}">${it.trap?'🪙 '+it.price:(rod===it.level?'✓ Equipped':owned?'Equip':'🪙 '+it.price)}</button></div>`;
   }).join('');
   document.querySelectorAll('.buy').forEach(b=>b.onclick=()=>{
     const it=shopItems[+b.dataset.i];
@@ -951,8 +963,10 @@ function renderShop(){
       else toast('Not enough coins');
       return;
     }
-    if(rod>=it.level){toast('Already equipped');return;}
-    if(coins>=it.price){coins-=it.price;rod=it.level;renderShop();updateHud();toast(it.emoji+' '+it.name+` equipped — ${rodStats[rod].weightLimit} kg limit!`);}
+    if(ownedRods.has(it.level)){
+      rod=it.level;renderShop();toast(it.emoji+' '+it.name+` equipped — ${rodStats[rod].weightLimit} kg limit!`);return;
+    }
+    if(coins>=it.price){coins-=it.price;ownedRods.add(it.level);rod=it.level;renderShop();updateHud();toast(it.emoji+' '+it.name+` equipped — ${rodStats[rod].weightLimit} kg limit!`);}
     else toast('Not enough coins');
   });
 }
