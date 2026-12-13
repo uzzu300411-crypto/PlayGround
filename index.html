@@ -96,8 +96,8 @@
     .shop-slot { position:relative; display:grid; grid-template-columns:82px 1fr auto; align-items:center; min-height:64px; gap:8px; width:100%; border:2px solid #d8e9df; border-radius:12px; background:#fff; padding:7px; color:var(--ink); text-align:left; cursor:pointer; }
     .shop-slot:hover,.shop-slot.selected { border-color:#68aaa5; background:#f3fbf8; }
     .shop-slot.equipped { border-color:#e3b74b; background:#fff8dc; }
-    .shop-slot canvas,.shop-slot .slot-emoji { width:82px;height:46px;border-radius:8px;background:#eaf7f2; }
-    .shop-slot canvas { display:block; }
+    .shop-slot canvas,.shop-slot .slot-emoji { width:82px;height:46px; }
+    .shop-slot canvas { display:block;border-radius:0;background:transparent; }
     .shop-slot .slot-emoji { display:grid;place-items:center;font-size:27px; }
     .shop-slot strong,.shop-slot small { display:block; }
     .shop-slot strong { font-size:12px; }
@@ -105,8 +105,8 @@
     .shop-slot .rod-bonus-summary { margin-top:3px;color:#526f7a;font-size:9px;line-height:1.25; }
     .shop-slot .slot-price { color:#8a5a00;font-size:11px;font-weight:900;white-space:nowrap; }
     .shop-details { min-width:0; overflow:auto; border:2px solid #d8e9df; border-radius:15px; background:linear-gradient(145deg,#fff,#f3faf6); padding:14px; }
-    .detail-preview { height:116px; border-radius:12px;background:#eaf7f2;overflow:hidden;margin-bottom:10px; }
-    .detail-preview canvas { width:100%;height:100%;display:block; }
+    .detail-preview { height:116px;background:transparent;overflow:hidden;margin-bottom:10px; }
+    .detail-preview canvas { width:100%;height:100%;display:block;background:transparent; }
     .shop-details h3 { margin:0;font-size:20px; }
     .detail-subtitle { margin:4px 0 10px;color:#66808c;font-size:12px; }
     .detail-stats { display:grid;gap:7px;margin:10px 0; }
@@ -116,8 +116,8 @@
     .detail-stat strong { text-align:right;color:#174c76; }
     .shop-item { position:relative; border:2px solid #d8e9df; border-radius:15px; padding:12px 10px 10px; text-align:center; background:linear-gradient(160deg,#fff 55%,#f2faf6); overflow:hidden; }
     .shop-item.is-equipped { border-color:#f0bb48; box-shadow:inset 0 0 0 1px #f0bb4844; }
-    .rod-preview { position:relative; height:62px; margin:-3px 0 7px; border-radius:10px; background:linear-gradient(135deg,#eaf7f2,#d8ebe6); box-shadow:inset 0 0 0 1px #cfe1da; overflow:hidden; }
-    .rod-preview canvas { width:100%; height:100%; display:block; }
+    .rod-preview { position:relative; height:62px; margin:-3px 0 7px; background:transparent; overflow:hidden; }
+    .rod-preview canvas { width:100%; height:100%; display:block; background:transparent; }
     .shop-item.trap-item { background:linear-gradient(145deg,#fff,#edf6f2); }
     .shop-item .emoji { display:grid; place-items:center; height:62px; margin:-3px 0 7px; border-radius:10px; background:#eaf7f2; font-size:34px; }
     .shop-item b { display:block; font-size:14px; }
@@ -156,14 +156,14 @@
     .avatar-person::before { content:''; position:absolute; left:13px; top:-24px; width:28px; height:28px; border-radius:50%; background:#a86f48; box-shadow:inset -4px -2px 0 #80543b; }
     .avatar-person::after { content:''; position:absolute; left:8px; top:18px; width:38px; height:32px; border-radius:8px 8px 18px 18px; background:#f2d79a; }
     .avatar-rod { position:absolute; right:0; bottom:42px; width:100px; height:48px; }
-    .avatar-rod canvas { width:100%; height:100%; }
+    .avatar-rod canvas { width:100%; height:100%; display:block; background:transparent; }
     .avatar-name { color:#315d68; }
     .avatar-name strong,.avatar-name small { display:block; }
     .avatar-name strong { font-size:16px; }
     .avatar-name small { margin-top:4px; color:#66808c; }
     .owned-rod { display:flex; align-items:center; gap:5px; padding:4px 7px 4px 4px; border:1px solid #d8e9df; border-radius:9px; background:#f8fcf9; color:#315d68; font-size:11px; font-weight:900; cursor:pointer; }
     .owned-rod.active { border-color:#e8b63b; background:#fff5d5; color:#704e00; }
-    .owned-rod canvas { width:43px; height:20px; }
+    .owned-rod canvas { width:43px; height:20px; display:block; background:transparent; }
     .overview-note { margin:8px 0 0; color:#708891; font-size:10px; }
     .inventory-panel .collection-tabs { margin:0 0 10px; }
     #lureHud { position:absolute; right:22px; top:72px; width:124px; padding:8px 10px; border:2px solid #eafcff; border-radius:12px; background:#123a5eeb; box-shadow:0 6px 18px #0005; text-align:right; display:none; }
@@ -439,17 +439,17 @@ const rodStats={
   12:{name:'Leviathan Bane',control:.14,resilience:.26,weightLimit:1100,luck:.28,lure:10},
 };
 
-// Exclusive low-resolution palettes/patterns for every rod tier.
+// Exclusive palettes and detail patterns for every rod tier.
 const rodArt={
-  1:{blank:'#8ed0dd',shade:'#4e9db1',handle:'#d8a25f',grip:'#f4d78a',reel:'#edf3ef',accent:'#fff4a8',bg:'#d9edf0'},
-  2:{blank:'#a8a58f',shade:'#6f7067',handle:'#9b6b45',grip:'#c99059',reel:'#7f8b82',accent:'#d7d4c2',bg:'#e7e4d8'},
-  3:{blank:'#ef6d67',shade:'#a83c58',handle:'#41a7a5',grip:'#77d0c9',reel:'#f4bd52',accent:'#fff0a0',bg:'#f2e2da'},
-  4:{blank:'#c8a45d',shade:'#80613b',handle:'#a96f3a',grip:'#ddb973',reel:'#46636a',accent:'#f1dc82',bg:'#ebe1bd'},
-  5:{blank:'#b9e3d7',shade:'#3d8c82',handle:'#d66d3a',grip:'#f5a45b',reel:'#e5edf0',accent:'#fff59a',bg:'#d9eee7'},
-  6:{blank:'#6f8798',shade:'#263c4c',handle:'#9eafb6',grip:'#d6e1e4',reel:'#1e2f3c',accent:'#79d7d1',bg:'#ccdce2'},
-  7:{blank:'#9daab0',shade:'#505c64',handle:'#5d6970',grip:'#cfd6d7',reel:'#3d474c',accent:'#dfe85a',bg:'#d8dedf'},
-  8:{blank:'#f2c84f',shade:'#a86f27',handle:'#d79a38',grip:'#ffe98a',reel:'#fff1a2',accent:'#fffbe1',bg:'#f1df9e'},
-  9:{blank:'#67f5ff',shade:'#a728ff',handle:'#121a3a',grip:'#ff4df8',reel:'#f8ff84',accent:'#ffffff',bg:'#2a1452'}
+  1:{blank:'#8ed0dd',shade:'#4e9db1',handle:'#d8a25f',grip:'#f4d78a',reel:'#edf3ef',accent:'#fff4a8'},
+  2:{blank:'#a8a58f',shade:'#6f7067',handle:'#9b6b45',grip:'#c99059',reel:'#7f8b82',accent:'#d7d4c2'},
+  3:{blank:'#ef6d67',shade:'#a83c58',handle:'#41a7a5',grip:'#77d0c9',reel:'#f4bd52',accent:'#fff0a0'},
+  4:{blank:'#c8a45d',shade:'#80613b',handle:'#a96f3a',grip:'#ddb973',reel:'#46636a',accent:'#f1dc82'},
+  5:{blank:'#b9e3d7',shade:'#3d8c82',handle:'#d66d3a',grip:'#f5a45b',reel:'#e5edf0',accent:'#fff59a'},
+  6:{blank:'#6f8798',shade:'#263c4c',handle:'#9eafb6',grip:'#d6e1e4',reel:'#1e2f3c',accent:'#79d7d1'},
+  7:{blank:'#9daab0',shade:'#505c64',handle:'#5d6970',grip:'#cfd6d7',reel:'#3d474c',accent:'#dfe85a'},
+  8:{blank:'#f2c84f',shade:'#a86f27',handle:'#d79a38',grip:'#ffe98a',reel:'#fff1a2',accent:'#fffbe1'},
+  9:{blank:'#67f5ff',shade:'#a728ff',handle:'#121a3a',grip:'#ff4df8',reel:'#f8ff84',accent:'#ffffff'}
 };
 
 function drawSmoothRodPreview(canvas,rodId){
@@ -458,12 +458,10 @@ function drawSmoothRodPreview(canvas,rodId){
   c.imageSmoothingEnabled=true;
   c.clearRect(0,0,canvas.width,canvas.height);
 
-  const gradient=c.createLinearGradient(0,0,canvas.width,canvas.height);
-  gradient.addColorStop(0,'#eff9f5');gradient.addColorStop(1,art.bg);
-  c.fillStyle=gradient;c.fillRect(0,0,canvas.width,canvas.height);
-
-  const sx=canvas.width/160,sy=canvas.height/58;
-  c.save();c.scale(sx,sy);
+  const scale=Math.min(canvas.width/160,canvas.height/58);
+  c.save();
+  c.translate((canvas.width-160*scale)/2,(canvas.height-58*scale)/2);
+  c.scale(scale,scale);
   c.lineCap='round';c.lineJoin='round';
 
   c.strokeStyle=art.handle;c.lineWidth=9;c.beginPath();c.moveTo(30,44);c.quadraticCurveTo(48,38,64,34);c.stroke();
@@ -508,7 +506,7 @@ const shopItems=[
   {name:'Tidecaller Rod',emoji:'🪸',price:0,level:10,note:'Tidepool quest reward · favors rare coastal catches'},
   {name:'Wraithline Rod',emoji:'👻',price:0,level:11,note:'Graveyard quest reward · steady against spectral fish'},
   {name:'Leviathan Bane',emoji:'🐉',price:0,level:12,note:'Ocean boss reward · forged for legendary weights'},
-  {name:'Fish Trap',emoji:'🪤',price:180,trap:true,note:'Catches tiny fish every 18 sec'}, 
+  {name:'Fish Trap',emoji:'🪤',price:180,trap:true,note:'Catches tiny fish every 18 sec'},
 ];
 let caught=[];
 
