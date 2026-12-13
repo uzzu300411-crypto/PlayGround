@@ -1855,6 +1855,29 @@ $('redeemBtn').onclick=()=>{
     renderShop();
     updateHud();
     toast('⚔️ Faiz Slasher unlocked!');
+  }else if(code==='BOSS'||code==='BOSS!'){
+    if(!isFishingLocation()){
+      $('redeemStatus').textContent='❌ Bosses can only be summoned at fishing locations.';
+      toast('Boss summon unavailable in Goose Town');
+      return;
+    }
+    const boss=bossTypes.find(item=>item.locations?.includes(currentLocation));
+    if(!boss){
+      $('redeemStatus').textContent='❌ No boss is available in this location.';
+      toast('No being answered…');
+      return;
+    }
+    bossEvent.boss=boss;
+    bossEvent.active=true;
+    bossEvent.timeLeft=45;
+    bossEvent.previousLocation=currentLocation;
+    $('redeemStatus').textContent=`✅ ${boss.name} summoned! Use BOSS again anytime.`;
+    closeAllPanels();
+    updateLocationUi();
+    updateHud();
+    tone(196,.18,'sawtooth',.08,0,98);
+    tone(392,.35,'triangle',.08,.18);
+    toast(`⚠️ Code summon — ${boss.name} has appeared!`);
   }else{
     $('redeemStatus').textContent='❌ Invalid code.';
     toast('Invalid redeem code');
