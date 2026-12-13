@@ -35,8 +35,10 @@
     .panel h2 { margin:0 0 14px; font-size:22px; }
     .close { position:absolute; right:12px; top:10px; width:36px; height:36px; border:0; border-radius:50%; background:#e8f4ed; color:#315d68; font-size:21px; cursor:pointer; }
     .shop-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
-    .shop-item { border:2px solid #d8e9df; border-radius:13px; padding:12px 8px; text-align:center; background:white; }
-    .shop-item .emoji { font-size:34px; height:44px; }
+    .shop-item { border:2px solid #d8e9df; border-radius:13px; padding:12px 8px; text-align:center; background:white; overflow:hidden; }
+    .rod-preview { position:relative; height:58px; margin:-4px 0 5px; border-radius:9px; background:linear-gradient(135deg,#eaf7f2,#d8ebe6); box-shadow:inset 0 0 0 1px #cfe1da; }
+    .rod-preview canvas { width:100%; height:100%; display:block; }
+    .shop-item.trap-item { background:linear-gradient(145deg,#fff,#edf6f2); }
     .shop-item b { display:block; font-size:13px; }
     .shop-item small { color:#66808c; }
     .rod-stats { display:grid; gap:4px; margin:9px 0 2px; text-align:left; font-size:11px; color:#486979; }
