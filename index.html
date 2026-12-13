@@ -84,8 +84,6 @@
     #track::before { content:""; position:absolute; inset:0; background-image:radial-gradient(circle at 12% 25%,#ffffff70 0 3px,transparent 4px),radial-gradient(circle at 36% 72%,#ffffff60 0 2px,transparent 3px),radial-gradient(circle at 61% 38%,#ffffff55 0 4px,transparent 5px),radial-gradient(circle at 83% 76%,#ffffff60 0 3px,transparent 4px),radial-gradient(circle at 94% 18%,#ffffff50 0 2px,transparent 3px); }
     #track::after { content:""; position:absolute; top:0; bottom:0; left:0; width:16px; background:linear-gradient(90deg,#ffffff90,transparent); }
     #zone { position:absolute; top:6px; bottom:6px; left:40%; width:26%; background:linear-gradient(90deg,#7dffb0aa,#39d97e99); border-left:3px solid #eafff3; border-right:3px solid #eafff3; border-radius:8px; box-shadow:0 0 14px #4dff9a66; }
-    #perfectStrip { position:absolute; top:0; bottom:0; left:50%; width:34%; transform:translateX(-50%); background:linear-gradient(90deg,#ffe76aaa,#ffc94a99); border-left:2px dashed #fff3b0; border-right:2px dashed #fff3b0; }
-    #zone.perfect { background:linear-gradient(90deg,#ffe76acc,#7dffb0bb); box-shadow:0 0 22px #ffe76a; }
     #fishIcon { position:absolute; left:50%; top:50%; width:64px; height:38px; transform:translate(-50%,-50%); filter:drop-shadow(0 3px 3px #063a); will-change:left,transform; }
     #fishIcon svg { width:100%; height:100%; animation:wag .22s ease-in-out infinite alternate; transform-origin:20% 50%; }
     @keyframes wag { from { transform:rotate(-4deg);} to { transform:rotate(4deg);} }
@@ -152,7 +150,7 @@
       <div id="progressWrap"><div id="catchFill"></div></div>
       <div id="track">
         <div id="perfectTag">✨ PERFECT ✨</div>
-        <div id="zone"><div id="perfectStrip"></div></div>
+        <div id="zone"></div>
         <div id="fishIcon"></div>
       </div>
       <div id="reelHint">HOLD to reel up<br>RELEASE to sink</div>
@@ -499,7 +497,6 @@ function updateReel(dt){
   // --- DOM ---
   $('zone').style.left=((zonePos-zoneSize/2)*100)+'%';
   $('zone').style.width=(zoneSize*100)+'%';
-  $('zone').classList.toggle('perfect',inPerfect);
   $('perfectTag').classList.toggle('show',inPerfect);
   const fi=$('fishIcon');
   fi.style.left=(fishPos*100)+'%';
