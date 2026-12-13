@@ -599,7 +599,7 @@ function scheduleBossEvent(){
   const byLocation={ocean:'The Deep Sovereign',tidepool:'Tidepool Colossus',graveyard:'Wraith Captain'};
   bossEvent.boss=bossTypes.find(b=>b.locations?.includes(currentLocation)&&b.name===byLocation[currentLocation])||null;
   if(!bossEvent.boss)return;
-  bossEvent.active=true;bossEvent.timeLeft=45;bossEvent.previousLocation=currentLocation;
+  bossEvent.active=true;bossEvent.timeLeft=600;bossEvent.previousLocation=currentLocation;
   toast(`⚠️ Boss event: ${bossEvent.boss.name} has appeared in ${locations[currentLocation].name}!`);
 }
 function endBossEvent(){
@@ -1667,7 +1667,7 @@ function summonBossFromWhistle(){
   bossWhistles--;
   bossEvent.boss=boss;
   bossEvent.active=true;
-  bossEvent.timeLeft=45;
+  bossEvent.timeLeft=600;
   bossEvent.previousLocation=currentLocation;
   closeAllPanels();
   updateLocationUi();
@@ -1909,7 +1909,7 @@ $('redeemBtn').onclick=()=>{
     }
     bossEvent.boss=boss;
     bossEvent.active=true;
-    bossEvent.timeLeft=45;
+    bossEvent.timeLeft=600;
     bossEvent.previousLocation=currentLocation;
     $('redeemStatus').textContent=`✅ ${boss.name} summoned! Use BOSS again anytime.`;
     closeAllPanels();
