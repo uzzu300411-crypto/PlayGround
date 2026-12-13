@@ -5,25 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <title>Fish &amp; Fortune — POV Fishing</title>
   <style>
-    :root { --ink:#08243d; --cream:#fff8dc; --gold:#ffc94a; --sea:#55c6cf; --coral:#ff745b; }
+    :root {
+      --ink:#08243d; --cream:#fffaf0; --gold:#ffc94a; --sea:#55c6cf; --coral:#ff745b;
+      --glass:#123d64d9; --glass-border:#dff8ff88; --panel:#fffaf0f5; --panel-border:#ffffff;
+      --muted:#66808c; --teal:#42b39f; --navy:#174c76;
+    }
     * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
     html,body { width:100%; height:100%; margin:0; overflow:hidden; font-family:"Trebuchet MS",Arial,sans-serif; background:#5ed0d6; }
     #game { position:fixed; inset:0; width:100%; height:100%; touch-action:none; }
     #hud { position:fixed; inset:0; pointer-events:none; color:white; text-shadow:0 2px 3px #1238; }
     .topbar { position:absolute; left:18px; right:18px; top:14px; display:flex; align-items:flex-start; justify-content:space-between; }
+    .brand-badge,.stat,.mission,.location-pill,.btn,#hint,#jigBtn,.toast,.bitePrompt,.panel,.net-card,#catchCard { -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); }
     .brand { display:flex; align-items:center; gap:9px; font-weight:900; letter-spacing:-1px; font-size:23px; }
-    .brand-badge { width:46px; height:46px; border-radius:50%; background:linear-gradient(145deg,#ffe76a,#ff9d37); border:3px solid #fff6c8; box-shadow:0 4px 12px #254b; display:grid; place-items:center; font-size:25px; }
+    .brand-badge { width:46px; height:46px; border-radius:15px; background:linear-gradient(145deg,#ffe76a,#ff9d37); border:3px solid #fff6c8; box-shadow:0 8px 20px #264d7355, inset 0 1px 0 #fff9; display:grid; place-items:center; font-size:25px; transform:rotate(-3deg); }
     .brand small { display:block; font-size:10px; letter-spacing:2px; color:#eafcff; text-shadow:0 1px 2px #0006; }
     .stats { display:flex; gap:8px; }
-    .stat { height:40px; min-width:92px; border:2px solid #dffbff; border-radius:12px; background:#174c76cc; box-shadow:0 4px 12px #1a6e; display:flex; align-items:center; justify-content:center; gap:7px; font-weight:900; backdrop-filter:blur(8px); }
+    .stat { height:42px; min-width:96px; border:2px solid #dffbff88; border-radius:14px; background:linear-gradient(145deg,#1d5a88df,#123d64df); box-shadow:0 8px 18px #153f6466,inset 0 1px 0 #fff3; display:flex; align-items:center; justify-content:center; gap:7px; font-weight:900; backdrop-filter:blur(10px); }
     .stat .icon { font-size:18px; }
-    .mission { position:absolute; left:18px; top:92px; width:215px; background:#163f68dd; border:2px solid #b9eff4; border-radius:14px; padding:10px 12px; box-shadow:0 5px 14px #2357; }
+    .mission { position:absolute; left:18px; top:92px; width:230px; background:linear-gradient(145deg,#164c73ed,#123653ed); border:2px solid #b9eff488; border-radius:16px; padding:11px 13px; box-shadow:0 10px 24px #153f6444,inset 0 1px 0 #fff2; }
     .mission h3 { margin:0 0 7px; font-size:12px; text-transform:uppercase; letter-spacing:1.2px; color:#bfeefa; }
     .mission-row { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:800; }
     .mission-progress { height:7px; flex:1; border-radius:99px; background:#092c49; overflow:hidden; }
     .mission-progress i { display:block; height:100%; width:0; background:linear-gradient(90deg,#7ef3dd,#ffe56a); transition:.25s; }
     .controls { position:absolute; left:22px; bottom:22px; display:flex; gap:10px; pointer-events:auto; }
-    .btn { border:2px solid #fff6; border-radius:14px; background:#164f78dd; color:white; height:56px; min-width:56px; box-shadow:0 5px 13px #1745; font-weight:900; cursor:pointer; backdrop-filter:blur(8px); touch-action:none; }
+    .btn { border:2px solid #fff6; border-radius:16px; background:linear-gradient(145deg,#1d648fd9,#164b73dc); color:white; height:56px; min-width:56px; box-shadow:0 9px 20px #0d3d6555,inset 0 1px 0 #fff4; font-weight:900; cursor:pointer; backdrop-filter:blur(10px); touch-action:none; transition:transform .12s,filter .12s,box-shadow .12s; }
+    .btn:hover { filter:brightness(1.08); box-shadow:0 11px 24px #0d3d6566,inset 0 1px 0 #fff5; }
     .btn:active { transform:translateY(2px); }
     .cast { width:56px; background:linear-gradient(145deg,#ffb94b,#ff7b48); border-color:#ffe8a3; font-size:21px; }
     .right-controls { position:absolute; right:22px; bottom:22px; display:flex; gap:10px; pointer-events:auto; }
@@ -58,7 +64,8 @@
     .fish-sell-card button { border:0; border-radius:9px; background:#f5b74d; color:#173d55; min-height:38px; padding:0 10px; font-weight:900; cursor:pointer; }
     .map-panel { width:min(620px,calc(100% - 28px)); }
     .map-locations { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-    .map-location { min-height:180px; border:2px solid #d8e9df; border-radius:16px; background:linear-gradient(145deg,#fff,#edf8f4); color:#174c76; padding:16px; text-align:left; cursor:pointer; }
+    .map-location { min-height:180px; border:1px solid #d4e7df; border-radius:18px; background:linear-gradient(145deg,#fff,#edf8f4); color:#174c76; padding:16px; text-align:left; cursor:pointer; box-shadow:0 7px 16px #55736a12,inset 0 1px 0 #fff; transition:.14s; }
+    .map-location:hover { transform:translateY(-3px); border-color:#67b8aa; box-shadow:0 12px 22px #55736a22; }
     .map-location.current { border-color:#e3b74b; background:#fff8dc; }
     .map-location .map-icon { display:block; font-size:48px; margin-bottom:10px; }
     .map-location strong { display:block; font-size:19px; }
@@ -72,10 +79,11 @@
     .iconbtn { width:56px; font-size:21px; }
     .toast { position:absolute; left:50%; top:94px; transform:translate(-50%,20px); opacity:0; background:#173f65ed; border:2px solid #bdefff; border-radius:12px; padding:10px 16px; font-weight:900; transition:.25s; white-space:nowrap; }
     .toast.show { opacity:1; transform:translate(-50%,0); }
-    .panel { position:absolute; pointer-events:auto; left:50%; top:50%; transform:translate(-50%,-50%) scale(.96); width:min(520px,calc(100% - 28px)); max-height:calc(100% - 120px); overflow:auto; background:#fffaf0f5; color:var(--ink); border:4px solid #fff; border-radius:20px; box-shadow:0 20px 60px #163d68aa; padding:18px; opacity:0; visibility:hidden; transition:.18s; z-index:40; }
+    .panel { position:absolute; pointer-events:auto; left:50%; top:50%; transform:translate(-50%,-50%) scale(.96); width:min(520px,calc(100% - 28px)); max-height:calc(100% - 120px); overflow:auto; background:linear-gradient(145deg,#fffdf7fa,#edf7f2f5); color:var(--ink); border:1px solid #ffffffcc; border-radius:24px; box-shadow:0 24px 70px #123e6680, inset 0 1px 0 #fff; padding:20px; opacity:0; visibility:hidden; transition:.18s cubic-bezier(.2,.75,.25,1); z-index:40; }
     .panel.open { opacity:1; visibility:visible; transform:translate(-50%,-50%) scale(1); }
     .panel h2 { margin:0 0 14px; font-size:22px; }
-    .close { position:absolute; right:12px; top:10px; width:36px; height:36px; border:0; border-radius:50%; background:#e8f4ed; color:#315d68; font-size:21px; cursor:pointer; }
+    .close { position:absolute; right:13px; top:12px; width:38px; height:38px; border:1px solid #d3e7df; border-radius:12px; background:#f4faf7; color:#315d68; font-size:21px; cursor:pointer; box-shadow:0 4px 10px #55736a18; transition:.12s; }
+    .close:hover { background:#e6f3ee; transform:rotate(3deg); }
     .shop-panel { width:min(820px,calc(100% - 28px)); height:min(620px,calc(100% - 100px)); max-height:calc(100% - 100px); overflow:hidden; }
     .shop-panel h2 { margin-bottom:5px; }
     .panel-intro { margin:0 0 10px; color:#66808c; font-size:13px; }
@@ -167,10 +175,13 @@
     #jigBtn.show { display:block; }
     #jigBtn:active { filter:brightness(.94); }
     #jigBtn:focus-visible { outline:3px solid white; outline-offset:2px; }
-    .inventory-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    .inventory-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:9px; }
+    .inventory-grid:empty::before { content:'No catches recorded yet'; grid-column:1/-1; display:block; text-align:center; color:var(--muted); padding:28px; border:2px dashed #d2e4dc; border-radius:14px; }
+    .fish-card { box-shadow:0 5px 13px #55736a12,inset 0 1px 0 #fff; }
     .collection-tabs { display:flex; gap:8px; margin:-4px 0 12px; }
-    .collection-tab { flex:1; border:0; border-radius:10px; padding:9px; background:#e8f4ed; color:#315d68; font-weight:900; cursor:pointer; }
-    .collection-tab.active { background:#174c76; color:white; }
+    .collection-tabs { padding:5px; border:1px solid #dcece3; border-radius:14px; background:#edf6f1cc; }
+    .collection-tab { flex:1; border:0; border-radius:10px; padding:10px 12px; background:transparent; color:#315d68; font-weight:900; cursor:pointer; transition:.12s; }
+    .collection-tab.active { background:linear-gradient(145deg,#1d6489,#174c76); color:white; box-shadow:0 5px 12px #174c7633,inset 0 1px 0 #fff4; }
     .fish-card { min-height:92px; border:2px solid #d7e9df; border-radius:12px; background:white; display:flex; flex-direction:column; justify-content:center; align-items:center; font-size:12px; font-weight:900; gap:2px; text-align:center; padding:5px; }
     .fish-card i { font-style:normal; font-size:31px; }
     .fish-card small { color:#66808c; font-weight:700; }
