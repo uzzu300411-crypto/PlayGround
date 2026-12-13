@@ -336,7 +336,7 @@
 
     <div id="shop" class="panel shop-panel npc-panel"><button class="close" aria-label="Close NPC dialogue">×</button><h2>Shop Stall</h2><div id="shopGrid"></div></div>
     <div id="inventory" class="panel inventory-panel"><button class="close" aria-label="Close inventory">×</button><h2 id="collectionTitle">Player Inventory</h2><div id="playerOverview"></div><div class="collection-tabs"><button id="inventoryTab" class="collection-tab active">🐟 Catches</button><button id="bestiaryTab" class="collection-tab">📖 Bestiary</button></div><div id="inventoryGrid" class="inventory-grid"></div></div>
-    <div id="map" class="panel map-panel"><button class="close" aria-label="Close map">×</button><h2>Travel Map</h2><p class="panel-intro">Choose a destination.</p><div class="map-locations"><button class="map-location" data-location="ocean"><span class="map-icon">🌊</span><strong>Ocean</strong><small>Cast your line and catch fish.</small></button><button class="map-location" data-location="town"><span class="map-icon">🪿</span><strong>Goose Town</strong><small>Meet the stallkeeper and quest giver. No fishing here.</small></button></div></div>
+    <div id="map" class="panel map-panel"><button class="close" aria-label="Close map">×</button><h2>Travel Map</h2><p class="panel-intro">Choose a destination.</p><div class="map-locations"><section><h3>🌊 Open Sea</h3><button class="map-location" data-location="ocean"><span class="map-icon">🌊</span><strong>Ocean</strong><small>Cast for pelagic fish.</small></button><button class="map-location" data-location="tidepool"><span class="map-icon">🪸</span><strong>Sunlit Tidepools</strong><small>Catch crabs, snails, and oysters.</small></button></section><section><h3>⚓ Abyssal Reach</h3><button class="map-location" data-location="graveyard"><span class="map-icon">⚓</span><strong>Shipwreck Graveyard</strong><small>Haunted waters; Ghostfish hide here.</small></button></section><section><h3>🪿 Ocean Coast</h3><button class="map-location" data-location="town"><span class="map-icon">🪿</span><strong>Goose Town</strong><small>Shop and quests. No fishing here.</small></button></section></div></div>
     <div id="settings" class="panel settings-panel"><button class="close" aria-label="Close settings">×</button><h2>Settings</h2><div class="settings-section"><div class="settings-row"><strong>Theme</strong><button id="themeBtn" class="toggle-btn" type="button">🌙 Dark</button></div><div class="settings-row"><strong>Noise</strong><button id="noiseBtn" class="toggle-btn" type="button">🔊 Enabled</button></div></div><div class="settings-section"><strong>Redeem code</strong><div class="redeem-row" style="margin-top:8px"><input id="redeemInput" type="text" maxlength="30" placeholder="Enter code" autocomplete="off"><button id="redeemBtn" type="button">Redeem</button></div><p id="redeemStatus" class="panel-intro" style="margin-top:8px">Unlock special rewards.</p></div></div>
   </div>
 <script>
@@ -351,6 +351,13 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 const rand=(a,b)=>a+Math.random()*(b-a);
 
 /* ================= data ================= */
+const locations={
+  ocean:{name:'Ocean',map:'Open Sea',icon:'🌊',type:'fishing',description:'Cast into the open water for pelagic fish.'},
+  tidepool:{name:'Sunlit Tidepools',map:'Ocean Coast',icon:'🪸',type:'fishing',description:'Explore the shallows for shore creatures.'},
+  graveyard:{name:'Shipwreck Graveyard',map:'Abyssal Reach',icon:'⚓',type:'fishing',description:'Haunted waters hide a spectral catch.'},
+  town:{name:'Goose Town',map:'Ocean Coast',icon:'🪿',type:'town',description:'Visit the stallkeeper and quest giver. Fishing is not allowed.'}
+};
+const isFishingLocation=()=>locations[currentLocation]?.type==='fishing';
 let coins=240,level=1,xp=0;
 let rod=4; // Bamboo is the starting rod; rod IDs match rodStats
 let traps=0, netCooldown=0, trapTimer=18;
@@ -363,18 +370,24 @@ const tinyFish=[
   {name:'Silver Fry',emoji:'🐟', value:12, color:'#c7edf2', rarity:'Common', weight:[.04,.18], w:17},
 ];
 const fishTypes=[
-  {name:'Brook Trout', emoji:'🐟', value:62, color:'#79aeb0', rarity:'Common', speed:.34, dart:1.25, dartGap:2.1, zone:.22, weight:[2.0,7.5], w:35},
-  {name:'Rainbow Trout', emoji:'🐟', value:78, color:'#e1a56f', rarity:'Uncommon', speed:.37, dart:1.45, dartGap:1.9, zone:.20, weight:[3.0,9.5], w:24},
-  {name:'Bluefin Tuna', emoji:'🐟', value:105, color:'#3f78a8', rarity:'Rare', speed:.46, dart:1.85, dartGap:1.5, zone:.16, weight:[45,180], w:17},
-  {name:'Golden Tuna', emoji:'🐠', value:150, color:'#f5b84b', rarity:'Epic', speed:.62, dart:2.2, dartGap:1.35, zone:.145, weight:[70,220], w:10},
-  {name:'Sunscale Marlin', emoji:'🐡', value:230, color:'#f5d35b', rarity:'Legendary', speed:.67, dart:2.4, dartGap:1.25, zone:.14, weight:[90,260], w:6},
-  {name:'Abyssal Angler', emoji:'🐟', value:340, color:'#8754c7', rarity:'Mythical', speed:.73, dart:2.7, dartGap:1.1, zone:.12, weight:[35,140], w:3},
-  {name:'Phantom Eel', emoji:'🐍', value:500, color:'#a86bea', rarity:'Exotic', speed:.77, dart:2.9, dartGap:1.0, zone:.11, weight:[12,80], w:2},
-  {name:'Prism Koi', emoji:'🐠', value:800, color:'#ff76bd', rarity:'Rainbow', speed:.82, dart:3.15, dartGap:.9, zone:.10, weight:[8,60], w:1.5},
-  {name:'The Nameless', emoji:'🦈', value:1500, color:'#202532', rarity:'Secret', speed:.88, dart:3.5, dartGap:.8, zone:.09, weight:[180,900], w:1.5},
-  {name:'Shore Crab', emoji:'🦀', kind:'creature', value:72, color:'#e97950', rarity:'Uncommon', speed:.47, dart:1.8, dartGap:1.55, zone:.17, weight:[.2,1.1], w:3.5},
-  {name:'Tidepool Snail', emoji:'🐌', kind:'creature', value:125, color:'#a77e59', rarity:'Rare', speed:.54, dart:2.15, dartGap:1.35, zone:.145, weight:[.05,.35], w:2},
-  {name:'Pearl Oyster', emoji:'🦪', kind:'creature', value:210, color:'#b6c8d6', rarity:'Epic', speed:.63, dart:2.5, dartGap:1.15, zone:.12, weight:[.3,2], w:1.2},
+  {name:'Brook Trout', emoji:'🐟', value:62, color:'#79aeb0', rarity:'Common', speed:.34, dart:1.25, dartGap:2.1, zone:.22, weight:[2.0,7.5], w:35,locations:['ocean'],preferences:['Earthworm','Minnow Bait']},
+  {name:'Rainbow Trout', emoji:'🐟', value:78, color:'#e1a56f', rarity:'Uncommon', speed:.37, dart:1.45, dartGap:1.9, zone:.20, weight:[3.0,9.5], w:24,locations:['ocean'],preferences:['Earthworm','Minnow Bait']},
+  {name:'Bluefin Tuna', emoji:'🐟', value:105, color:'#3f78a8', rarity:'Rare', speed:.46, dart:1.85, dartGap:1.5, zone:.16, weight:[45,180], w:17,locations:['ocean'],preferences:['Minnow Bait','Premium Lure']},
+  {name:'Golden Tuna', emoji:'🐠', value:150, color:'#f5b84b', rarity:'Epic', speed:.62, dart:2.2, dartGap:1.35, zone:.145, weight:[70,220], w:10,locations:['ocean'],preferences:['Premium Lure','Minnow Bait']},
+  {name:'Sunscale Marlin', emoji:'🐡', value:230, color:'#f5d35b', rarity:'Legendary', speed:.67, dart:2.4, dartGap:1.25, zone:.14, weight:[90,260], w:6,locations:['ocean'],preferences:['Premium Lure','Glow Worm']},
+  {name:'Abyssal Angler', emoji:'🐟', value:340, color:'#8754c7', rarity:'Mythical', speed:.73, dart:2.7, dartGap:1.1, zone:.12, weight:[35,140], w:3,locations:['ocean'],preferences:['Glow Worm','Spectral Bait']},
+  {name:'Phantom Eel', emoji:'🐍', value:500, color:'#a86bea', rarity:'Exotic', speed:.77, dart:2.9, dartGap:1.0, zone:.11, weight:[12,80], w:2,locations:['ocean'],preferences:['Glow Worm','Spectral Bait']},
+  {name:'Prism Koi', emoji:'🐠', value:800, color:'#ff76bd', rarity:'Rainbow', speed:.82, dart:3.15, dartGap:.9, zone:.10, weight:[8,60], w:1.5,locations:['ocean'],preferences:['Premium Lure','Spectral Bait']},
+  {name:'The Nameless', emoji:'🦈', value:1500, color:'#202532', rarity:'Secret', speed:.88, dart:3.5, dartGap:.8, zone:.09, weight:[180,900], w:1.5,locations:['ocean'],preferences:['Spectral Bait','Premium Lure']},
+  {name:'Shore Crab', emoji:'🦀', kind:'creature', value:72, color:'#e97950', rarity:'Uncommon', speed:.47, dart:1.8, dartGap:1.55, zone:.17, weight:[.2,1.1], w:3.5,locations:['tidepool'],preferences:['Earthworm','Minnow Bait']},
+  {name:'Tidepool Snail', emoji:'🐌', kind:'creature', value:125, color:'#a77e59', rarity:'Rare', speed:.54, dart:2.15, dartGap:1.35, zone:.145, weight:[.05,.35], w:2,locations:['tidepool'],preferences:['Earthworm','Glow Worm']},
+  {name:'Pearl Oyster', emoji:'🦪', kind:'creature', value:210, color:'#b6c8d6', rarity:'Epic', speed:.63, dart:2.5, dartGap:1.15, zone:.12, weight:[.3,2], w:1.2,locations:['tidepool'],preferences:['Minnow Bait','Premium Lure']},
+  {name:'Graveyard Ghostfish',emoji:'👻',kind:'creature',value:420,color:'#b9e5ff',rarity:'Mythical',speed:.68,dart:2.65,dartGap:1.1,zone:.12,weight:[4,28],w:1.35,locations:['graveyard'],ability:'vanish',preferences:['Spectral Bait','Glow Worm']},
+];
+const bossTypes=[
+  {name:'Tidepool Colossus',emoji:'🦪',kind:'creature',value:1100,color:'#91c8d4',rarity:'Legendary',speed:.78,dart:3.1,dartGap:.95,zone:.105,weight:[12,30],w:1,boss:true,locations:['tidepool'],preferences:['Premium Lure','Glow Worm']},
+  {name:'Wraith Captain',emoji:'☠️',kind:'creature',value:1800,color:'#a58bd1',rarity:'Mythical',speed:.82,dart:3.3,dartGap:.85,zone:.10,weight:[35,105],w:1,boss:true,locations:['graveyard'],ability:'vanish',preferences:['Spectral Bait','Glow Worm']},
+  {name:'The Deep Sovereign',emoji:'🐉',kind:'creature',value:2800,color:'#275269',rarity:'Secret',speed:.88,dart:3.6,dartGap:.78,zone:.09,weight:[220,720],w:1,boss:true,locations:['ocean'],preferences:['Premium Lure','Spectral Bait']},
 ];
 const rarityClass=rarity=>'rarity-'+String(rarity).toLowerCase().replace(/[^a-z]+/g,'-');
 const rarityRank={Common:1,Uncommon:2,Rare:3,Epic:4,Legendary:5,Mythical:6,Exotic:7,Rainbow:8,Secret:9};
@@ -398,6 +411,9 @@ const rodStats={
   7:{name:'Steel',control:.06,resilience:.12,weightLimit:550,luck:.12,lure:6.75},
   8:{name:'Golden',control:.07,resilience:.15,weightLimit:850,luck:.16,lure:7.5},
   9:{name:'Faiz Slasher',control:.16,resilience:.30,weightLimit:1500,luck:.30,slash:true,lure:100},
+  10:{name:'Tidecaller',control:.09,resilience:.16,weightLimit:320,luck:.20,lure:8},
+  11:{name:'Wraithline',control:.12,resilience:.22,weightLimit:650,luck:.24,lure:9},
+  12:{name:'Leviathan Bane',control:.14,resilience:.26,weightLimit:1100,luck:.28,lure:10},
 };
 
 // Exclusive low-resolution palettes/patterns for every rod tier.
@@ -466,17 +482,38 @@ const shopItems=[
   {name:'Steel Rod',emoji:'🎣',price:650,level:7,note:'Strong and steady for larger fish'},
   {name:'Golden Rod',emoji:'🌟',price:950,level:8,note:'A polished late-game upgrade'},
   {name:'Faiz Slasher',emoji:'⚔️',price:0,level:9,note:'Slashes fish each movement with chance to add +7% progress'},
-  {name:'Fish Trap',emoji:'🪤',price:180,trap:true,note:'Catches tiny fish every 18 sec'},
+  {name:'Tidecaller Rod',emoji:'🪸',price:0,level:10,note:'Tidepool quest reward · favors rare coastal catches'},
+  {name:'Wraithline Rod',emoji:'👻',price:0,level:11,note:'Graveyard quest reward · steady against spectral fish'},
+  {name:'Leviathan Bane',emoji:'🐉',price:0,level:12,note:'Ocean boss reward · forged for legendary weights'},
+  {name:'Fish Trap',emoji:'🪤',price:180,trap:true,note:'Catches tiny fish every 18 sec'}, 
 ];
 let caught=[];
 
+const baitTypes=[
+  {name:'Earthworm',emoji:'🪱',price:25,luck:.04,note:'Favored by trout and tidepool creatures'},
+  {name:'Minnow Bait',emoji:'🐟',price:35,luck:.05,note:'Boosts tuna and ocean fish'},
+  {name:'Glow Worm',emoji:'✨',price:55,luck:.08,note:'Attracts deep and spectral catches'},
+  {name:'Premium Lure',emoji:'🎣',price:80,luck:.10,note:'High universal and preference luck'},
+  {name:'Spectral Bait',emoji:'👻',price:120,luck:.14,note:'Best bait for the Graveyard'}
+];
+const baitInventory=Object.fromEntries(baitTypes.map(b=>[b.name,0]));
+let equippedBait=null;
+function universalLuck(){return rodStats[rod].luck+(equippedBait?.luck||0);}
+function preferenceLuck(fish){return fish.preferences?.includes(equippedBait?.name)?.12:0;}
 function pickFish(){
-  // Luck gently shifts odds toward uncommon and rarer fish without changing fish weights.
-  const luck=rodStats[rod].luck;
-  const weights=fishTypes.map(f=>f.w*(rarityRank[f.rarity]>=3?1+luck*2:1-luck*.45));
+  const catalog=fishTypes.filter(f=>f.locations?.includes(currentLocation));
+  if(!catalog.length)return tinyFish[0];
+  let pool=catalog;
+  if(bossEvent.active&&questAllowsBoss()&&bossEvent.boss?.locations?.includes(currentLocation)){pool=[...catalog,bossEvent.boss];}
+  const luck=universalLuck();
+  const weights=pool.map(f=>{
+    const rarityBoost=rarityRank[f.rarity]>=3?1+luck*2:1-luck*.45;
+    let bossBoost=f.boss?1.25:1;
+    return f.w*rarityBoost*(1+preferenceLuck(f))*bossBoost;
+  });
   let r=Math.random()*weights.reduce((a,b)=>a+b,0);
-  for(let i=0;i<fishTypes.length;i++){ r-=weights[i]; if(r<=0) return fishTypes[i]; }
-  return fishTypes[0];
+  for(let i=0;i<pool.length;i++){r-=weights[i];if(r<=0)return pool[i];}
+  return pool[0];
 }
 const zoneSizeNow=()=>clamp(catchFish.zone+rodStats[rod].control,.14,.40);
 const speedMulNow =()=>1-rodStats[rod].resilience;
@@ -507,20 +544,53 @@ const sfxSplash=()=>tone(220,.18,'sine',.06,0,80);
 let gameState='idle', stateT=0;
 let currentLocation='ocean';
 let activeQuest=null;
+let completedQuestIds=new Set();
 const townQuests=[
-  {id:'three-fish',title:'Fresh Catch',text:'Catch 3 fish in the Ocean.',goal:3,reward:160},
-  {id:'heavy-catch',title:'Big Order',text:'Catch a fish weighing at least 2 kg.',goal:1,reward:220},
-  {id:'tiny-traps',title:'Tiny Trouble',text:'Catch 2 tiny fish with a net or trap.',goal:2,reward:120}
+  {id:'three-fish',title:'Fresh Catch',text:'Catch 3 fish in the Ocean.',goal:3,reward:160,location:'ocean',objective:'fish'},
+  {id:'heavy-catch',title:'Big Order',text:'Catch a fish weighing at least 2 kg.',goal:1,reward:220,location:null,objective:'heavy'},
+  {id:'tiny-traps',title:'Tiny Trouble',text:'Catch 2 tiny fish with a net or trap.',goal:2,reward:120,location:null,objective:'tiny'},
+  {id:'tidepool-boss',title:'Tidepool Titan',text:'Defeat Tidepool Colossus during its tidepool boss event.',goal:1,reward:340,rodReward:10,location:'tidepool',objective:'boss',bossName:'Tidepool Colossus'},
+  {id:'graveyard-boss',title:'Captain of the Wraiths',text:'Defeat Wraith Captain during its graveyard boss event.',goal:1,reward:520,rodReward:11,location:'graveyard',objective:'boss',bossName:'Wraith Captain',requires:'tidepool-boss'},
+  {id:'sovereign-boss',title:'The Deepest Hunt',text:'Defeat The Deep Sovereign during its ocean boss event.',goal:1,reward:850,rodReward:12,location:'ocean',objective:'boss',bossName:'The Deep Sovereign',requires:'graveyard-boss'}
 ];
+
+let bossEvent={boss:null,active:false,timeLeft:0,nextEventIn:75,previousLocation:null};
+const bossSpawnSeconds={tidepool:75,graveyard:105,ocean:135};
+function questAllowsBoss(){
+  if(!activeQuest||activeQuest.objective!=='boss')return false;
+  return activeQuest.location===currentLocation&&(!activeQuest.bossName||bossEvent.boss?.name===activeQuest.bossName);
+}
+function scheduleBossEvent(){
+  if(bossEvent.active||bossEvent.timeLeft>0)return;
+  if(bossEvent.nextEventIn>0){bossEvent.nextEventIn-=1;return;}
+  const byLocation={ocean:'The Deep Sovereign',tidepool:'Tidepool Colossus',graveyard:'Wraith Captain'};
+  bossEvent.boss=bossTypes.find(b=>b.locations?.includes(currentLocation)&&b.name===byLocation[currentLocation])||null;
+  if(!bossEvent.boss)return;
+  bossEvent.active=true;bossEvent.timeLeft=45;bossEvent.previousLocation=currentLocation;
+  toast(`⚠️ Boss event: ${bossEvent.boss.name} has appeared in ${locations[currentLocation].name}!`);
+}
+function endBossEvent(){
+  bossEvent.active=false;bossEvent.timeLeft=0;
+  bossEvent.nextEventIn=bossSpawnSeconds[currentLocation]||90;
+  bossEvent.previousLocation=null;
+}
 function advanceTownQuest(fish,source='Rod'){
   if(!activeQuest)return '';
-  const qualifies=activeQuest.id==='three-fish'||(activeQuest.id==='heavy-catch'&&fish.weight>=2)||(activeQuest.id==='tiny-traps'&&fish.weight<1&&(source==='Net'||source==='Trap'));
+  if(activeQuest.requires&&completedQuestIds.has(activeQuest.requires)===false)return ' · This quest is locked';
+  let qualifies=false;
+  if(activeQuest.objective==='fish') qualifies=(activeQuest.location?fish.locations?.includes(activeQuest.location):true)&&source==='Rod';
+  else if(activeQuest.objective==='heavy') qualifies=fish.weight>=2;
+  else if(activeQuest.objective==='tiny') qualifies=fish.weight<1&&(source==='Net'||source==='Trap');
+  else if(activeQuest.objective==='boss') qualifies=fish.boss===true&&fish.name===activeQuest.bossName&&bossEvent.active;
   if(!qualifies)return '';
   activeQuest.progress++;
   if(activeQuest.progress>=activeQuest.goal){
-    const title=activeQuest.title,reward=activeQuest.reward;
-    coins+=reward;activeQuest=null;updateHud();
-    return ` · ${title} complete! +🪙${reward}`;
+    const title=activeQuest.title,reward=activeQuest.reward,questId=activeQuest.id,rodReward=activeQuest.rodReward;
+    coins+=reward;
+    let rewardText=` · ${title} complete! +🪙${reward}`;
+    if(rodReward){ownedRods.add(rodReward);rewardText+=` · Rod unlocked: ${rodStats[rodReward].name}`;}
+    completedQuestIds.add(questId);activeQuest=null;updateHud();updateLocationUi();
+    return rewardText;
   }
   updateHud();
   return '';
@@ -805,6 +875,13 @@ function updateReel(dt){
     }
     return;
   }
+  if(catchFish?.ability==='vanish'){
+    const cycle=reelTime%6;
+    const vanished=cycle>=1.8&&cycle<4.8;
+    $('fishIcon').style.opacity=vanished?'0':'1';
+  }else{
+    $('fishIcon').style.opacity='1';
+  }
   const tire=1-progress*.42;                       // fish tires as you gain on it
   const spd=catchFish.speed*speedMulNow()*tire;
   const awayFromZone=fishPos<zonePos?-1:1;          // the fish flees your zone — camping fails
@@ -898,6 +975,17 @@ function spawnRipple(x,y,n){ for(let i=0;i<n;i++) ripples.push({x,y,r:6+i*8,t:-i
 function update(dt,t){
   stateT+=dt;
   netCooldown=Math.max(0,netCooldown-dt);
+  if(!isFishingLocation()){bossEvent.active=false;bossEvent.timeLeft=0;}
+  else if(bossEvent.active){
+    if(bossEvent.previousLocation!==currentLocation)endBossEvent();
+    else{
+      bossEvent.timeLeft-=dt;
+      if(bossEvent.timeLeft<=0)endBossEvent();
+    }
+  }else{
+    bossEvent.nextEventIn-=dt;
+    if(bossEvent.nextEventIn<=0)scheduleBossEvent();
+  }
   if(netGameActive)updateNetGame(dt);
   if(traps>0&&!netGameActive){
     trapTimer-=dt;
@@ -1391,9 +1479,18 @@ function renderShop(){
   });
 }
 function renderShopChoices(){
-  $('shopGrid').innerHTML=`<p class="dialogue-name">Martha · Stallkeeper</p><p class="dialogue-text">Welcome to the Goose Town tackle stall! What can I get for you?</p><div class="npc-choices"><button type="button" class="npc-choice" data-npc-action="buy">🎣 Buy Rod / Trap</button><button type="button" class="npc-choice" data-npc-action="sell">🐟 Sell Fish</button></div>`;
+  const baitRows=baitTypes.map(b=>`<div class="quest-card"><h3>${b.emoji} ${b.name}</h3><p>${b.note}</p><p>Luck +${Math.round(b.luck*100)}% · Owned: ${baitInventory[b.name]}</p><button type="button" data-bait-buy="${b.name}" ${coins>=b.price?'':'disabled'}>Buy · 🪙 ${b.price}</button><button type="button" data-bait-equip="${b.name}" ${baitInventory[b.name]?'':'disabled'}>${equippedBait?.name===b.name?'Equipped':'Equip'}</button></div>`).join('');
+  $('shopGrid').innerHTML=`<p class="dialogue-name">Martha · Stallkeeper</p><p class="dialogue-text">Welcome to the Goose Town tackle stall! What can I get for you?</p><div class="npc-choices"><button type="button" class="npc-choice" data-npc-action="buy">🎣 Buy Rod / Trap</button><button type="button" class="npc-choice" data-npc-action="sell">🐟 Sell Fish</button></div><h3 style="margin-top:12px">Bait Box${equippedBait?' · Equipped: '+equippedBait.name:''}</h3><div class="quest-list">${baitRows}</div>`;
   document.querySelector('[data-npc-action="buy"]').onclick=()=>{npcDialogue='buy';renderShop();};
   document.querySelector('[data-npc-action="sell"]').onclick=()=>{npcDialogue='sell';renderShop();};
+  document.querySelectorAll('[data-bait-buy]').forEach(button=>button.onclick=()=>{
+    const b=baitTypes.find(x=>x.name===button.dataset.baitBuy);if(!b||coins<b.price)return;
+    coins-=b.price;baitInventory[b.name]++;updateHud();renderShopChoices();toast(`${b.name} added to your bait box`);
+  });
+  document.querySelectorAll('[data-bait-equip]').forEach(button=>button.onclick=()=>{
+    const b=baitTypes.find(x=>x.name===button.dataset.baitEquip);if(!b||baitInventory[b.name]<=0)return;
+    equippedBait=equippedBait?.name===b.name?null:b;renderShopChoices();toast(equippedBait?`${b.name} equipped`:'Bait unequipped');
+  });
 }
 function renderSellFish(){
   const total=caught.reduce((sum,f)=>sum+(f.value||0),0);
@@ -1450,15 +1547,17 @@ function renderInventory(){
     :'<div style="grid-column:1/-1;text-align:center;color:#789;padding:30px">No fish caught yet</div>';
 }
 function renderBestiary(){
-  const catalog=[...tinyFish,...fishTypes];
+  const catalog=(currentLocation==='town')
+    ? []
+    : [...fishTypes.filter(f=>f.locations?.includes(currentLocation)),...bossTypes.filter(f=>f.locations?.includes(currentLocation))];
   const counts=new Map();
   for(const fish of caught) counts.set(fish.name,(counts.get(fish.name)||0)+1);
-  $('inventoryGrid').innerHTML=catalog.map(f=>{
+  $('inventoryGrid').innerHTML=catalog.length?catalog.map(f=>{
     const count=counts.get(f.name)||0;
     return `<div class="fish-card"><i>${count?f.emoji:'❔'}</i><span>${count?f.name:'Undiscovered'}</span>
       <small class="rarity-label ${rarityClass(f.rarity)}">${f.rarity}</small>
       <small>${count?`Caught ${count}×`:'Not yet caught'}</small></div>`;
-  }).join('');
+  }).join(''):'<div style="grid-column:1/-1;text-align:center;color:#789;padding:30px">Visit a fishing location to view its bestiary</div>';
 }
 let collectionView='inventory';
 function renderCollection(){
@@ -1493,7 +1592,8 @@ function cancelFishingForLocation(){
 
 function updateLocationUi(){
   const atTown=currentLocation==='town';
-  $('locationName').textContent=atTown?'🪿 Goose Town':'🌊 Ocean';
+  const loc=locations[currentLocation]||locations.ocean;
+  $('locationName').textContent=`${loc.icon} ${loc.name}`;
   ['castBtn','netBtn','trapBtn','jigBtn','bitePrompt','holdPad','reelGame'].forEach(id=>{
     const el=$(id); if(el) el.classList.toggle('location-hidden',atTown);
   });
@@ -1506,17 +1606,25 @@ function updateLocationUi(){
     $('castBtn').style.display='';
     $('netBtn').style.display='';
     $('trapBtn').style.display='';
-    $('hint').innerHTML='🎣 Press <b>CAST</b> — you\'re fishing in first person!';
+    if(bossEvent.active&&bossEvent.previousLocation===currentLocation){
+      $('hint').innerHTML=`⚠️ <b>${bossEvent.boss.name}</b> event · ${Math.ceil(bossEvent.timeLeft)}s remain${questAllowsBoss()?` — quest target active!`:` — accept the matching boss quest`}`;
+    }else{
+      $('hint').innerHTML=`🎣 Fishing in <b>${loc.name}</b> — next boss event in ${Math.ceil(Math.max(0,bossEvent.nextEventIn))}s`;
+    }
   }
+  renderCollection();
 }
 
 function travelTo(location){
-  if(location!== 'ocean'&&location!== 'town') return;
+  if(!locations[location]) return;
   if(gameState!=='idle'||netGameActive){toast('Finish fishing first! 🎣');return;}
+  cancelFishingForLocation();
+  if(gameState!=='idle') return;
   currentLocation=location;
   closeAllPanels();
   updateLocationUi();
-  toast(location==='town'?'🪿 Welcome to Goose Town':'🌊 Returned to the Ocean');
+  const loc=locations[location];
+  toast(`${loc.icon} Welcome to ${loc.name}`);
 }
 
 function closeAllPanels(){
@@ -1524,11 +1632,19 @@ function closeAllPanels(){
 }
 
 function renderTownQuests(){
-  const active=activeQuest?`<p class="dialogue-text">Your current task: <strong>${activeQuest.title}</strong> · ${activeQuest.progress}/${activeQuest.goal}</p>`:'<p class="dialogue-text">Pick a task for your next trip to the Ocean. I’ll keep track of your progress!</p>';
-  $('shopGrid').innerHTML=`<p class="dialogue-name">Elliot · Quest Giver</p>${active}<div class="quest-list">${townQuests.map(q=>`<div class="quest-card"><h3>${q.title}</h3><p>${q.text}</p><p>Reward: 🪙 ${q.reward}</p><button type="button" data-quest="${q.id}" ${activeQuest?.id===q.id?'disabled':''}>${activeQuest?.id===q.id?'In Progress':activeQuest?'Choose This Quest':'Accept Quest'}</button></div>`).join('')}</div>`;
+  const active=activeQuest?`<p class="dialogue-text">Your current task: <strong>${activeQuest.title}</strong> · ${activeQuest.progress}/${activeQuest.goal}</p>`:'<p class="dialogue-text">Pick a quest for your next fishing trip. Boss quests unlock location-specific rods.</p>';
+  $('shopGrid').innerHTML=`<p class="dialogue-name">Elliot · Quest Giver</p>${active}<div class="quest-list">${townQuests.map(q=>{
+    const locked=q.requires&&!completedQuestIds.has(q.requires);
+    const completed=completedQuestIds.has(q.id);
+    const reward=q.rodReward?`🪙 ${q.reward} · Rod: ${rodStats[q.rodReward].name}`:`🪙 ${q.reward}`;
+    const status=locked?'Prerequisite quest not completed':completed?'Completed':'Available';
+    return `<div class="quest-card"><h3>${q.title}</h3><p>${q.text}</p><p>Reward: ${reward}</p><small>${status}</small><button type="button" data-quest="${q.id}" ${(activeQuest?.id===q.id||locked||completed||activeQuest)?'disabled':''}>${activeQuest?.id===q.id?'In Progress':completed?'Completed':locked?'Locked':'Accept Quest'}</button></div>`;
+  }).join('')}</div>`;
   document.querySelectorAll('[data-quest]').forEach(button=>button.onclick=()=>{
     const q=townQuests.find(item=>item.id===button.dataset.quest);
-    if(!q)return;
+    if(!q||activeQuest)return;
+    if(q.requires&&!completedQuestIds.has(q.requires)){toast('Complete the prerequisite quest first');return;}
+    if(completedQuestIds.has(q.id)){toast('That quest is already completed');return;}
     activeQuest={...q,progress:0};
     $('questText').textContent=q.title;
     $('questNum').textContent='0/'+q.goal;
