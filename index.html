@@ -94,7 +94,10 @@
     .rod-stats b { color:#173d55; font-size:11px; white-space:nowrap; }
     .buy { margin-top:9px; border:0; border-radius:9px; background:#f5b74d; color:#173d55; min-height:35px; width:100%; font-weight:900; cursor:pointer; }
     .buy:hover { filter:brightness(.97); }
-    .shop-details .buy { max-width:230px;margin:12px 0 0;min-height:42px;font-size:14px; }
+    .shop-details .buy { max-width:none;margin:12px 0 0;min-height:46px;font-size:14px; }
+    .shop-buy-status { margin-top:8px; color:#55727e; font-size:12px; font-weight:800; }
+    .buy[aria-disabled="true"] { background:#dbe5e1;color:#71837c;cursor:not-allowed; }
+    .buy:disabled { background:#dce9df;color:#4d7461;cursor:default;opacity:.95; }
     .inventory-panel { width:min(900px,calc(100% - 28px)); height:min(680px,calc(100% - 100px)); max-height:calc(100% - 100px); overflow-y:auto; }
     .inventory-panel h2 { margin-bottom:12px; }
     .overview-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-bottom:12px; }
@@ -1125,19 +1128,23 @@ function renderShop(){
   }).join('')}</div><div class="shop-details" id="shopDetails"></div></div>`;
   const owned=rs&&ownedRods.has(it.level),equipped=rs&&rod===it.level;
   if(it.trap){
-    $('shopDetails').innerHTML=`<div class="detail-preview"><div class="slot-emoji" style="height:100%;font-size:70px">🪤</div></div><h3>${it.name}</h3><p class="detail-subtitle">${it.note}</p><div class="detail-stats"><div class="detail-stat"><span>Catch speed</span><i><b style="width:70%"></b></i><strong>18 sec</strong></div><div class="detail-stat"><span>Target</span><i><b style="width:35%"></b></i><strong>Tiny fish</strong></div></div><button class="buy" data-i="${selectedIndex}">🪙 ${it.price} · Buy trap</button>`;
+    const canBuy=coins>=it.price;
+    $('shopDetails').innerHTML=`<div class="detail-preview"><div class="slot-emoji" style="height:100%;font-size:70px">🪤</div></div><h3>${it.name}</h3><p class="detail-subtitle">${it.note}</p><div class="detail-stats"><div class="detail-stat"><span>Catch speed</span><i><b style="width:70%"></b></i><strong>18 sec</strong></div><div class="detail-stat"><span>Target</span><i><b style="width:35%"></b></i><strong>Tiny fish</strong></div></div><div class="shop-buy-status">Your coins: 🪙 ${coins}${canBuy?'':' · Need '+(it.price-coins)+' more'}</div><button type="button" class="buy" data-i="${selectedIndex}" ${canBuy?'':'aria-disabled="true"'}>🪙 ${it.price} · Buy trap</button>`;
   }else{
-    $('shopDetails').innerHTML=`<div class="detail-preview"><canvas width="320" height="116" data-detail-rod="${it.level}" aria-label="${it.name} large pixel preview"></canvas></div><h3>${it.name}</h3><p class="detail-subtitle">${it.note}</p><div class="detail-stats">
+    const canBuy=coins>=it.price;
+    const action=equipped?'✓ Equipped':owned?'Equip rod':'🪙 '+it.price+' · Buy & equip';
+    $('shopDetails').innerHTML=`<div class="detail-preview"><canvas width="320" height="116" data-detail-rod="${it.level}" aria-label="${it.name} rod preview"></canvas></div><h3>${it.name}</h3><p class="detail-subtitle">${it.note}</p><div class="detail-stats">
       <div class="detail-stat"><span>Luck</span><i><b style="width:${Math.min(100,rs.luck*100*5)}%"></b></i><strong>+${Math.round(rs.luck*100)}%</strong></div>
       <div class="detail-stat"><span>Control</span><i><b style="width:${Math.min(100,rs.control*100*5)}%"></b></i><strong>+${Math.round(rs.control*100)}%</strong></div>
       <div class="detail-stat"><span>Resilience</span><i><b style="width:${Math.min(100,rs.resilience*100*5)}%"></b></i><strong>+${Math.round(rs.resilience*100)}%</strong></div>
       <div class="detail-stat"><span>Weight limit</span><i><b style="width:${Math.min(100,rs.weightLimit/8.5)}%"></b></i><strong>${rs.weightLimit} kg</strong></div>
-    </div><button class="buy" data-i="${selectedIndex}">${equipped?'✓ Equipped':owned?'Equip rod':'🪙 '+it.price+' · Buy & equip'}</button>`;
+    </div><div class="shop-buy-status">${equipped?'Currently equipped':owned?'Owned rod':'Your coins: 🪙 '+coins+(canBuy?'':' · Need '+(it.price-coins)+' more')}</div><button type="button" class="buy" data-i="${selectedIndex}" ${equipped?'disabled':!owned&&!canBuy?'aria-disabled="true"':''}>${action}</button>`;
   }
   document.querySelectorAll('[data-rod-preview]').forEach(canvas=>drawSmoothRodPreview(canvas,+canvas.dataset.rodPreview));
   document.querySelectorAll('[data-detail-rod]').forEach(canvas=>drawSmoothRodPreview(canvas,+canvas.dataset.detailRod));
   document.querySelectorAll('[data-shop-index]').forEach(button=>button.onclick=()=>{selectedShopItem=+button.dataset.shopIndex;renderShop();});
   document.querySelectorAll('#shopDetails .buy').forEach(b=>b.onclick=()=>{
+    if(b.disabled) return;
     const chosen=shopItems[+b.dataset.i];
     if(chosen.trap){
       if(coins>=chosen.price){coins-=chosen.price;traps++;trapTimer=18;renderShop();updateHud();toast('🪤 Trap set! One tiny fish every 18 seconds');}
