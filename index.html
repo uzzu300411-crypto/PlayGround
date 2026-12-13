@@ -361,6 +361,7 @@ const isFishingLocation=()=>locations[currentLocation]?.type==='fishing';
 let coins=240,level=1,xp=0;
 let rod=4; // Bamboo is the starting rod; rod IDs match rodStats
 let traps=0, netCooldown=0, trapTimer=18;
+let bossWhistles=0, totalCatches=0;
 let netGameActive=false, netGameTime=0, netFishPos=.05, netFishDirection=1;
 // speed = cruise speed (track/sec), dart = burst strength, dartGap = sec between darts,
 // zone = catch-zone height (fraction of track), weight = kg range, w = rarity weight
@@ -749,10 +750,19 @@ function pickTinyFish(){
   for(let i=0;i<tinyFish.length;i++){r-=weights[i];if(r<=0)return tinyFish[i];}
   return tinyFish[0];
 }
+function rollBossWhistle(source='catch'){
+  // Each rod, net, or trap catch independently has a 1-in-1500 drop chance.
+  totalCatches++;
+  if(Math.random()<1/1500){
+    bossWhistles++;
+    toast(`🪈 Boss whistle found! ${bossWhistles} in your inventory`);
+  }
+}
 function catchTinyFish(source='Net'){
   if(gameState!=='idle'||netGameActive){
     toast('Finish fishing first!');return;
   }
+  rollBossWhistle(source);
   const base=pickTinyFish(), mutation=rollMutation();
   const value=Math.round(base.value*(mutation?.multiplier||1));
   const fish={...base,value,weight:Math.round(rand(base.weight[0],base.weight[1])*100)/100,quality:1,source,mutation};
@@ -844,6 +854,7 @@ function presentCatch(fish,leveled=false){
   },5000);
 }
 function finishCatch(){
+  rollBossWhistle('Rod');
   const perfectRatio=inZoneTime>0?perfectTime/inZoneTime:0;
   const quality=perfectRatio>=.45?3:perfectRatio>=.22?2:1;
   const mult=[1,1.25,1.5][quality-1];
@@ -1529,6 +1540,7 @@ function renderPlayerOverview(){
       <section class="overview-block"><h3>Currently equipped</h3><div class="equipped-summary"><div class="rod-preview"><canvas width="160" height="58" data-rod-preview="${rod}" aria-label="${rs.name} rod preview"></canvas></div><div><strong>${rs.name} Rod</strong><small>Limit ${rs.weightLimit} kg · Control +${Math.round(rs.control*100)}%</small><small>Resilience +${Math.round(rs.resilience*100)}% · Luck +${Math.round(rs.luck*100)}%</small></div></div></section>
       <section class="overview-block"><h3>Owned rods · ${ownedRods.size}</h3><div class="owned-rods">${[...ownedRods].sort((a,b)=>a-b).map(id=>`<button class="owned-rod${id===rod?' active':''}" data-equip-rod="${id}" title="Equip ${rodStats[id].name} Rod"><canvas width="86" height="40" data-rod-preview="${id}" aria-hidden="true"></canvas><span>${rodStats[id].name}${id===rod?' ✓':''}</span></button>`).join('')}</div><p class="overview-note">Owned rod bonuses: select a rod to equip it. Control, resilience, and luck show as percentage bonuses.</p></section>
       <section class="overview-block"><h3>Fish traps</h3><div class="equipped-summary"><strong style="font-size:20px">🪤 ${traps} active</strong><small>${traps?`Next catch in about ${Math.ceil(trapTimer)} sec`:'No traps set — visit the Goose Town stallkeeper'}</small></div></section>
+      <section class="overview-block"><h3>Boss Whistles · ${bossWhistles}</h3><div class="equipped-summary"><strong style="font-size:20px">🪈 ${bossWhistles} owned</strong><small>Use in a map to summon its boss instantly</small><button id="summonBossBtn" type="button" ${bossWhistles<1?'disabled':''}>${bossWhistles?'Use Boss Whistle':'No Whistles'}</button></div></section>
       <section class="overview-block"><h3>Collection record</h3><div class="equipped-summary"><strong style="font-size:16px">${caught.length?`${caught.length} catch${caught.length===1?'':'es'} logged`:'No catches yet'}</strong><small>${speciesCount?`${speciesCount} unique species · ${catalog.length-speciesCount} still undiscovered`:'Cast a line or use a net to start your collection'}</small></div></section>
     </div>`;
   document.querySelectorAll('#playerOverview [data-rod-preview]').forEach(canvas=>drawSmoothRodPreview(canvas,+canvas.dataset.rodPreview));
@@ -1537,6 +1549,24 @@ function renderPlayerOverview(){
     if(!ownedRods.has(id)) return;
     rod=id;updateJigLabel();renderShop();renderCollection();renderPlayerOverview();toast(`${rodStats[rod].name} Rod equipped — ${rodStats[rod].weightLimit} kg limit!`);
   });
+  $('summonBossBtn')?.addEventListener('click',()=>summonBossFromWhistle());
+}
+
+function summonBossFromWhistle(){
+  if(bossWhistles<1){toast('No boss whistle in your inventory');return;}
+  if(!isFishingLocation()){toast('No being answered…');return;}
+  const boss=bossTypes.find(item=>item.locations?.includes(currentLocation));
+  if(!boss){toast('No being answered…');return;}
+  bossWhistles--;
+  bossEvent.boss=boss;
+  bossEvent.active=true;
+  bossEvent.timeLeft=45;
+  bossEvent.previousLocation=currentLocation;
+  closeAllPanels();
+  updateLocationUi();
+  renderPlayerOverview();
+  updateHud();
+  toast(`🪈 Whistle answered — ${boss.name} has been summoned!`);
 }
 function renderInventory(){
   $('inventoryGrid').innerHTML=caught.length?caught.map(f=>`
