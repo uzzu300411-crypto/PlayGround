@@ -151,11 +151,19 @@
     .equipped-summary small { margin-top:3px; color:#66808c; font-size:11px; }
     .owned-rods { display:flex; flex-wrap:wrap; gap:6px; }
     .avatar-rod-rack { display:grid; grid-template-columns:150px 1fr; align-items:center; gap:12px; min-height:118px; margin:0 0 10px; border:2px solid #dcece3; border-radius:14px; background:linear-gradient(145deg,#eef8f4,#dff0ea); padding:8px 12px; }
-    .inventory-avatar { position:relative; height:100px; width:150px; display:grid; place-items:center; overflow:hidden; }
-    .avatar-person { position:absolute; left:23px; bottom:2px; width:54px; height:82px; border-radius:24px 24px 12px 12px; background:linear-gradient(145deg,#58a8a0,#2e7777); box-shadow:inset -7px -8px 0 #1d626755; }
-    .avatar-person::before { content:''; position:absolute; left:13px; top:-24px; width:28px; height:28px; border-radius:50%; background:#a86f48; box-shadow:inset -4px -2px 0 #80543b; }
-    .avatar-person::after { content:''; position:absolute; left:8px; top:18px; width:38px; height:32px; border-radius:8px 8px 18px 18px; background:#f2d79a; }
-    .avatar-rod { position:absolute; right:0; bottom:42px; width:100px; height:48px; }
+    .inventory-avatar { position:relative; height:100px; width:150px; display:grid; place-items:center; overflow:hidden; perspective:240px; }
+    .avatar-person { position:absolute; left:23px; bottom:2px; width:54px; height:82px; border-radius:8px 8px 5px 5px; background:linear-gradient(135deg,#62bcb1 0%,#3e9690 58%,#28716f 100%); box-shadow:inset -7px -4px 0 #1d626755,4px 7px 10px #174c7626; transform:rotateY(-4deg); transform-style:preserve-3d; }
+    .avatar-head { position:absolute; left:6px; top:-31px; width:42px; height:38px; border-radius:50%; background:radial-gradient(circle at 34% 25%,#d6ae86 0 7%,#c99a70 30%,#a97752 72%,#80543b 100%); box-shadow:inset -5px -4px 7px #68472e55,0 3px 5px #174c7633; z-index:5; }
+    .avatar-head::before { content:''; position:absolute; left:8px; top:15px; width:5px; height:6px; border-radius:50%; background:#263842; box-shadow:20px 0 0 #263842; }
+    .avatar-head::after { content:''; position:absolute; left:15px; top:27px; width:12px; height:3px; border-radius:50%; border-bottom:2px solid #69442f; }
+    .avatar-hair { position:absolute; left:-1px; top:-3px; width:44px; height:15px; border-radius:20px 20px 7px 7px; background:linear-gradient(135deg,#5f402d,#322419); box-shadow:inset -4px -2px 0 #24170f; z-index:6; }
+    .avatar-arm { position:absolute; top:30px; width:15px; height:42px; border-radius:7px; background:linear-gradient(135deg,#c99a70,#a97752); box-shadow:inset -3px -3px 0 #80543b55; z-index:-1; }
+    .avatar-arm.left { left:-11px; transform:rotate(7deg); }
+    .avatar-arm.right { right:-11px; transform:rotate(-32deg); transform-origin:top center; }
+    .avatar-leg { position:absolute; bottom:-24px; width:23px; height:27px; border-radius:3px 3px 7px 7px; background:linear-gradient(135deg,#203f63,#142b48); box-shadow:inset -4px -3px 0 #0d2038; }
+    .avatar-leg.left { left:3px; }
+    .avatar-leg.right { right:3px; }
+    .avatar-rod { position:absolute; right:0; bottom:42px; width:100px; height:48px; z-index:8; }
     .avatar-rod canvas { width:100%; height:100%; display:block; background:transparent; }
     .avatar-name { color:#315d68; }
     .avatar-name strong,.avatar-name small { display:block; }
@@ -1556,7 +1564,7 @@ function renderPlayerOverview(){
       <div class="overview-stat"><small>⚖️ Total weight</small><strong>${totalWeight.toFixed(1)} kg</strong></div>
     </div>
     <div class="avatar-rod-rack">
-      <div class="inventory-avatar" aria-label="Player avatar holding ${rs.name} Rod"><div class="avatar-person"></div><div class="avatar-rod"><canvas width="100" height="48" data-rod-preview="${rod}" aria-hidden="true"></canvas></div></div>
+      <div class="inventory-avatar" aria-label="Player avatar holding ${rs.name} Rod"><div class="avatar-person"><div class="avatar-head"><div class="avatar-hair"></div></div><div class="avatar-arm left"></div><div class="avatar-arm right"></div><div class="avatar-leg left"></div><div class="avatar-leg right"></div></div><div class="avatar-rod"><canvas width="100" height="48" data-rod-preview="${rod}" aria-hidden="true"></canvas></div></div>
       <div class="avatar-name"><strong>${rs.name} Rod equipped</strong><small>Limit ${rs.weightLimit} kg · Control +${Math.round(rs.control*100)}% · Resilience +${Math.round(rs.resilience*100)}% · Luck +${Math.round(rs.luck*100)}%</small></div>
     </div>
     <div class="overview-details">
