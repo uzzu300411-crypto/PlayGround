@@ -37,6 +37,12 @@
     .settings-section { border-top:1px solid #d7e5df; padding:12px 0 2px; }
     .settings-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:8px 0; }
     .settings-row strong { font-size:14px; }
+    .cloud-fields { display:grid; gap:8px; margin-top:8px; }
+    .cloud-fields input { width:100%; box-sizing:border-box; border:2px solid #b9d3cd; border-radius:10px; padding:9px 10px; color:var(--ink); background:#fff; }
+    .cloud-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+    .cloud-actions button { border:0; border-radius:10px; background:#57a9a1; color:#fff; padding:9px 10px; font-weight:900; cursor:pointer; }
+    .cloud-actions button:last-child { background:#7d72ca; }
+    body.dark-theme .cloud-fields input { background:#1b3543; border-color:#355c6b; color:#edf8f7; }
     .toggle-btn { border:0; border-radius:99px; background:#5aa9a2; color:#fff; padding:8px 14px; font-weight:900; cursor:pointer; }
     .redeem-row { display:flex; gap:8px; }
     .redeem-row input { flex:1; min-width:0; border:2px solid #b9d3cd; border-radius:10px; padding:9px 10px; color:var(--ink); background:#fff; text-transform:uppercase; }
@@ -286,8 +292,64 @@
     #catchContinue:focus-visible { outline:3px solid #174c76; outline-offset:3px; border-radius:6px; }
     @keyframes continuePulse { from { opacity:.55; } to { opacity:1; } }
 
+    /* ---------- cinematic visual upgrade ---------- */
+    body { background:#04121e; }
+    .brand { text-shadow:0 4px 18px #000a,0 1px 0 #ffffff40; }
+    .brand-badge { background:linear-gradient(150deg,#fff2a3,#ffbe3d 42%,#ff8a3a); box-shadow:0 10px 28px #082a4a88,0 0 0 1px #fff9,inset 0 2px 2px #fff; animation:badgeGlow 4s ease-in-out infinite; }
+    @keyframes badgeGlow { 0%,100%{box-shadow:0 10px 28px #082a4a88,0 0 22px #ffcf5a55,0 0 0 1px #fff9,inset 0 2px 2px #fff;} 50%{box-shadow:0 10px 30px #082a4a88,0 0 34px #ffcf5a99,0 0 0 1px #fff9,inset 0 2px 2px #fff;} }
+    .stat { background:linear-gradient(160deg,#1f6b9cd9,#0b2d4bd9); box-shadow:0 10px 26px #03182b66,inset 0 1px 0 #fff4,inset 0 -8px 18px #00121f44; }
+    .stat .icon { filter:drop-shadow(0 0 6px #ffd35a88); }
+    .mission { background:linear-gradient(160deg,#155179e8,#081f37e8); box-shadow:0 14px 34px #02152477,inset 0 1px 0 #fff3; }
+    .panel { background:linear-gradient(155deg,#fffffff7 0%,#f0faf6f4 48%,#dcefeaf2 100%); box-shadow:0 30px 90px #021a2ed9,0 0 0 1px #ffffffaa,inset 0 1px 0 #fff; }
+    body.dark-theme .panel,body.dark-theme #catchCard { background:linear-gradient(155deg,#142c3cf7,#0a1b28f6); box-shadow:0 30px 90px #000d,0 0 0 1px #3a6070aa,inset 0 1px 0 #ffffff1a; }
+    .panel h2 { letter-spacing:-.4px; }
+    .collection-tab.active,.npc-choice:hover { box-shadow:0 8px 20px #082a4a33,inset 0 1px 0 #fff5; }
+    .location-pill { background:linear-gradient(160deg,#1b6293d9,#0b2f4dd9); box-shadow:0 8px 22px #03182b66,inset 0 1px 0 #ffffff33; }
+    #hint { background:linear-gradient(160deg,#145c86e0,#082741e0); box-shadow:0 8px 24px #0005,inset 0 1px 0 #ffffff22; }
+    .map-panel { width:min(940px,calc(100% - 24px)); height:min(760px,calc(100% - 80px)); max-height:calc(100% - 80px); overflow:auto; }
+    .map-regions { display:grid; gap:15px; }
+    .map-region h3 { margin:0 0 8px; font-size:11px; letter-spacing:1.7px; text-transform:uppercase; color:#587a7f; }
+    body.dark-theme .map-region h3 { color:#8fb6bd; }
+    .map-locations { display:grid; grid-template-columns:repeat(auto-fill,minmax(165px,1fr)); gap:10px; }
+    .map-location { position:relative; min-height:132px; padding:13px 13px 12px; overflow:hidden; background:linear-gradient(155deg,#fff,#e7f5ef); border:1px solid #d5e9e1; }
+    .map-location::after { content:''; position:absolute; inset:auto -20% -46% -20%; height:90px; border-radius:50%; background:radial-gradient(ellipse at center,#79d6c644,transparent 68%); pointer-events:none; }
+    .map-location .map-icon { font-size:38px; margin-bottom:6px; filter:drop-shadow(0 6px 8px #0b3b4d33); }
+    .map-location strong { font-size:15px; letter-spacing:-.2px; }
+    .map-location small { margin-top:4px; font-size:11px; line-height:1.35; }
+    .map-tag { display:inline-block; margin-top:8px; border-radius:99px; padding:3px 8px; background:#174c7614; color:#3d6b7c; font-size:9px; font-weight:900; letter-spacing:.6px; text-transform:uppercase; }
+    body.dark-theme .map-location { background:linear-gradient(155deg,#1b3a49,#122a36); border-color:#335a66; color:#eaf8f6; }
+    body.dark-theme .map-location small,body.dark-theme .map-tag { color:#a9c9cc; }
+    body.dark-theme .map-tag { background:#ffffff12; }
+    .map-location.current { box-shadow:0 0 0 2px #e3b74b,0 12px 26px #e3b74b33; background:linear-gradient(155deg,#fffdf1,#fff3c9); }
+    .map-location.locked { opacity:.68; }
+    .c-portrait { display:block; width:190px; height:96px; margin:-4px auto 2px; filter:drop-shadow(0 10px 14px #0b355044); }
+    .fish-card { position:relative; overflow:hidden; }
+    .fish-thumb { display:block; width:100%; height:56px; margin:-2px 0 3px; }
+    .fish-card .fish-mut { font-size:9px; font-weight:900; letter-spacing:.3px; }
+    .fish-card.mutated { border-color:#b98be8; box-shadow:0 0 0 1px #b98be855,0 8px 20px #7b45b322,inset 0 1px 0 #fff; }
+    .owned-rod[data-fx] { position:relative; overflow:hidden; }
+    .owned-rod.active { box-shadow:0 0 0 1px #f0bb48,0 6px 16px #e8b63b33; }
+    .inventory-avatar { filter:drop-shadow(0 8px 14px #0d443c33); }
+    .rarity-mutation { color:#8a4bb8; }
+    .detail-fx { display:inline-block; margin:2px 0 0; border-radius:99px; padding:3px 9px; font-size:10px; font-weight:900; letter-spacing:.4px; background:#eef4ff; color:#4a5fa8; text-transform:uppercase; }
+    body.dark-theme .detail-fx { background:#1e2f4d; color:#9fb8ff; }
+    .cloud-fields input:focus,.redeem-row input:focus { outline:3px solid #7dd8cf88; outline-offset:1px; }
+    #cloudStatus.ok { color:#1f7a55; font-weight:900; } #cloudStatus.err { color:#b23b3b; font-weight:900; }
+    body.dark-theme #cloudStatus.ok { color:#7ff0bd; } body.dark-theme #cloudStatus.err { color:#ff9797; }
+    .cloud-actions button { box-shadow:0 4px 0 #39756f,0 8px 16px #0d4f4a33; transition:transform .1s; }
+    .cloud-actions button:active { transform:translateY(2px); box-shadow:0 2px 0 #39756f; }
+    .cloud-actions button:last-child { box-shadow:0 4px 0 #544a9c,0 8px 16px #3a327533; }
+    .cloud-actions button:last-child:active { box-shadow:0 2px 0 #544a9c; }
+
     @media(max-width:700px){
       .panel{max-height:calc(100% - 70px);padding:14px}.shop-panel{width:calc(100% - 16px);height:calc(100% - 70px);max-height:none}.inventory-panel{width:calc(100% - 16px);height:calc(100% - 70px);max-height:none}
+      .map-panel{width:calc(100% - 12px);height:calc(100% - 62px);max-height:none;padding:12px}
+      .map-locations{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+      .map-location{min-height:112px;padding:9px;border-radius:14px}
+      .map-location .map-icon{font-size:29px;margin-bottom:3px}
+      .map-location strong{font-size:12px}.map-location small{font-size:9px}.map-tag{font-size:8px;margin-top:5px}
+      .c-portrait{width:150px;height:76px}
+      .fish-thumb{height:44px}
       .brand span{display:none}.brand small{display:none}
       .mission{top:68px;width:175px;font-size:12px}
       .stats{gap:5px}.stat{min-width:68px;height:36px;font-size:13px}
@@ -357,7 +419,8 @@
     <button id="holdPad" aria-label="Hold to reel up" title="Hold to reel up"></button>
 
     <div id="catchCard">
-      <div class="c-emoji" id="cEmoji">🐟</div>
+      <canvas id="cPortrait" class="c-portrait" width="380" height="192" aria-hidden="true"></canvas>
+      <div class="c-emoji" id="cEmoji" hidden>🐟</div>
       <div class="c-name" id="cName">Bluegill</div>
       <div class="c-sub" id="cSub">0.5 kg</div>
       <div class="c-rarity" id="cRarity">Common</div>
@@ -370,8 +433,8 @@
 
     <div id="shop" class="panel shop-panel npc-panel"><button class="close" aria-label="Close NPC dialogue">×</button><h2>Shop Stall</h2><div id="shopGrid"></div></div>
     <div id="inventory" class="panel inventory-panel"><button class="close" aria-label="Close inventory">×</button><h2 id="collectionTitle">Player Inventory</h2><div id="playerOverview"></div><div class="collection-tabs"><button id="inventoryTab" class="collection-tab active">🐟 Catches</button><button id="bestiaryTab" class="collection-tab">📖 Bestiary</button></div><div id="inventoryGrid" class="inventory-grid"></div></div>
-    <div id="map" class="panel map-panel"><button class="close" aria-label="Close map">×</button><h2>Travel Map</h2><p class="panel-intro">Choose a destination.</p><div class="map-locations"><section><h3>🌊 Open Sea</h3><button class="map-location" data-location="ocean"><span class="map-icon">🌊</span><strong>Ocean</strong><small>Cast for pelagic fish.</small></button><button class="map-location" data-location="tidepool"><span class="map-icon">🪸</span><strong>Sunlit Tidepools</strong><small>Catch crabs, snails, and oysters.</small></button></section><section><h3>⚓ Abyssal Reach</h3><button class="map-location" data-location="graveyard"><span class="map-icon">⚓</span><strong>Shipwreck Graveyard</strong><small>Haunted waters; Ghostfish hide here.</small></button></section><section><h3>🪿 Ocean Coast</h3><button class="map-location" data-location="town"><span class="map-icon">🪿</span><strong>Goose Town</strong><small>Shop and quests. No fishing here.</small></button></section></div></div>
-    <div id="settings" class="panel settings-panel"><button class="close" aria-label="Close settings">×</button><h2>Settings</h2><div class="settings-section"><div class="settings-row"><strong>Theme</strong><button id="themeBtn" class="toggle-btn" type="button">🌙 Dark</button></div><div class="settings-row"><strong>Noise</strong><button id="noiseBtn" class="toggle-btn" type="button">🔊 Enabled</button></div></div><div class="settings-section"><strong>Redeem code</strong><div class="redeem-row" style="margin-top:8px"><input id="redeemInput" type="text" maxlength="30" placeholder="Enter code" autocomplete="off"><button id="redeemBtn" type="button">Redeem</button></div><p id="redeemStatus" class="panel-intro" style="margin-top:8px">Unlock special rewards.</p></div></div>
+    <div id="map" class="panel map-panel"><button class="close" aria-label="Close map">×</button><h2>Travel Map</h2><p class="panel-intro">Choose a destination. Every region has its own species, textures, bosses, and rewards.</p><div id="mapRegions" class="map-regions"></div></div>
+    <div id="settings" class="panel settings-panel"><button class="close" aria-label="Close settings">×</button><h2>Settings</h2><div class="settings-section"><div class="settings-row"><strong>Theme</strong><button id="themeBtn" class="toggle-btn" type="button">🌙 Dark</button></div><div class="settings-row"><strong>Noise</strong><button id="noiseBtn" class="toggle-btn" type="button">🔊 Enabled</button></div></div><div class="settings-section"><strong>☁️ Cloud Save</strong><p class="panel-intro" style="margin:6px 0">Save or load your progress with a name and password. Saves are encrypted and stored in this browser on this device.</p><div class="cloud-fields"><input id="cloudName" type="text" maxlength="40" placeholder="Save name" autocomplete="username"><input id="cloudPassword" type="password" maxlength="128" placeholder="Password (4+ characters)" autocomplete="current-password"></div><div class="cloud-actions"><button id="cloudSaveBtn" type="button">☁️ Save Progress</button><button id="cloudLoadBtn" type="button">📥 Load Progress</button></div><p id="cloudStatus" class="panel-intro" role="status" aria-live="polite" style="margin:8px 0 0">Your save stays on this device; it is not uploaded to an online server.</p></div><div class="settings-section"><strong>Redeem code</strong><div class="redeem-row" style="margin-top:8px"><input id="redeemInput" type="text" maxlength="30" placeholder="Enter code" autocomplete="off"><button id="redeemBtn" type="button">Redeem</button></div><p id="redeemStatus" class="panel-intro" style="margin-top:8px">Unlock special rewards.</p></div></div>
   </div>
 <script>
 "use strict";
@@ -386,12 +449,43 @@ const rand=(a,b)=>a+Math.random()*(b-a);
 
 /* ================= data ================= */
 const locations={
-  ocean:{name:'Ocean',map:'Open Sea',icon:'🌊',type:'fishing',description:'Cast into the open water for pelagic fish.'},
-  tidepool:{name:'Sunlit Tidepools',map:'Ocean Coast',icon:'🪸',type:'fishing',description:'Explore the shallows for shore creatures.'},
-  graveyard:{name:'Shipwreck Graveyard',map:'Abyssal Reach',icon:'⚓',type:'fishing',description:'Haunted waters hide a spectral catch.'},
-  town:{name:'Goose Town',map:'Ocean Coast',icon:'🪿',type:'town',description:'Visit the stallkeeper and quest giver. Fishing is not allowed.'}
+  ocean:{name:'Ocean',region:'Sunlit Coast',map:'Open Sea',icon:'🌊',type:'fishing',theme:'ocean',description:'Cast into the open water for pelagic fish.'},
+  tidepool:{name:'Sunlit Tidepools',region:'Sunlit Coast',map:'Ocean Coast',icon:'🪸',type:'fishing',theme:'tidepool',description:'Explore the shallows for shore creatures.'},
+  town:{name:'Goose Town',region:'Sunlit Coast',map:'Ocean Coast',icon:'🪿',type:'town',theme:'town',description:'Visit the stallkeeper and quest giver. Fishing is not allowed.'},
+  graveyard:{name:'Shipwreck Graveyard',region:'Abyssal Reach',map:'Abyssal Reach',icon:'⚓',type:'fishing',theme:'graveyard',description:'Haunted waters hide a spectral catch.'},
+  fjord:{name:'Frozen Fjord',region:'Frostbound North',map:'Frostbound North',icon:'🧊',type:'fishing',theme:'fjord',description:'Glacial water, ice shelves, and ancient leviathans.'},
+  lagoon:{name:'Ember Lagoon',region:'Volcanic Isles',map:'Volcanic Isles',icon:'🌋',type:'fishing',theme:'lagoon',description:'A warm caldera where molten fish glide through steam.'},
+  cathedral:{name:'Coral Cathedral',region:'Azure Reef',map:'Azure Reef',icon:'🐚',type:'fishing',theme:'cathedral',description:'A luminous reef palace guarded by living coral.'},
+  marsh:{name:'Moonlit Marsh',region:'Whispering Wetlands',map:'Whispering Wetlands',icon:'🌙',type:'fishing',theme:'marsh',description:'Silver mist, fireflies, and things that hum in the dark.'},
+  crystal:{name:'Crystal Cavern',region:'Hollow Deep',map:'Hollow Deep',icon:'💎',type:'fishing',theme:'crystal',description:'A sunken grotto lit by singing crystal formations.'},
+  storm:{name:'Storm Reef',region:'Tempest Expanse',map:'Tempest Expanse',icon:'⛈️',type:'fishing',theme:'storm',description:'Electric water beneath a sky that never stops raging.'},
+  void:{name:'The Voidwell',region:'Beyond the Horizon',map:'Beyond the Horizon',icon:'🌌',type:'fishing',theme:'void',description:'The last fishing spot before the edge of everything.'}
 };
 const isFishingLocation=()=>locations[currentLocation]?.type==='fishing';
+
+/* ================= cinematic palettes ================= */
+const mapThemes={
+  ocean:{sky:['#062a54','#0f5f92','#5fb9c8','#ffe2ad'],sun:'#fff4c4',glow:'#ffd36a',water:['#86e4de','#37a8c4','#0b5f8f','#042b49'],haze:'#d9fbf2',grade:'#083a5c',coast:'island',weather:'motes',night:false,light:{x:.79,y:.16,r:50}},
+  tidepool:{sky:['#0d7fbb','#48bed6','#b8f0dd','#fff3c4'],sun:'#fffbd6',glow:'#ffe89a',water:['#8ff0d8','#3cc6bb','#128ba0','#07566f'],haze:'#e8fff4',grade:'#0c6f78',coast:'reef',weather:'motes',night:false,light:{x:.73,y:.14,r:44}},
+  graveyard:{sky:['#050b1c','#172848','#465b78','#8d9aa4'],sun:'#e8f4ff',glow:'#9fc4ee',water:['#526d84','#2a4a66','#122a44','#050d1c'],haze:'#a8bfd4',grade:'#0c1832',coast:'wreck',weather:'fog',night:true,light:{x:.76,y:.14,r:38}},
+  fjord:{sky:['#05162e','#123a5f','#3f88a8','#c8ecf2'],sun:'#f0ffff',glow:'#8fe0ff',water:['#a8ecf4','#4fa8c4','#155f8a','#062d4a'],haze:'#d8f8ff',grade:'#0a3554',coast:'ice',weather:'snow',night:false,light:{x:.2,y:.16,r:38}},
+  lagoon:{sky:['#170921','#4a1230','#b03c2c','#ffb45a'],sun:'#ffe8a0',glow:'#ff6a2a',water:['#ffb47a','#c44a3a','#5c1f30','#180b1c'],haze:'#ffb88f',grade:'#3d1020',coast:'volcano',weather:'embers',night:false,light:{x:.82,y:.2,r:46}},
+  cathedral:{sky:['#032b4a','#0c6f8f','#4fd8d0','#c8ffe8'],sun:'#f0fffb',glow:'#7dffe0',water:['#7dffe0','#2fc4c0','#0d7a94','#05344e'],haze:'#d8fff8',grade:'#0a5c68',coast:'coral',weather:'bubbles',night:false,light:{x:.72,y:.13,r:42}},
+  marsh:{sky:['#050b16','#122033','#324856','#7d8f7a'],sun:'#e8ffd0',glow:'#b8ff9a',water:['#7d9f8a','#3d6b62','#173f42','#061c22'],haze:'#b8d8b8',grade:'#0c2a24',coast:'swamp',weather:'fireflies',night:true,light:{x:.24,y:.13,r:34}},
+  crystal:{sky:['#07051c','#1a1240','#45308a','#9a7ae8'],sun:'#f0e8ff',glow:'#b88aff',water:['#b8f0ff','#5a8fd8','#263f8f','#0a1230'],haze:'#d8c8ff',grade:'#1a1248',coast:'crystal',weather:'crystals',night:true,light:{x:.8,y:.12,r:40}},
+  storm:{sky:['#050a18','#141c33','#2f3d5c','#59657a'],sun:'#d8e8ff',glow:'#8fb8ff',water:['#6f8fb8','#33577f','#142f52','#050f22'],haze:'#9fb8d8',grade:'#0c1c3a',coast:'reef',weather:'rain',night:true,lightning:true,light:{x:.5,y:.1,r:34}},
+  void:{sky:['#02010a','#0a0620','#1c1040','#3d2a7a'],sun:'#fff4d8',glow:'#c8a0ff',water:['#6b5fc4','#2a216b','#0d0933','#02010a'],haze:'#b8a0ff',grade:'#0a0624',coast:'void',weather:'stars',night:true,light:{x:.5,y:.12,r:30}}
+};
+const rodFxLabels={dust:'Dust Trail',plain:'Classic',toy:'Bubble Pop',leaf:'Leaf Drift',glass:'Glass Shimmer',circuit:'Circuit Pulse',spark:'Steel Sparks',gold:'Golden Glow',neon:'Neon Slash',tide:'Tidal Aura',wraith:'Soul Wisps',leviathan:'Dragon Embers',coral:'Coral Bubbles',crystal:'Prism Shards',tempest:'Static Charge',obsidian:'Ash Plume',moon:'Moonbeams',celestial:'Starfall',frost:'Frost Aura',ember:'Ember Trail',coralqueen:'Royal Bloom',moonveil:'Moonlit Mist',starforge:'Stellar Forge',stormcaller:'Storm Surge',voidreaver:'Void Rift'};
+
+const hexRgb=hex=>{const h=hex.replace('#','');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];};
+function mixHex(a,b,t){
+  const A=hexRgb(a),B=hexRgb(b);
+  return '#'+[0,1,2].map(i=>Math.round(A[i]+(B[i]-A[i])*t).toString(16).padStart(2,'0')).join('');
+}
+const lighten=(hex,t)=>mixHex(hex,'#ffffff',t);
+const darken =(hex,t)=>mixHex(hex,'#000000',t);
+
 let coins=240,level=1,xp=0;
 let rod=4; // Bamboo is the starting rod; rod IDs match rodStats
 let traps=0, netCooldown=0, trapTimer=18;
@@ -405,50 +499,164 @@ const tinyFish=[
   {name:'Silver Fry',emoji:'🐟', value:12, color:'#c7edf2', rarity:'Common', weight:[.04,.18], w:17},
 ];
 const fishTypes=[
-  {name:'Brook Trout', emoji:'🐟', value:62, color:'#79aeb0', rarity:'Common', speed:.34, dart:1.25, dartGap:2.1, zone:.22, weight:[2.0,7.5], w:35,locations:['ocean'],preferences:['Earthworm','Minnow Bait']},
-  {name:'Rainbow Trout', emoji:'🐟', value:78, color:'#e1a56f', rarity:'Uncommon', speed:.37, dart:1.45, dartGap:1.9, zone:.20, weight:[3.0,9.5], w:24,locations:['ocean'],preferences:['Earthworm','Minnow Bait']},
-  {name:'Bluefin Tuna', emoji:'🐟', value:105, color:'#3f78a8', rarity:'Rare', speed:.46, dart:1.85, dartGap:1.5, zone:.16, weight:[45,180], w:17,locations:['ocean'],preferences:['Minnow Bait','Premium Lure']},
-  {name:'Golden Tuna', emoji:'🐠', value:150, color:'#f5b84b', rarity:'Epic', speed:.62, dart:2.2, dartGap:1.35, zone:.145, weight:[70,220], w:10,locations:['ocean'],preferences:['Premium Lure','Minnow Bait']},
-  {name:'Sunscale Marlin', emoji:'🐡', value:230, color:'#f5d35b', rarity:'Legendary', speed:.67, dart:2.4, dartGap:1.25, zone:.14, weight:[90,260], w:6,locations:['ocean'],preferences:['Premium Lure','Glow Worm']},
-  {name:'Abyssal Angler', emoji:'🐟', value:340, color:'#8754c7', rarity:'Mythical', speed:.73, dart:2.7, dartGap:1.1, zone:.12, weight:[35,140], w:3,locations:['ocean'],preferences:['Glow Worm','Spectral Bait']},
-  {name:'Phantom Eel', emoji:'🐍', value:500, color:'#a86bea', rarity:'Exotic', speed:.77, dart:2.9, dartGap:1.0, zone:.11, weight:[12,80], w:2,locations:['ocean'],preferences:['Glow Worm','Spectral Bait']},
-  {name:'Prism Koi', emoji:'🐠', value:800, color:'#ff76bd', rarity:'Rainbow', speed:.82, dart:3.15, dartGap:.9, zone:.10, weight:[8,60], w:1.5,locations:['ocean'],preferences:['Premium Lure','Spectral Bait']},
-  {name:'The Nameless', emoji:'🦈', value:1500, color:'#202532', rarity:'Secret', speed:.88, dart:3.5, dartGap:.8, zone:.09, weight:[180,900], w:1.5,locations:['ocean'],preferences:['Spectral Bait','Premium Lure']},
-  {name:'Shore Crab', emoji:'🦀', kind:'creature', value:72, color:'#e97950', rarity:'Uncommon', speed:.47, dart:1.8, dartGap:1.55, zone:.17, weight:[.2,1.1], w:3.5,locations:['tidepool'],preferences:['Earthworm','Minnow Bait']},
-  {name:'Tidepool Snail', emoji:'🐌', kind:'creature', value:125, color:'#a77e59', rarity:'Rare', speed:.54, dart:2.15, dartGap:1.35, zone:.145, weight:[.05,.35], w:2,locations:['tidepool'],preferences:['Earthworm','Glow Worm']},
-  {name:'Pearl Oyster', emoji:'🦪', kind:'creature', value:210, color:'#b6c8d6', rarity:'Epic', speed:.63, dart:2.5, dartGap:1.15, zone:.12, weight:[.3,2], w:1.2,locations:['tidepool'],preferences:['Minnow Bait','Premium Lure']},
-  {name:'Graveyard Ghostfish',emoji:'👻',kind:'creature',value:420,color:'#b9e5ff',rarity:'Mythical',speed:.68,dart:2.65,dartGap:1.1,zone:.12,weight:[4,28],w:1.35,locations:['graveyard'],ability:'vanish',preferences:['Spectral Bait','Glow Worm']},
+  // ---- Sunlit Coast / Ocean ----
+  {name:'Brook Trout', emoji:'🐟', value:62, color:'#6f9fa8', c2:'#d8ece2', fin:'#c78a5c', eye:'#f4e28a', tex:'speckle', shape:'fish', rarity:'Common', speed:.34, dart:1.25, dartGap:2.1, zone:.22, weight:[2.0,7.5], w:35,locations:['ocean'],preferences:['Earthworm','Minnow Bait']},
+  {name:'Rainbow Trout', emoji:'🐟', value:78, color:'#c98d63', c2:'#f7d9b4', fin:'#d66f7d', eye:'#f6e7a1', tex:'bands', shape:'fish', rarity:'Uncommon', speed:.37, dart:1.45, dartGap:1.9, zone:.20, weight:[3.0,9.5], w:24,locations:['ocean'],preferences:['Earthworm','Minnow Bait']},
+  {name:'Bluefin Tuna', emoji:'🐟', value:105, color:'#2f6f9c', c2:'#cfeaf2', fin:'#1c4c74', eye:'#f3d45c', tex:'scales', shape:'tuna', rarity:'Rare', speed:.46, dart:1.85, dartGap:1.5, zone:.16, weight:[45,180], w:17,locations:['ocean'],preferences:['Minnow Bait','Premium Lure']},
+  {name:'Golden Tuna', emoji:'🐠', value:150, color:'#e9a93a', c2:'#fff0b8', fin:'#c47a22', eye:'#fff8d0', tex:'scales', shape:'tuna', rarity:'Epic', speed:.62, dart:2.2, dartGap:1.35, zone:.145, weight:[70,220], w:10,locations:['ocean'],preferences:['Premium Lure','Minnow Bait']},
+  {name:'Sunscale Marlin', emoji:'🐡', value:230, color:'#e4c34c', c2:'#fff5c2', fin:'#3f7fb5', eye:'#faf4cf', tex:'diamond', shape:'marlin', rarity:'Legendary', speed:.67, dart:2.4, dartGap:1.25, zone:.14, weight:[90,260], w:6,locations:['ocean'],preferences:['Premium Lure','Glow Worm']},
+  {name:'Abyssal Angler', emoji:'🐟', value:340, color:'#5b3a86', c2:'#9d7ad0', fin:'#342055', eye:'#9dffd8', tex:'glowspots', shape:'angler', rarity:'Mythical', speed:.73, dart:2.7, dartGap:1.1, zone:.12, weight:[35,140], w:3,locations:['ocean'],preferences:['Glow Worm','Spectral Bait']},
+  {name:'Phantom Eel', emoji:'🐍', value:500, color:'#7a51b5', c2:'#d6b9ff', fin:'#4a2f7a', eye:'#bcffe8', tex:'waves', shape:'eel', rarity:'Exotic', speed:.77, dart:2.9, dartGap:1.0, zone:.11, weight:[12,80], w:2,locations:['ocean'],preferences:['Glow Worm','Spectral Bait']},
+  {name:'Prism Koi', emoji:'🐠', value:800, color:'#f06aa8', c2:'#ffe7a1', fin:'#8ee8ff', eye:'#ffffff', tex:'rosette', shape:'koi', rarity:'Rainbow', speed:.82, dart:3.15, dartGap:.9, zone:.10, weight:[8,60], w:1.5,locations:['ocean'],preferences:['Premium Lure','Spectral Bait']},
+  {name:'The Nameless', emoji:'🦈', value:1500, color:'#1d2633', c2:'#5d7086', fin:'#0c1219', eye:'#e8ff5a', tex:'scars', shape:'shark', rarity:'Secret', speed:.88, dart:3.5, dartGap:.8, zone:.09, weight:[180,900], w:1.5,locations:['ocean'],preferences:['Spectral Bait','Premium Lure']},
+
+  // ---- Sunlit Tidepools ----
+  {name:'Shore Crab', emoji:'🦀', kind:'creature', value:72, color:'#e2704a', c2:'#ffc49b', fin:'#b84a2f', eye:'#2b1a12', tex:'spots', shape:'crab', rarity:'Uncommon', speed:.47, dart:1.8, dartGap:1.55, zone:.17, weight:[.2,1.1], w:3.5,locations:['tidepool'],preferences:['Earthworm','Minnow Bait']},
+  {name:'Tidepool Snail', emoji:'🐌', kind:'creature', value:125, color:'#9c7350', c2:'#f0cfa4', fin:'#6b4a30', eye:'#2a1c12', tex:'spiral', shape:'snail', rarity:'Rare', speed:.54, dart:2.15, dartGap:1.35, zone:.145, weight:[.05,.35], w:2,locations:['tidepool'],preferences:['Earthworm','Glow Worm']},
+  {name:'Pearl Oyster', emoji:'🦪', kind:'creature', value:210, color:'#a7bccb', c2:'#f6fbff', fin:'#7b93a5', eye:'#7fe8ff', tex:'ridges', shape:'oyster', rarity:'Epic', speed:.63, dart:2.5, dartGap:1.15, zone:.12, weight:[.3,2], w:1.2,locations:['tidepool'],preferences:['Minnow Bait','Premium Lure']},
+  {name:'Clown Shrimp', emoji:'🦐', kind:'creature', value:96, color:'#f2703f', c2:'#fff4e6', fin:'#d3452a', eye:'#2a2222', tex:'bands', shape:'shrimp', rarity:'Uncommon', speed:.5, dart:1.95, dartGap:1.45, zone:.155, weight:[.05,.4], w:3,locations:['tidepool'],preferences:['Earthworm','Glow Worm']},
+  {name:'Anemone Nudibranch', emoji:'🐛', kind:'creature', value:265, color:'#c26bff', c2:'#ffd0f4', fin:'#7d3ac6', eye:'#fbff8a', tex:'rosette', shape:'nudibranch', rarity:'Epic', speed:.6, dart:2.35, dartGap:1.2, zone:.13, weight:[.03,.25], w:1.4,locations:['tidepool'],preferences:['Premium Lure','Spectral Bait']},
+  {name:'Coral Grouper', emoji:'🐠', value:185, color:'#e36e88', c2:'#ffd6c0', fin:'#b44766', eye:'#f7e36e', tex:'spots', shape:'fish', rarity:'Rare', speed:.56, dart:2.2, dartGap:1.3, zone:.145, weight:[3,18], w:1.8,locations:['tidepool'],preferences:['Minnow Bait','Premium Lure']},
+
+  // ---- Shipwreck Graveyard ----
+  {name:'Graveyard Ghostfish',emoji:'👻',kind:'creature',value:420,color:'#a9d8ee',c2:'#f2ffff',fin:'#6f9fbe',eye:'#c8fff0',tex:'ghost',shape:'ghost',rarity:'Mythical',speed:.68,dart:2.65,dartGap:1.1,zone:.12,weight:[4,28],w:1.35,locations:['graveyard'],ability:'vanish',preferences:['Spectral Bait','Glow Worm']},
+  {name:'Bonefin Barracuda', emoji:'🐟', value:330, color:'#7f8f8a', c2:'#dde8dd', fin:'#4d5b58', eye:'#d8ff9a', tex:'bones', shape:'fish', rarity:'Rare', speed:.58, dart:2.3, dartGap:1.25, zone:.14, weight:[6,32], w:1.9,locations:['graveyard'],preferences:['Spectral Bait','Minnow Bait']},
+  {name:'Drowned Koi', emoji:'🐠', value:480, color:'#9a5a6e', c2:'#e8b9c9', fin:'#5a2e42', eye:'#9fffe0', tex:'rosette', shape:'koi', rarity:'Epic', speed:.64, dart:2.45, dartGap:1.15, zone:.13, weight:[4,24], w:1.3,locations:['graveyard'],preferences:['Spectral Bait','Premium Lure']},
+  {name:'Coffin Ray', emoji:'🛸', kind:'creature', value:720, color:'#4d5570', c2:'#a8b0c8', fin:'#30364a', eye:'#ff7a58', tex:'scars', shape:'ray', rarity:'Legendary', speed:.7, dart:2.6, dartGap:1.05, zone:.12, weight:[30,120], w:.9,locations:['graveyard'],preferences:['Spectral Bait','Glow Worm']},
+  {name:'Lantern Wraith', emoji:'🕯️', kind:'creature', value:640, color:'#8fd0cf', c2:'#f4ffff', fin:'#4d8c8b', eye:'#eaffb0', tex:'glowspots', shape:'jelly', rarity:'Exotic', speed:.74, dart:2.8, dartGap:1.0, zone:.11, weight:[1,9], w:.7,locations:['graveyard'],preferences:['Spectral Bait','Glow Worm']},
+  {name:'Kraken Whelp', emoji:'🦑', kind:'creature', value:1150, color:'#5a3f78', c2:'#c49ee8', fin:'#33204a', eye:'#ffef8a', tex:'glowspots', shape:'squid', rarity:'Mythical', speed:.78, dart:2.95, dartGap:.95, zone:.105, weight:[60,240], w:.55,locations:['graveyard'],preferences:['Spectral Bait','Premium Lure']},
+
+  // ---- Frozen Fjord ----
+  {name:'Frost Pike', emoji:'🐟', value:290, color:'#7fa7bd', c2:'#e6f7ff', fin:'#4d7894', eye:'#aef7ff', tex:'speckle', shape:'fish', rarity:'Rare', speed:.52, dart:2.1, dartGap:1.35, zone:.15, weight:[6,28], w:2.4,locations:['fjord'],preferences:['Frost Bait','Minnow Bait']},
+  {name:'Aurora Char', emoji:'🐠', value:460, color:'#5ac6b4', c2:'#b6ffdf', fin:'#8d6bff', eye:'#e8ffb0', tex:'bands', shape:'fish', rarity:'Epic', speed:.6, dart:2.35, dartGap:1.2, zone:.135, weight:[4,22], w:1.6,locations:['fjord'],preferences:['Aurora Bait','Frost Bait']},
+  {name:'Glacial Sturgeon', emoji:'🐟', value:680, color:'#8f9fae', c2:'#e9f4ff', fin:'#5d6e80', eye:'#c8e8ff', tex:'scales', shape:'fish', rarity:'Legendary', speed:.66, dart:2.5, dartGap:1.1, zone:.125, weight:[70,260], w:1.1,locations:['fjord'],preferences:['Frost Bait','Premium Lure']},
+  {name:'Iceberg Whale', emoji:'🐋', kind:'creature', value:980, color:'#6c8fa8', c2:'#d8f3ff', fin:'#3f637b', eye:'#9fe8ff', tex:'scars', shape:'whale', rarity:'Mythical', speed:.7, dart:2.6, dartGap:1.05, zone:.115, weight:[180,600], w:.8,locations:['fjord'],preferences:['Aurora Bait','Premium Lure']},
+  {name:'Crystal Cod', emoji:'🐟', value:520, color:'#9fd8e8', c2:'#ffffff', fin:'#6fb3d0', eye:'#fff3a0', tex:'diamond', shape:'fish', rarity:'Rare', speed:.55, dart:2.2, dartGap:1.3, zone:.14, weight:[12,48], w:1.7,locations:['fjord'],preferences:['Frost Bait','Glow Worm']},
+  {name:'Frozen Leviathan', emoji:'🐉', kind:'creature', value:1900, color:'#4b6d8f', c2:'#bfe9ff', fin:'#2b4560', eye:'#9dffef', tex:'diamond', shape:'dragon', rarity:'Secret', speed:.84, dart:3.3, dartGap:.86, zone:.095, weight:[400,1200], w:.4,locations:['fjord'],preferences:['Aurora Bait','Spectral Bait']},
+
+  // ---- Ember Lagoon ----
+  {name:'Ember Guppy', emoji:'🐠', value:310, color:'#ff9a3c', c2:'#ffe3a0', fin:'#c3431c', eye:'#fff9c9', tex:'glowspots', shape:'fish', rarity:'Rare', speed:.54, dart:2.15, dartGap:1.3, zone:.145, weight:[.4,2.5], w:2.3,locations:['lagoon'],preferences:['Ember Bait','Minnow Bait']},
+  {name:'Magma Koi', emoji:'🐠', value:540, color:'#e05a2a', c2:'#ffd25a', fin:'#7e1e12', eye:'#fff4b0', tex:'rosette', shape:'koi', rarity:'Epic', speed:.62, dart:2.4, dartGap:1.15, zone:.13, weight:[5,28], w:1.5,locations:['lagoon'],preferences:['Ember Bait','Premium Lure']},
+  {name:'Obsidian Eel', emoji:'🐍', value:760, color:'#2b2430', c2:'#ff6a3d', fin:'#0f0b12', eye:'#ffcf5a', tex:'cracks', shape:'eel', rarity:'Legendary', speed:.69, dart:2.55, dartGap:1.05, zone:.12, weight:[8,42], w:1.05,locations:['lagoon'],preferences:['Ember Bait','Spectral Bait']},
+  {name:'Cinder Ray', emoji:'🛸', kind:'creature', value:880, color:'#8c3a2b', c2:'#ffb37a', fin:'#4d1b14', eye:'#ffe36a', tex:'cracks', shape:'ray', rarity:'Mythical', speed:.73, dart:2.7, dartGap:1.0, zone:.11, weight:[40,150], w:.75,locations:['lagoon'],preferences:['Ember Bait','Premium Lure']},
+  {name:'Volcano Turtle', emoji:'🐢', kind:'creature', value:1250, color:'#5d4a3d', c2:'#ff8a4a', fin:'#2e2119', eye:'#ffe36a', tex:'cracks', shape:'turtle', rarity:'Mythical', speed:.68, dart:2.6, dartGap:1.05, zone:.115, weight:[120,420], w:.6,locations:['lagoon'],preferences:['Ember Bait','Spectral Bait']},
+  {name:'Molten Serpent', emoji:'🐉', kind:'creature', value:2100, color:'#b7331c', c2:'#ffd45a', fin:'#4a0f08', eye:'#fffbc9', tex:'cracks', shape:'dragon', rarity:'Secret', speed:.86, dart:3.35, dartGap:.84, zone:.09, weight:[300,1000], w:.35,locations:['lagoon'],preferences:['Ember Bait','Spectral Bait']},
+
+  // ---- Coral Cathedral ----
+  {name:'Neon Tetra', emoji:'🐟', value:330, color:'#3fd8ff', c2:'#ff5fa8', fin:'#2a8fbf', eye:'#fff3a0', tex:'bands', shape:'fish', rarity:'Rare', speed:.56, dart:2.2, dartGap:1.28, zone:.14, weight:[.05,.3], w:2.2,locations:['cathedral'],preferences:['Premium Lure','Glow Worm']},
+  {name:'Reef Angel', emoji:'🐠', value:470, color:'#ffd24a', c2:'#6a5cff', fin:'#ff8a3c', eye:'#f4ffe0', tex:'bands', shape:'fish', rarity:'Epic', speed:.6, dart:2.35, dartGap:1.2, zone:.13, weight:[3,16], w:1.6,locations:['cathedral'],preferences:['Premium Lure','Minnow Bait']},
+  {name:'Harlequin Wrasse', emoji:'🐠', value:610, color:'#42d6a8', c2:'#ff7ac2', fin:'#1f8c7d', eye:'#fff3a0', tex:'rosette', shape:'fish', rarity:'Legendary', speed:.65, dart:2.45, dartGap:1.12, zone:.125, weight:[2,14], w:1.15,locations:['cathedral'],preferences:['Premium Lure','Aurora Bait']},
+  {name:'Pearl Ray', emoji:'🛸', kind:'creature', value:840, color:'#d9e6f2', c2:'#ffffff', fin:'#a7bfd4', eye:'#8fffe0', tex:'ridges', shape:'ray', rarity:'Mythical', speed:.7, dart:2.6, dartGap:1.02, zone:.115, weight:[15,80], w:.8,locations:['cathedral'],preferences:['Premium Lure','Spectral Bait']},
+  {name:'Coral Dragon', emoji:'🐉', kind:'creature', value:1450, color:'#ff6f91', c2:'#ffd6a0', fin:'#b83a62', eye:'#fff4b0', tex:'rosette', shape:'seahorse', rarity:'Mythical', speed:.74, dart:2.75, dartGap:.98, zone:.105, weight:[20,90], w:.55,locations:['cathedral'],preferences:['Aurora Bait','Premium Lure']},
+  {name:'Prism Seahorse', emoji:'🐴', kind:'creature', value:1750, color:'#8f7bff', c2:'#7dffe0', fin:'#ff7ad9', eye:'#ffffff', tex:'diamond', shape:'seahorse', rarity:'Rainbow', speed:.8, dart:3.0, dartGap:.92, zone:.10, weight:[1,8], w:.4,locations:['cathedral'],preferences:['Aurora Bait','Spectral Bait']},
+
+  // ---- Moonlit Marsh ----
+  {name:'Bog Carp', emoji:'🐟', value:320, color:'#5f7a52', c2:'#c7d6a0', fin:'#3d5235', eye:'#e9ffa0', tex:'scales', shape:'fish', rarity:'Rare', speed:.53, dart:2.12, dartGap:1.32, zone:.145, weight:[4,24], w:2.2,locations:['marsh'],preferences:['Earthworm','Moon Bait']},
+  {name:'Lantern Newt', emoji:'🦎', kind:'creature', value:450, color:'#4f8a6a', c2:'#d8ff9a', fin:'#2d5c46', eye:'#fff3a0', tex:'glowspots', shape:'newt', rarity:'Epic', speed:.58, dart:2.3, dartGap:1.2, zone:.135, weight:[.2,1.4], w:1.6,locations:['marsh'],preferences:['Moon Bait','Glow Worm']},
+  {name:'Moonveil Catfish', emoji:'🐟', value:620, color:'#6f6a8f', c2:'#e6dcff', fin:'#464064', eye:'#c8fff0', tex:'waves', shape:'fish', rarity:'Legendary', speed:.64, dart:2.44, dartGap:1.12, zone:.125, weight:[18,90], w:1.1,locations:['marsh'],preferences:['Moon Bait','Premium Lure']},
+  {name:'Willow Eel', emoji:'🐍', value:790, color:'#4d7048', c2:'#c9e6a0', fin:'#2c462a', eye:'#eaff9a', tex:'scars', shape:'eel', rarity:'Mythical', speed:.7, dart:2.62, dartGap:1.02, zone:.115, weight:[8,40], w:.8,locations:['marsh'],preferences:['Moon Bait','Spectral Bait']},
+  {name:'Firefly Toad', emoji:'🐸', kind:'creature', value:690, color:'#5b8a45', c2:'#f0ff9a', fin:'#355a27', eye:'#fff3a0', tex:'glowspots', shape:'frog', rarity:'Epic', speed:.6, dart:2.35, dartGap:1.18, zone:.13, weight:[2,12], w:1.2,locations:['marsh'],preferences:['Moon Bait','Earthworm']},
+  {name:'Marsh Wraith', emoji:'👻', kind:'creature', value:1950, color:'#8fbfae', c2:'#f4fff6', fin:'#5a8c7c', eye:'#e8ffb0', tex:'ghost', shape:'ghost', rarity:'Secret', speed:.83, dart:3.2, dartGap:.88, zone:.095, weight:[40,180], w:.4,locations:['marsh'],preferences:['Moon Bait','Spectral Bait']},
+
+  // ---- Crystal Cavern ----
+  {name:'Glass Minnow', emoji:'🐟', value:350, color:'#a8e8ff', c2:'#ffffff', fin:'#6fb8d8', eye:'#fff4a0', tex:'diamond', shape:'fish', rarity:'Rare', speed:.57, dart:2.2, dartGap:1.28, zone:.14, weight:[.03,.2], w:2.2,locations:['crystal'],preferences:['Crystal Bait','Glow Worm']},
+  {name:'Amethyst Tetra', emoji:'🐠', value:505, color:'#a06fff', c2:'#ffd0ff', fin:'#6b3fc4', eye:'#e8ffe0', tex:'bands', shape:'fish', rarity:'Epic', speed:.61, dart:2.36, dartGap:1.18, zone:.13, weight:[.1,.8], w:1.6,locations:['crystal'],preferences:['Crystal Bait','Aurora Bait']},
+  {name:'Geode Crab', emoji:'🦀', kind:'creature', value:740, color:'#8a6fb8', c2:'#f0d8ff', fin:'#5d478f', eye:'#7dffe0', tex:'diamond', shape:'crab', rarity:'Legendary', speed:.64, dart:2.46, dartGap:1.1, zone:.125, weight:[2,14], w:1.05,locations:['crystal'],preferences:['Crystal Bait','Earthworm']},
+  {name:'Crystal Ray', emoji:'💠', kind:'creature', value:980, color:'#7dd8f0', c2:'#ffffff', fin:'#4a9fc4', eye:'#fff3a0', tex:'diamond', shape:'ray', rarity:'Mythical', speed:.71, dart:2.65, dartGap:1.0, zone:.112, weight:[10,60], w:.75,locations:['crystal'],preferences:['Crystal Bait','Spectral Bait']},
+  {name:'Prism Serpent', emoji:'🐍', value:1480, color:'#c56bff', c2:'#7dfff0', fin:'#7a2fc4', eye:'#fffbc9', tex:'diamond', shape:'eel', rarity:'Mythical', speed:.76, dart:2.8, dartGap:.96, zone:.105, weight:[30,140], w:.55,locations:['crystal'],preferences:['Crystal Bait','Aurora Bait']},
+  {name:'Star Sapphire', emoji:'💎', kind:'creature', value:2350, color:'#3f6bff', c2:'#e8f4ff', fin:'#223a9e', eye:'#fff3a0', tex:'glowspots', shape:'crystal', rarity:'Secret', speed:.85, dart:3.28, dartGap:.85, zone:.09, weight:[80,320], w:.35,locations:['crystal'],preferences:['Crystal Bait','Spectral Bait']},
+
+  // ---- Storm Reef ----
+  {name:'Storm Sardine', emoji:'🐟', value:340, color:'#5b7f9c', c2:'#d8ecff', fin:'#38566f', eye:'#d8ff9a', tex:'bands', shape:'fish', rarity:'Rare', speed:.6, dart:2.3, dartGap:1.22, zone:.135, weight:[.2,1.6], w:2.1,locations:['storm'],preferences:['Storm Bait','Minnow Bait']},
+  {name:'Thunder Mackerel', emoji:'🐟', value:520, color:'#4a8fa8', c2:'#fff3a0', fin:'#2b5f75', eye:'#e8ffb0', tex:'waves', shape:'tuna', rarity:'Epic', speed:.65, dart:2.42, dartGap:1.14, zone:.125, weight:[4,26], w:1.5,locations:['storm'],preferences:['Storm Bait','Premium Lure']},
+  {name:'Lightning Marlin', emoji:'🐡', value:860, color:'#3f5f9c', c2:'#d8f0ff', fin:'#263d6b', eye:'#fff3a0', tex:'cracks', shape:'marlin', rarity:'Legendary', speed:.71, dart:2.6, dartGap:1.03, zone:.115, weight:[70,260], w:.95,locations:['storm'],preferences:['Storm Bait','Aurora Bait']},
+  {name:'Cyclone Ray', emoji:'🌀', kind:'creature', value:1120, color:'#4f6f8f', c2:'#c8e8ff', fin:'#2f4a66', eye:'#e8ffb0', tex:'waves', shape:'ray', rarity:'Mythical', speed:.76, dart:2.75, dartGap:.97, zone:.105, weight:[60,220], w:.7,locations:['storm'],preferences:['Storm Bait','Spectral Bait']},
+  {name:'Tempest Shark', emoji:'🦈', kind:'creature', value:1650, color:'#33495f', c2:'#a8c8e0', fin:'#1c2c3d', eye:'#ffef8a', tex:'scars', shape:'shark', rarity:'Exotic', speed:.8, dart:2.95, dartGap:.92, zone:.10, weight:[180,700], w:.5,locations:['storm'],preferences:['Storm Bait','Premium Lure']},
+  {name:'Storm Roc', emoji:'🦅', kind:'creature', value:2600, color:'#6b5f8f', c2:'#ffe8a0', fin:'#3d355c', eye:'#ffffff', tex:'cracks', shape:'roc', rarity:'Secret', speed:.88, dart:3.4, dartGap:.8, zone:.088, weight:[90,380], w:.3,locations:['storm'],preferences:['Storm Bait','Aurora Bait']},
+
+  // ---- The Voidwell ----
+  {name:'Void Fry', emoji:'🐟', value:420, color:'#1d1f3f', c2:'#8a7dff', fin:'#0c0d1f', eye:'#ffffff', tex:'stars', shape:'fish', rarity:'Rare', speed:.62, dart:2.35, dartGap:1.18, zone:.13, weight:[.02,.2], w:2,locations:['void'],preferences:['Void Bait','Glow Worm']},
+  {name:'Nebula Jelly', emoji:'🪼', kind:'creature', value:690, color:'#6b4fc4', c2:'#ff8ae0', fin:'#3d2b8f', eye:'#ffffff', tex:'stars', shape:'jelly', rarity:'Epic', speed:.66, dart:2.45, dartGap:1.1, zone:.12, weight:[1,8], w:1.5,locations:['void'],preferences:['Void Bait','Spectral Bait']},
+  {name:'Comet Koi', emoji:'☄️', value:1040, color:'#ff8a4a', c2:'#ffe8a0', fin:'#a83f1c', eye:'#ffffff', tex:'stars', shape:'koi', rarity:'Legendary', speed:.73, dart:2.7, dartGap:1.0, zone:.11, weight:[6,36], w:.9,locations:['void'],preferences:['Void Bait','Aurora Bait']},
+  {name:'Galaxy Ray', emoji:'🌌', kind:'creature', value:1520, color:'#3d3f8f', c2:'#c8a0ff', fin:'#1f205c', eye:'#ffffff', tex:'stars', shape:'ray', rarity:'Mythical', speed:.78, dart:2.85, dartGap:.95, zone:.10, weight:[40,180], w:.65,locations:['void'],preferences:['Void Bait','Crystal Bait']},
+  {name:'Singularity Eel', emoji:'🕳️', value:2200, color:'#141428', c2:'#8a6bff', fin:'#05050f', eye:'#ffffff', tex:'stars', shape:'eel', rarity:'Exotic', speed:.82, dart:3.05, dartGap:.88, zone:.095, weight:[80,340], w:.45,locations:['void'],preferences:['Void Bait','Spectral Bait']},
+  {name:'The Last Light', emoji:'✨', kind:'creature', value:4200, color:'#fff4c8', c2:'#ffd45a', fin:'#ff9a3c', eye:'#ffffff', tex:'radiant', shape:'dragon', rarity:'Secret', speed:.9, dart:3.5, dartGap:.75, zone:.085, weight:[200,900], w:.25,locations:['void'],preferences:['Void Bait','Aurora Bait']}
 ];
 const bossTypes=[
-  {name:'Tidepool Colossus',emoji:'🦪',kind:'creature',value:1100,color:'#91c8d4',rarity:'Legendary',speed:.78,dart:3.1,dartGap:.95,zone:.105,weight:[12,30],w:1,boss:true,locations:['tidepool'],preferences:['Premium Lure','Glow Worm']},
-  {name:'Wraith Captain',emoji:'☠️',kind:'creature',value:1800,color:'#a58bd1',rarity:'Mythical',speed:.82,dart:3.3,dartGap:.85,zone:.10,weight:[35,105],w:1,boss:true,locations:['graveyard'],ability:'vanish',preferences:['Spectral Bait','Glow Worm']},
-  {name:'The Deep Sovereign',emoji:'🐉',kind:'creature',value:2800,color:'#275269',rarity:'Secret',speed:.88,dart:3.6,dartGap:.78,zone:.09,weight:[220,720],w:1,boss:true,locations:['ocean'],preferences:['Premium Lure','Spectral Bait']},
+  {name:'Tidepool Colossus',emoji:'🦪',kind:'creature',value:1100,color:'#7fc4d2',c2:'#e8ffff',fin:'#4d8f9e',eye:'#fff3a0',tex:'ridges',shape:'oyster',rarity:'Legendary',speed:.78,dart:3.1,dartGap:.95,zone:.105,weight:[12,30],w:1,boss:true,locations:['tidepool'],preferences:['Premium Lure','Glow Worm']},
+  {name:'Wraith Captain',emoji:'☠️',kind:'creature',value:1800,color:'#8f76bf',c2:'#e0d0ff',fin:'#5a478a',eye:'#d8ffb0',tex:'ghost',shape:'ghost',rarity:'Mythical',speed:.82,dart:3.3,dartGap:.85,zone:.10,weight:[35,105],w:1,boss:true,locations:['graveyard'],ability:'vanish',preferences:['Spectral Bait','Glow Worm']},
+  {name:'The Deep Sovereign',emoji:'🐉',kind:'creature',value:2800,color:'#1f4f66',c2:'#7dd8e8',fin:'#0c2c3d',eye:'#ffe86a',tex:'diamond',shape:'dragon',rarity:'Secret',speed:.88,dart:3.6,dartGap:.78,zone:.09,weight:[220,720],w:1,boss:true,locations:['ocean'],preferences:['Premium Lure','Spectral Bait']},
+  {name:'Rimefather',emoji:'🧊',kind:'creature',value:3300,color:'#5f8fb8',c2:'#e0f8ff',fin:'#355a7d',eye:'#a8ffff',tex:'diamond',shape:'whale',rarity:'Mythical',speed:.84,dart:3.2,dartGap:.88,zone:.095,weight:[500,1400],w:1,boss:true,locations:['fjord'],preferences:['Aurora Bait','Frost Bait']},
+  {name:'Caldera Wyrm',emoji:'🌋',kind:'creature',value:3900,color:'#a83a1c',c2:'#ffd45a',fin:'#4a1208',eye:'#fffbc9',tex:'cracks',shape:'dragon',rarity:'Secret',speed:.86,dart:3.35,dartGap:.84,zone:.09,weight:[420,1200],w:1,boss:true,locations:['lagoon'],preferences:['Ember Bait','Spectral Bait']},
+  {name:'Coral Empress',emoji:'👑',kind:'creature',value:4500,color:'#ff6f9f',c2:'#ffd8a0',fin:'#b83a6a',eye:'#fff4b0',tex:'rosette',shape:'seahorse',rarity:'Rainbow',speed:.87,dart:3.4,dartGap:.82,zone:.09,weight:[220,800],w:1,boss:true,locations:['cathedral'],preferences:['Aurora Bait','Premium Lure']},
+  {name:'Hollow Queen',emoji:'🌙',kind:'creature',value:5200,color:'#5f8f7a',c2:'#e8ffe0',fin:'#2f5c48',eye:'#ffe8a0',tex:'ghost',shape:'ghost',rarity:'Exotic',speed:.88,dart:3.45,dartGap:.8,zone:.088,weight:[180,720],w:1,boss:true,locations:['marsh'],ability:'vanish',preferences:['Moon Bait','Spectral Bait']},
+  {name:'Prism Sovereign',emoji:'💎',kind:'creature',value:6000,color:'#7d5fff',c2:'#a8fff0',fin:'#4a2fc4',eye:'#ffffff',tex:'diamond',shape:'crystal',rarity:'Rainbow',speed:.9,dart:3.5,dartGap:.78,zone:.086,weight:[300,1000],w:1,boss:true,locations:['crystal'],preferences:['Crystal Bait','Spectral Bait']},
+  {name:'Tempest Herald',emoji:'⛈️',kind:'creature',value:7000,color:'#3f5f8f',c2:'#ffe8a0',fin:'#1f355c',eye:'#ffffff',tex:'cracks',shape:'roc',rarity:'Secret',speed:.92,dart:3.55,dartGap:.76,zone:.084,weight:[350,1200],w:1,boss:true,locations:['storm'],preferences:['Storm Bait','Aurora Bait']},
+  {name:'The End',emoji:'🌌',kind:'creature',value:9000,color:'#16162e',c2:'#b88aff',fin:'#05050f',eye:'#ffffff',tex:'stars',shape:'dragon',rarity:'Secret',speed:.95,dart:3.7,dartGap:.72,zone:.08,weight:[800,2600],w:1,boss:true,locations:['void'],preferences:['Void Bait','Spectral Bait']}
 ];
 const rarityClass=rarity=>'rarity-'+String(rarity).toLowerCase().replace(/[^a-z]+/g,'-');
 const rarityRank={Common:1,Uncommon:2,Rare:3,Epic:4,Legendary:5,Mythical:6,Exotic:7,Rainbow:8,Secret:9};
 const mutations=[
-  {name:'Shimmering',multiplier:1.5,color:'#8bdeff'},
-  {name:'Gilded',multiplier:2,color:'#ffc94a'},
-  {name:'Cosmic',multiplier:3,color:'#c58cff'},
+  {name:'Shimmering',multiplier:1.5,color:'#8bdeff',weight:20,glow:'.55'},
+  {name:'Gilded',multiplier:2,color:'#ffc94a',weight:16,glow:'.6'},
+  {name:'Cosmic',multiplier:3,color:'#c58cff',weight:8,glow:'.75'},
+  {name:'Pearl',multiplier:1.6,color:'#f4fbff',weight:15,glow:'.45'},
+  {name:'Blossom',multiplier:1.45,color:'#ff9ac8',weight:14,glow:'.4'},
+  {name:'Ember',multiplier:1.6,color:'#ff7a3c',weight:13,glow:'.5'},
+  {name:'Frozen',multiplier:1.7,color:'#a8f0ff',weight:12,glow:'.55'},
+  {name:'Toxic',multiplier:1.8,color:'#8aff5a',weight:11,glow:'.55'},
+  {name:'Electric',multiplier:1.8,color:'#fff35a',weight:11,glow:'.7'},
+  {name:'Shadow',multiplier:1.75,color:'#6b5a8f',weight:10,glow:'.4'},
+  {name:'Storm',multiplier:1.7,color:'#7ab8ff',weight:10,glow:'.6'},
+  {name:'Lunar',multiplier:1.9,color:'#c8d8ff',weight:9,glow:'.5'},
+  {name:'Solar',multiplier:2,color:'#ffb03a',weight:9,glow:'.65'},
+  {name:'Molten',multiplier:1.9,color:'#ff5a2a',weight:8,glow:'.7'},
+  {name:'Crystal',multiplier:2.1,color:'#9af0ff',weight:7,glow:'.7'},
+  {name:'Albino',multiplier:2.2,color:'#fff6f0',weight:7,glow:'.35'},
+  {name:'Melanistic',multiplier:2.2,color:'#252533',weight:7,glow:'.3'},
+  {name:'Radiant',multiplier:2.3,color:'#fff0a0',weight:6,glow:'.8'},
+  {name:'Spectral',multiplier:2.4,color:'#9fffe8',weight:5,glow:'.8'},
+  {name:'Ancient',multiplier:2.5,color:'#c9a45a',weight:4,glow:'.45'},
+  {name:'Rainbow',multiplier:2.6,color:'#ff7ad9',weight:4,glow:'.8'},
+  {name:'Cursed',multiplier:2.8,color:'#9a3cff',weight:3,glow:'.85'},
+  {name:'Mythic',multiplier:3.2,color:'#ff5aa8',weight:2,glow:'.9'},
+  {name:'Void',multiplier:3.5,color:'#6b3cff',weight:1.4,glow:'.95'},
+  {name:'Diamond',multiplier:4,color:'#e8fbff',weight:1,glow:'.9'},
+  {name:'Celestial',multiplier:5,color:'#fff8c9',weight:.6,glow:'1'}
 ];
 function rollMutation(){
-  const roll=Math.random();
-  if(roll>.09) return null;
-  return {...mutations[roll<.055?0:roll<.082?1:2]};
+  if(Math.random()>.16) return null;
+  const total=mutations.reduce((sum,m)=>sum+m.weight,0);
+  let r=Math.random()*total;
+  for(const m of mutations){r-=m.weight;if(r<=0)return {...m};}
+  return {...mutations[0]};
 }
 const rodStats={
-  1:{name:'Training',control:.08,resilience:.22,weightLimit:8,luck:0,lure:5},
-  2:{name:'Flimsy',control:.005,resilience:.015,weightLimit:35,luck:.01,lure:5},
-  3:{name:'Toy',control:.01,resilience:.025,weightLimit:20,luck:.01,lure:5},
-  4:{name:'Bamboo',control:.02,resilience:.04,weightLimit:120,luck:.025,lure:5},
-  5:{name:'Fiberglass',control:.035,resilience:.07,weightLimit:220,luck:.05,lure:5.75},
-  6:{name:'Carbon',control:.05,resilience:.10,weightLimit:350,luck:.10,lure:6.25},
-  7:{name:'Steel',control:.06,resilience:.12,weightLimit:550,luck:.12,lure:6.75},
-  8:{name:'Golden',control:.07,resilience:.15,weightLimit:850,luck:.16,lure:7.5},
-  9:{name:'Faiz Slasher',control:.16,resilience:.30,weightLimit:1500,luck:.30,slash:true,lure:100},
-  10:{name:'Tidecaller',control:.09,resilience:.16,weightLimit:320,luck:.20,lure:8},
-  11:{name:'Wraithline',control:.12,resilience:.22,weightLimit:650,luck:.24,lure:9},
-  12:{name:'Leviathan Bane',control:.14,resilience:.26,weightLimit:1100,luck:.28,lure:10},
+  1:{name:'Training',control:.08,resilience:.22,weightLimit:8,luck:0,lure:5,fx:'dust'},
+  2:{name:'Flimsy',control:.005,resilience:.015,weightLimit:35,luck:.01,lure:5,fx:'plain'},
+  3:{name:'Toy',control:.01,resilience:.025,weightLimit:20,luck:.01,lure:5,fx:'toy'},
+  4:{name:'Bamboo',control:.02,resilience:.04,weightLimit:120,luck:.025,lure:5,fx:'leaf'},
+  5:{name:'Fiberglass',control:.035,resilience:.07,weightLimit:220,luck:.05,lure:5.75,fx:'glass'},
+  6:{name:'Carbon',control:.05,resilience:.10,weightLimit:350,luck:.10,lure:6.25,fx:'circuit'},
+  7:{name:'Steel',control:.06,resilience:.12,weightLimit:550,luck:.12,lure:6.75,fx:'spark'},
+  8:{name:'Golden',control:.07,resilience:.15,weightLimit:850,luck:.16,lure:7.5,fx:'gold'},
+  9:{name:'Faiz Slasher',control:.16,resilience:.30,weightLimit:1500,luck:.30,slash:true,lure:100,fx:'neon'},
+  10:{name:'Tidecaller',control:.09,resilience:.16,weightLimit:320,luck:.20,lure:8,fx:'tide'},
+  11:{name:'Wraithline',control:.12,resilience:.22,weightLimit:650,luck:.24,lure:9,fx:'wraith'},
+  12:{name:'Leviathan Bane',control:.14,resilience:.26,weightLimit:1100,luck:.28,lure:10,fx:'leviathan'},
+  13:{name:'Reef Rod',control:.085,resilience:.18,weightLimit:1200,luck:.18,lure:8.5,fx:'coral'},
+  14:{name:'Crystal Rod',control:.095,resilience:.20,weightLimit:1400,luck:.22,lure:9,fx:'crystal'},
+  15:{name:'Tempest Rod',control:.105,resilience:.22,weightLimit:1600,luck:.24,lure:9.5,fx:'tempest'},
+  16:{name:'Obsidian Rod',control:.115,resilience:.24,weightLimit:1800,luck:.26,lure:10,fx:'obsidian'},
+  17:{name:'Moonstone Rod',control:.125,resilience:.26,weightLimit:2000,luck:.28,lure:10.5,fx:'moon'},
+  18:{name:'Celestial Rod',control:.135,resilience:.28,weightLimit:2300,luck:.30,lure:11,fx:'celestial'},
+  19:{name:'Glacier Fang',control:.15,resilience:.30,weightLimit:2600,luck:.32,lure:11.5,fx:'frost'},
+  20:{name:'Emberheart',control:.16,resilience:.32,weightLimit:2900,luck:.34,lure:12,fx:'ember'},
+  21:{name:'Coral Sovereign',control:.17,resilience:.34,weightLimit:3200,luck:.36,lure:12.5,fx:'coralqueen'},
+  22:{name:'Moonveil',control:.18,resilience:.36,weightLimit:3500,luck:.38,lure:13,fx:'moonveil'},
+  23:{name:'Starforge',control:.19,resilience:.38,weightLimit:3900,luck:.40,lure:13.5,fx:'starforge'},
+  24:{name:'Stormcaller',control:.20,resilience:.40,weightLimit:4300,luck:.42,lure:14,fx:'stormcaller'},
+  25:{name:'Voidreaver',control:.24,resilience:.50,weightLimit:6000,luck:.60,lure:20,fx:'voidreaver'},
 };
 
 // Exclusive palettes and detail patterns for every rod tier.
@@ -461,42 +669,102 @@ const rodArt={
   6:{blank:'#6f8798',shade:'#263c4c',handle:'#9eafb6',grip:'#d6e1e4',reel:'#1e2f3c',accent:'#79d7d1'},
   7:{blank:'#9daab0',shade:'#505c64',handle:'#5d6970',grip:'#cfd6d7',reel:'#3d474c',accent:'#dfe85a'},
   8:{blank:'#f2c84f',shade:'#a86f27',handle:'#d79a38',grip:'#ffe98a',reel:'#fff1a2',accent:'#fffbe1'},
-  9:{blank:'#67f5ff',shade:'#a728ff',handle:'#121a3a',grip:'#ff4df8',reel:'#f8ff84',accent:'#ffffff'}
+  9:{blank:'#67f5ff',shade:'#a728ff',handle:'#121a3a',grip:'#ff4df8',reel:'#f8ff84',accent:'#ffffff'},
+  10:{blank:'#6fe8df',shade:'#2b9e9c',handle:'#d9a45c',grip:'#ffe9a0',reel:'#e8fcff',accent:'#7dffe8'},
+  11:{blank:'#b9a6e8',shade:'#6b559c',handle:'#2a2340',grip:'#8f7ad0',reel:'#d8f0ff',accent:'#c8b0ff'},
+  12:{blank:'#2f6f7f',shade:'#143a48',handle:'#0d2430',grip:'#4fc4b0',reel:'#d8fff0',accent:'#ffd45a'},
+  13:{blank:'#ff8f7a',shade:'#c4504a',handle:'#f0d8a0',grip:'#ffe8b0',reel:'#fff4d0',accent:'#ffe36a'},
+  14:{blank:'#9ae8ff',shade:'#4a9fc4',handle:'#d8f4ff',grip:'#ffffff',reel:'#e0f8ff',accent:'#c8a0ff'},
+  15:{blank:'#5a7fd8',shade:'#2a3f8f',handle:'#1a234a',grip:'#8fb0ff',reel:'#d8e8ff',accent:'#fff35a'},
+  16:{blank:'#3a3448',shade:'#1a1620',handle:'#0c0a10',grip:'#8a3cff',reel:'#ff5a3c',accent:'#ff8a4a'},
+  17:{blank:'#d8e8ff',shade:'#8fa8d8',handle:'#3d4a6b',grip:'#e8f0ff',reel:'#ffffff',accent:'#b8a0ff'},
+  18:{blank:'#ffe8a0',shade:'#d8a83c',handle:'#5a3c1c',grip:'#fff4c8',reel:'#ffffff',accent:'#ffcf5a'},
+  19:{blank:'#b8f0ff',shade:'#5a9fc4',handle:'#2a4a66',grip:'#e8ffff',reel:'#ffffff',accent:'#8affff'},
+  20:{blank:'#ff7a3c',shade:'#a82a14',handle:'#3d0f08',grip:'#ffd45a',reel:'#ffefc9',accent:'#fff35a'},
+  21:{blank:'#ff8fbf',shade:'#c43c7a',handle:'#6b1f42',grip:'#ffd8a0',reel:'#fff4e0',accent:'#7dffe0'},
+  22:{blank:'#8fa8d8',shade:'#4a5f8f',handle:'#1f2a42',grip:'#d8e8ff',reel:'#ffffff',accent:'#c8a0ff'},
+  23:{blank:'#7d5fff',shade:'#3d2fb0',handle:'#14104a',grip:'#a8f0ff',reel:'#ffffff',accent:'#ffd45a'},
+  24:{blank:'#4a6fb8',shade:'#1f3a7a',handle:'#0c183d',grip:'#a8d8ff',reel:'#fff35a',accent:'#ffffff'},
+  25:{blank:'#2a1f4a',shade:'#0f0a20',handle:'#05030c',grip:'#8a3cff',reel:'#ff5aa8',accent:'#ffffff'}
+};
+
+const rodFxColors={
+  dust:'#e8d8b0',plain:'#d8e4e8',toy:'#ffd1e8',leaf:'#9fe08a',glass:'#d8fbff',circuit:'#6fffe0',spark:'#ffe36a',gold:'#ffd45a',neon:'#ff5af0',tide:'#6fffe8',wraith:'#c8a8ff',leviathan:'#ffb45a',coral:'#ff9ac8',crystal:'#b8e8ff',tempest:'#a8d8ff',obsidian:'#ff7a4a',moon:'#d8e8ff',celestial:'#fff4b0',frost:'#c8f8ff',ember:'#ff8a3c',coralqueen:'#ff9ad8',moonveil:'#c8d8ff',starforge:'#c8a0ff',stormcaller:'#a8d8ff',voidreaver:'#b88aff'
 };
 
 function drawSmoothRodPreview(canvas,rodId){
-  const art=rodArt[rodId]||rodArt[4];
+  const art=rodArt[rodId]||rodArt[4], fx=rodStats[rodId]?.fx||'plain';
   const c=canvas.getContext('2d');
   c.imageSmoothingEnabled=true;
   c.clearRect(0,0,canvas.width,canvas.height);
-
   const scale=Math.min(canvas.width/160,canvas.height/58);
   c.save();
   c.translate((canvas.width-160*scale)/2,(canvas.height-58*scale)/2);
   c.scale(scale,scale);
   c.lineCap='round';c.lineJoin='round';
 
-  c.strokeStyle=art.handle;c.lineWidth=9;c.beginPath();c.moveTo(30,44);c.quadraticCurveTo(48,38,64,34);c.stroke();
-  c.strokeStyle=art.grip;c.lineWidth=5;c.beginPath();c.moveTo(31,44);c.quadraticCurveTo(48,38,64,34);c.stroke();
-  if(rodId===1||rodId===4){
-    c.strokeStyle=art.shade;c.lineWidth=1.5;
-    for(let x=35;x<58;x+=7){c.beginPath();c.moveTo(x,36+(44-x)*.22);c.lineTo(x+4,39+(44-x)*.22);c.stroke();}
-  }else if(rodId===3){
-    c.strokeStyle=art.accent;c.lineWidth=3;
-    for(let x=36;x<58;x+=8){c.beginPath();c.moveTo(x,35);c.lineTo(x+5,38);c.stroke();}
-  }else if(rodId===6||rodId===7||rodId===8){
-    c.strokeStyle=rodId===8?'#fff8c3':art.accent;c.lineWidth=1.5;c.setLineDash([5,4]);
-    c.beginPath();c.moveTo(36,40);c.lineTo(62,32);c.stroke();c.setLineDash([]);
+  // soft aura behind the blank
+  c.save();c.globalAlpha=.5;c.strokeStyle=art.accent;c.shadowColor=rodFxColors[fx]||art.accent;c.shadowBlur=9;
+  c.lineWidth=9;c.beginPath();c.moveTo(61,34);c.quadraticCurveTo(98,25,145,9);c.stroke();c.restore();
+
+  // handle: dark core, wrap, highlight
+  c.strokeStyle=darken(art.handle,.34);c.lineWidth=11;c.beginPath();c.moveTo(30,44);c.quadraticCurveTo(48,38,64,34);c.stroke();
+  c.strokeStyle=art.handle;c.lineWidth=8;c.beginPath();c.moveTo(30,44);c.quadraticCurveTo(48,38,64,34);c.stroke();
+  c.strokeStyle=art.grip;c.lineWidth=3.4;c.beginPath();c.moveTo(31,43);c.quadraticCurveTo(48,37,63,33);c.stroke();
+  c.strokeStyle=lighten(art.grip,.5);c.lineWidth=1;c.beginPath();c.moveTo(32,41);c.quadraticCurveTo(48,35,62,31);c.stroke();
+
+  // blank: shadow, body, specular highlight
+  const blankPath=()=>{c.beginPath();c.moveTo(61,34);c.quadraticCurveTo(98,25,145,9);};
+  c.strokeStyle=darken(art.shade,.42);c.lineWidth=8;blankPath();c.stroke();
+  c.strokeStyle=art.blank;c.lineWidth=5.6;blankPath();c.stroke();
+  c.strokeStyle=art.shade;c.globalAlpha=.55;c.lineWidth=2.2;c.beginPath();c.moveTo(63,36.5);c.quadraticCurveTo(100,27.5,145,11);c.stroke();c.globalAlpha=1;
+  c.strokeStyle=lighten(art.accent,.35);c.lineWidth=1.3;c.beginPath();c.moveTo(65,31.5);c.quadraticCurveTo(101,22.5,143,8);c.stroke();
+
+  // tier-specific detailing along the blank
+  const detail=(p)=>({x:(1-p)*(1-p)*61+2*(1-p)*p*98+p*p*145, y:(1-p)*(1-p)*34+2*(1-p)*p*25+p*p*9});
+  if(['leaf','coral','coralqueen'].includes(fx)){
+    c.strokeStyle=art.accent;c.lineWidth=1.6;
+    for(let i=0;i<5;i++){const p=.34+i*.12,a=detail(p);c.beginPath();c.moveTo(a.x-2,a.y-3);c.quadraticCurveTo(a.x+2,a.y-8,a.x+6,a.y+1);c.stroke();}
+  }else if(['circuit','glass','crystal','tempest','stormcaller'].includes(fx)){
+    c.strokeStyle=art.accent;c.lineWidth=1.2;c.setLineDash([4,3]);
+    c.beginPath();c.moveTo(68,30);c.quadraticCurveTo(102,21,141,8);c.stroke();c.setLineDash([]);
+  }else if(['gold','celestial','starforge','moon','moonveil'].includes(fx)){
+    c.fillStyle=art.accent;
+    for(let i=0;i<6;i++){const p=.3+i*.11,a=detail(p);c.beginPath();c.arc(a.x,a.y-2.5,1.2+(i%2)*.7,0,7);c.fill();}
+  }else if(['neon','voidreaver','wraith','frost'].includes(fx)){
+    c.strokeStyle=art.accent;c.lineWidth=1.4;c.globalAlpha=.9;
+    for(let i=0;i<4;i++){const p=.36+i*.14,a=detail(p);c.beginPath();c.moveTo(a.x-3,a.y-4);c.lineTo(a.x+3,a.y+3);c.stroke();}
+    c.globalAlpha=1;
+  }else if(['ember','leviathan','obsidian'].includes(fx)){
+    c.fillStyle=art.accent;
+    for(let i=0;i<5;i++){const p=.34+i*.13,a=detail(p);c.beginPath();c.arc(a.x,a.y-1,1.6,0,7);c.fill();}
+  }else{
+    c.strokeStyle=art.accent;c.lineWidth=1.2;
+    for(let i=0;i<4;i++){const p=.32+i*.17,a=detail(p);c.beginPath();c.moveTo(a.x-2,a.y-3);c.lineTo(a.x+2,a.y+3);c.stroke();}
   }
 
-  c.strokeStyle=art.blank;c.lineWidth=5;c.beginPath();c.moveTo(61,34);c.quadraticCurveTo(98,25,145,9);c.stroke();
-  c.strokeStyle=art.shade;c.globalAlpha=.8;c.lineWidth=1.6;c.beginPath();c.moveTo(63,36);c.quadraticCurveTo(100,27,145,10);c.stroke();
-  c.globalAlpha=1;c.strokeStyle=art.accent;c.lineWidth=1.2;c.beginPath();c.moveTo(65,32);c.quadraticCurveTo(101,23,143,8);c.stroke();
+  // line guides
+  c.strokeStyle=art.accent;c.lineWidth=1.2;
+  [.45,.62,.78,.92].forEach(p=>{const a=detail(p);c.beginPath();c.arc(a.x,a.y-4.2,2.6,0,7);c.stroke();});
 
-  c.fillStyle=art.reel;c.beginPath();c.ellipse(58,40,11,9,0,0,Math.PI*2);c.fill();
-  c.strokeStyle=art.accent;c.lineWidth=2;c.beginPath();c.ellipse(58,40,9,7,0,0,Math.PI*2);c.stroke();
-  c.fillStyle=art.shade;c.beginPath();c.arc(58,40,4,0,Math.PI*2);c.fill();
-  c.strokeStyle='#263d48';c.lineWidth=2;c.beginPath();c.moveTo(58,40);c.lineTo(67,46);c.stroke();
+  // reel with depth
+  c.save();c.translate(58,40);
+  const rg=c.createRadialGradient(-3,-4,1,0,0,12);rg.addColorStop(0,lighten(art.reel,.6));rg.addColorStop(.7,art.reel);rg.addColorStop(1,darken(art.reel,.35));
+  c.fillStyle=rg;c.beginPath();c.arc(0,0,10.5,0,7);c.fill();
+  c.strokeStyle=art.accent;c.lineWidth=2;c.beginPath();c.arc(0,0,9,0,7);c.stroke();
+  c.fillStyle=art.shade;c.beginPath();c.arc(0,0,4,0,7);c.fill();
+  c.strokeStyle=lighten(art.accent,.4);c.lineWidth=2.2;c.beginPath();c.moveTo(0,0);c.lineTo(7,6);c.stroke();
+  c.fillStyle='#101820';c.beginPath();c.arc(7.5,6.5,2.2,0,7);c.fill();
+  c.restore();
+
+  // floating tier sparkles
+  const fxColor=rodFxColors[fx]||art.accent;
+  c.fillStyle=fxColor;
+  for(let i=0;i<6;i++){
+    const a=i*2.4, r=9+((i*7)%17), x=112+Math.sin(a)*r, y=20+Math.cos(a*1.3)*r*.5;
+    c.globalAlpha=.35+(i%3)*.18;c.beginPath();c.arc(x,y,.9+(i%3)*.55,0,7);c.fill();
+  }
+  c.globalAlpha=1;
   c.restore();
 }
 
@@ -518,6 +786,19 @@ const shopItems=[
   {name:'Tidecaller Rod',emoji:'🪸',price:null,level:10,note:'Tidepool quest reward · unavailable in the shop'},
   {name:'Wraithline Rod',emoji:'👻',price:null,level:11,note:'Graveyard quest reward · unavailable in the shop'},
   {name:'Leviathan Bane',emoji:'🐉',price:null,level:12,note:'Ocean boss reward · unavailable in the shop'},
+  {name:'Reef Rod',emoji:'🪸',price:1400,level:13,note:'Living coral limbs wrap a crystal-clear blank'},
+  {name:'Crystal Rod',emoji:'💎',price:1900,level:14,note:'A singing crystal blank that bends light'},
+  {name:'Tempest Rod',emoji:'⚡',price:2500,level:15,note:'Channels storm static into every cast'},
+  {name:'Obsidian Rod',emoji:'🌋',price:3300,level:16,note:'Volcanic glass with a molten core'},
+  {name:'Moonstone Rod',emoji:'🌙',price:4200,level:17,note:'Gathers moonlight into a silver line'},
+  {name:'Celestial Rod',emoji:'✨',price:5600,level:18,note:'A rod forged from the night sky itself'},
+  {name:'Glacier Fang',emoji:'🧊',price:null,level:19,note:'Frozen Fjord boss reward · unavailable in the shop'},
+  {name:'Emberheart',emoji:'🔥',price:null,level:20,note:'Ember Lagoon boss reward · unavailable in the shop'},
+  {name:'Coral Sovereign',emoji:'👑',price:null,level:21,note:'Coral Cathedral boss reward · unavailable in the shop'},
+  {name:'Moonveil',emoji:'🌫️',price:null,level:22,note:'Moonlit Marsh boss reward · unavailable in the shop'},
+  {name:'Starforge',emoji:'🌟',price:null,level:23,note:'Crystal Cavern boss reward · unavailable in the shop'},
+  {name:'Stormcaller',emoji:'⛈️',price:null,level:24,note:'Storm Reef boss reward · unavailable in the shop'},
+  {name:'Voidreaver',emoji:'🌌',price:null,level:25,note:'Voidwell boss reward · unavailable in the shop'},
   {name:'Fish Trap',emoji:'🪤',price:180,trap:true,note:'Catches tiny fish every 18 sec'},
 ];
 let caught=[];
@@ -527,7 +808,14 @@ const baitTypes=[
   {name:'Minnow Bait',emoji:'🐟',price:35,luck:.05,note:'Boosts tuna and ocean fish'},
   {name:'Glow Worm',emoji:'✨',price:55,luck:.08,note:'Attracts deep and spectral catches'},
   {name:'Premium Lure',emoji:'🎣',price:80,luck:.10,note:'High universal and preference luck'},
-  {name:'Spectral Bait',emoji:'👻',price:120,luck:.14,note:'Best bait for the Graveyard'}
+  {name:'Spectral Bait',emoji:'👻',price:120,luck:.14,note:'Best bait for the Graveyard'},
+  {name:'Frost Bait',emoji:'❄️',price:150,luck:.15,note:'Ideal for the Frozen Fjord'},
+  {name:'Ember Bait',emoji:'🔥',price:160,luck:.16,note:'Ideal for the Ember Lagoon'},
+  {name:'Moon Bait',emoji:'🌙',price:190,luck:.18,note:'Ideal for the Moonlit Marsh'},
+  {name:'Aurora Bait',emoji:'🌌',price:230,luck:.20,note:'Attracts rare northern and reef species'},
+  {name:'Crystal Bait',emoji:'💠',price:260,luck:.22,note:'Ideal for the Crystal Cavern'},
+  {name:'Storm Bait',emoji:'⛈️',price:300,luck:.24,note:'Ideal for the Storm Reef'},
+  {name:'Void Bait',emoji:'🕳️',price:420,luck:.30,note:'Whispers to the things beyond the horizon'}
 ];
 const baitInventory=Object.fromEntries(baitTypes.map(b=>[b.name,0]));
 let equippedBait=null;
@@ -582,13 +870,22 @@ const townQuests=[
   {id:'three-fish',title:'Fresh Catch',text:'Catch 3 fish in the Ocean.',goal:3,reward:160,location:'ocean',objective:'fish'},
   {id:'heavy-catch',title:'Big Order',text:'Catch a fish weighing at least 2 kg.',goal:1,reward:220,location:null,objective:'heavy'},
   {id:'tiny-traps',title:'Tiny Trouble',text:'Catch 2 tiny fish with a net or trap.',goal:2,reward:120,location:null,objective:'tiny'},
+  {id:'deep-catch',title:'Into the Deep',text:'Catch a fish weighing at least 15 kg.',goal:1,reward:380,location:null,objective:'deep'},
+  {id:'mutant-catch',title:'Something Strange',text:'Catch any fish with a mutation.',goal:1,reward:420,location:null,objective:'mutant'},
   {id:'tidepool-boss',title:'Tidepool Titan',text:'Defeat Tidepool Colossus during its tidepool boss event.',goal:1,reward:340,rodReward:10,location:'tidepool',objective:'boss',bossName:'Tidepool Colossus'},
   {id:'graveyard-boss',title:'Captain of the Wraiths',text:'Defeat Wraith Captain during its graveyard boss event.',goal:1,reward:520,rodReward:11,location:'graveyard',objective:'boss',bossName:'Wraith Captain',requires:'tidepool-boss'},
-  {id:'sovereign-boss',title:'The Deepest Hunt',text:'Defeat The Deep Sovereign during its ocean boss event.',goal:1,reward:850,rodReward:12,location:'ocean',objective:'boss',bossName:'The Deep Sovereign',requires:'graveyard-boss'}
+  {id:'sovereign-boss',title:'The Deepest Hunt',text:'Defeat The Deep Sovereign during its ocean boss event.',goal:1,reward:850,rodReward:12,location:'ocean',objective:'boss',bossName:'The Deep Sovereign',requires:'graveyard-boss'},
+  {id:'fjord-boss',title:'The Rimefather',text:'Defeat Rimefather during its Frozen Fjord boss event.',goal:1,reward:1150,rodReward:19,location:'fjord',objective:'boss',bossName:'Rimefather',requires:'sovereign-boss'},
+  {id:'lagoon-boss',title:'Caldera Wyrm',text:'Defeat Caldera Wyrm during its Ember Lagoon boss event.',goal:1,reward:1500,rodReward:20,location:'lagoon',objective:'boss',bossName:'Caldera Wyrm',requires:'fjord-boss'},
+  {id:'cathedral-boss',title:'The Coral Empress',text:'Defeat Coral Empress during its Coral Cathedral boss event.',goal:1,reward:1900,rodReward:21,location:'cathedral',objective:'boss',bossName:'Coral Empress',requires:'lagoon-boss'},
+  {id:'marsh-boss',title:'Hollow Queen',text:'Defeat Hollow Queen during its Moonlit Marsh boss event.',goal:1,reward:2300,rodReward:22,location:'marsh',objective:'boss',bossName:'Hollow Queen',requires:'cathedral-boss'},
+  {id:'crystal-boss',title:'Prism Sovereign',text:'Defeat Prism Sovereign during its Crystal Cavern boss event.',goal:1,reward:2800,rodReward:23,location:'crystal',objective:'boss',bossName:'Prism Sovereign',requires:'marsh-boss'},
+  {id:'storm-boss',title:'Tempest Herald',text:'Defeat Tempest Herald during its Storm Reef boss event.',goal:1,reward:3400,rodReward:24,location:'storm',objective:'boss',bossName:'Tempest Herald',requires:'crystal-boss'},
+  {id:'void-boss',title:'The End',text:'Defeat The End during its Voidwell boss event.',goal:1,reward:4500,rodReward:25,location:'void',objective:'boss',bossName:'The End',requires:'storm-boss'}
 ];
 
 let bossEvent={boss:null,active:false,timeLeft:0,nextEventIn:75,previousLocation:null};
-const bossSpawnSeconds={tidepool:75,graveyard:105,ocean:135};
+const bossSpawnSeconds={tidepool:75,graveyard:105,ocean:135,fjord:150,lagoon:165,cathedral:180,marsh:195,crystal:210,storm:225,void:240};
 function questAllowsBoss(){
   if(!activeQuest||activeQuest.objective!=='boss')return false;
   return activeQuest.location===currentLocation&&(!activeQuest.bossName||bossEvent.boss?.name===activeQuest.bossName);
@@ -596,8 +893,7 @@ function questAllowsBoss(){
 function scheduleBossEvent(){
   if(bossEvent.active||bossEvent.timeLeft>0)return;
   if(bossEvent.nextEventIn>0){bossEvent.nextEventIn-=1;return;}
-  const byLocation={ocean:'The Deep Sovereign',tidepool:'Tidepool Colossus',graveyard:'Wraith Captain'};
-  bossEvent.boss=bossTypes.find(b=>b.locations?.includes(currentLocation)&&b.name===byLocation[currentLocation])||null;
+  bossEvent.boss=bossTypes.find(b=>b.locations?.includes(currentLocation))||null;
   if(!bossEvent.boss)return;
   bossEvent.active=true;bossEvent.timeLeft=600;bossEvent.previousLocation=currentLocation;
   toast(`⚠️ Boss event: ${bossEvent.boss.name} has appeared in ${locations[currentLocation].name}!`);
@@ -614,6 +910,8 @@ function advanceTownQuest(fish,source='Rod'){
   if(activeQuest.objective==='fish') qualifies=(activeQuest.location?fish.locations?.includes(activeQuest.location):true)&&source==='Rod';
   else if(activeQuest.objective==='heavy') qualifies=fish.weight>=2;
   else if(activeQuest.objective==='tiny') qualifies=fish.weight<1&&(source==='Net'||source==='Trap');
+  else if(activeQuest.objective==='deep') qualifies=fish.weight>=15;
+  else if(activeQuest.objective==='mutant') qualifies=!!fish.mutation;
   else if(activeQuest.objective==='boss') qualifies=fish.boss===true&&fish.name===activeQuest.bossName&&bossEvent.active;
   if(!qualifies)return '';
   activeQuest.progress++;
@@ -753,7 +1051,7 @@ function hookFish(){
   fishIcon.classList.toggle('creature-icon',catchFish.kind==='creature');
   clearTimeout(fishIcon.slashAnimationTimer);
   if(catchFish.kind==='creature')fishIcon.textContent=catchFish.emoji;
-  else fishIcon.innerHTML=fishSVG('#9ca5a8',catchFish.name);
+  else fishIcon.innerHTML=fishSVG(catchFish);
   $('reelGame').classList.remove('playing');
   $('reelGame').classList.add('show','intro');
   $('holdPad').classList.add('show');
@@ -761,20 +1059,35 @@ function hookFish(){
   setHint('🎣 Keep the fish in the green zone!');
   if(hookReaction<.3) toast('⚡ Perfect hook!');
 }
-function fishSVG(color,name=''){
+function fishSVG(fishOrColor,name=''){
+  const fish=typeof fishOrColor==='object'?fishOrColor:null;
+  const base=fish?.color||fishOrColor||'#9ca5a8';
+  const c2=fish?.c2||lighten(base,.55);
+  const fin=fish?.fin||darken(base,.2);
+  const tex=fish?.tex||'scales';
+  const eye=fish?.eye||'#f8f4c0';
+  const gid='fg'+Math.random().toString(36).slice(2,8);
   const patterns={
-    'Brook Trout':'<g stroke="#566b70" stroke-width="1.2" opacity=".9"><path d="M20 8l5 16M27 7l5 18M34 7l5 17M41 8l4 16"/><circle cx="24" cy="12" r="1" fill="#fff"/><circle cx="36" cy="17" r="1" fill="#fff"/></g>',
-    'Rainbow Trout':'<g><path d="M20 7l22 19" stroke="#f4b25f" stroke-width="4"/><path d="M24 6l20 18" stroke="#9fd7cb" stroke-width="2"/><circle cx="31" cy="16" r="1.4" fill="#e75d67"/><circle cx="42" cy="12" r="1.4" fill="#e75d67"/></g>',
-    'Bluefin Tuna':'<g fill="#eaf7f9" opacity=".8"><path d="M22 10h19l-7 5H20z"/><path d="M29 20h18l-8 5H25z"/></g>',
-    'Golden Tuna':'<g stroke="#fff2a7" stroke-width="2" opacity=".8"><path d="M18 11l34 10M20 24l28-14"/></g>',
-    'Sunscale Marlin':'<g fill="#fff4ad" opacity=".85"><circle cx="23" cy="10" r="2"/><circle cx="31" cy="16" r="2"/><circle cx="39" cy="10" r="2"/><circle cx="47" cy="18" r="2"/></g>',
-    'Abyssal Angler':'<g fill="#d8c0ff" opacity=".75"><circle cx="31" cy="12" r="1.8"/><circle cx="39" cy="20" r="1.5"/><circle cx="49" cy="12" r="1.2"/></g>',
-    'Phantom Eel':'<g stroke="#e8d4ff" stroke-width="2" opacity=".65"><path d="M18 11q12 10 30 0M20 24q12-11 30 0"/></g>',
-    'Prism Koi':'<g fill="#fff" opacity=".8"><circle cx="26" cy="12" r="4"/><circle cx="40" cy="21" r="5"/><circle cx="48" cy="11" r="2"/></g>',
-    'The Nameless':'<g fill="#bfc7cd" opacity=".65"><path d="M20 8l8 20M29 7l8 20M38 7l8 19"/></g>'
+    stripes:`<g stroke="${lighten(c2,.2)}" stroke-width="2" opacity=".75">${[20,28,36,44,52].map(x=>`<path d="M${x} 8q-3 10 0 20"/>`).join('')}</g>`,
+    bands:`<g stroke="${lighten(c2,.15)}" stroke-width="2.6" opacity=".7">${[22,32,42,52].map(x=>`<path d="M${x} 7l2 22"/>`).join('')}</g>`,
+    spots:`<g fill="${lighten(c2,.3)}" opacity=".75">${[[24,11,2],[32,20,1.6],[40,11,2.2],[48,22,1.5],[44,9,1.2],[28,25,1.4]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`,
+    scales:`<g stroke="${lighten(c2,.25)}" stroke-width="1" opacity=".55">${[18,26,34,42,50].map(x=>`<path d="M${x} 8q6 10 0 20"/>`).join('')}</g>`,
+    diamond:`<g fill="${lighten(c2,.35)}" opacity=".7">${[[26,13],[38,10],[46,20],[32,23]].map(([x,y])=>`<path d="M${x} ${y-4}l3 4-3 4-3-4z"/>`).join('')}</g>`,
+    waves:`<g stroke="${lighten(c2,.25)}" stroke-width="1.7" fill="none" opacity=".7"><path d="M18 12q8 6 16 0t16 0M20 22q8-6 16 0t15 0"/></g>`,
+    glowspots:`<g fill="${lighten(c2,.4)}" opacity=".9">${[[26,12,1.6],[36,20,2],[46,13,1.4],[42,26,1.2],[30,24,1.1]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`,
+    scars:`<g stroke="${lighten(c2,.2)}" stroke-width="1.4" opacity=".6"><path d="M20 9l7 18M40 7l6 20M28 25l4-12"/></g>`,
+    bones:`<g stroke="${lighten(c2,.3)}" stroke-width="1.5" opacity=".65"><path d="M20 18h26M28 12v12M36 12v12M44 12v12"/></g>`,
+    rosette:`<g fill="${lighten(c2,.25)}" opacity=".75">${[[25,12,3.4],[38,18,4],[48,11,2.4]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`,
+    cracks:`<g stroke="${lighten(c2,.35)}" stroke-width="1.4" opacity=".8"><path d="M22 8l6 9-4 5 8 7M38 7l-3 11 7 5-4 8"/></g>`,
+    stars:`<g fill="#fff" opacity=".85">${[[24,10,1.4],[34,19,1.8],[45,12,1.2],[49,24,1.5],[29,26,1]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`,
+    ridges:`<g stroke="${lighten(c2,.3)}" stroke-width="1.4" opacity=".7"><path d="M22 10q10 8 0 16M30 9q10 9 0 18M38 10q9 8 0 16"/></g>`,
+    radiant:`<g stroke="${lighten(c2,.4)}" stroke-width="1.3" opacity=".75">${[0,45,90,135].map(a=>`<path d="M34 18l${Math.cos(a*.01745)*18} ${Math.sin(a*.01745)*10}"/>`).join('')}</g>`,
+    ghost:`<g stroke="${lighten(c2,.35)}" stroke-width="1.4" opacity=".5"><path d="M20 12q14 9 28 0M22 22q12-8 26 0"/></g>`,
+    spiral:`<g stroke="${lighten(c2,.3)}" stroke-width="1.8" fill="none" opacity=".7"><path d="M36 18a7 7 0 1 1-7-7 10 10 0 1 0 10 10"/></g>`,
+    speckle:`<g fill="${lighten(c2,.45)}" opacity=".8">${[[22,11,1],[27,20,1.2],[34,9,1],[39,24,1.1],[46,14,1],[50,25,1],[31,27,1]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`
   };
-  const texture=patterns[name]||'<g stroke="#eef2f2" stroke-width="1.2" opacity=".7"><path d="M20 12h19M24 18h18M29 24h12"/></g>';
-  return `<svg viewBox="0 0 64 36"><defs><filter id="s"><feGaussianBlur stdDeviation=".25"/></filter></defs><polygon points="14,18 2,6 4,18 2,30" fill="${color}" stroke="#123" stroke-width="1.5"/><path d="M12 18 Q30 4 58 10 Q64 18 58 26 Q30 32 12 18Z" fill="${color}" stroke="#123" stroke-width="1.5"/>${texture}<circle cx="50" cy="15" r="3.2" fill="#fff"/><circle cx="51" cy="15" r="1.6" fill="#123"/></svg>`;
+  const texture=patterns[tex]||patterns.scales;
+  return `<svg viewBox="0 0 64 36"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lighten(base,.35)}"/><stop offset=".55" stop-color="${base}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><polygon points="14,18 2,6 4,18 2,30" fill="${fin}" stroke="#0d2233" stroke-width="1.2"/><path d="M12 18 Q30 4 58 10 Q64 18 58 26 Q30 32 12 18Z" fill="url(#${gid})" stroke="#0d2233" stroke-width="1.2"/>${texture}<path d="M26 8q8-5 18 0" fill="none" stroke="${lighten(c2,.2)}" stroke-width="1" opacity=".7"/><circle cx="50" cy="15" r="3.2" fill="#fff"/><circle cx="50.6" cy="15" r="1.7" fill="#0d2233"/><circle cx="49.8" cy="14.2" r=".6" fill="#fff"/></svg>`;
 }
 function pickTinyFish(){
   const weights=tinyFish.map(f=>f.w);
@@ -1132,106 +1445,349 @@ function drawNPC(ctx,x,y,scale,kind,t){
   ctx.restore();
 }
 function drawTownScene(t){
-  const sky=ctx.createLinearGradient(0,0,0,H*.72);sky.addColorStop(0,'#75cadd');sky.addColorStop(1,'#f4dfaa');ctx.fillStyle=sky;ctx.fillRect(-20,-20,W+40,H*.72+20);
-  ctx.fillStyle='#f9df91';ctx.beginPath();ctx.arc(W*.82,H*.12,38,0,7);ctx.fill();
-  ctx.fillStyle='#f1c86d';ctx.fillRect(-20,H*.66,W+40,H*.34);
-  ctx.fillStyle='#dca55f';ctx.beginPath();ctx.moveTo(-20,H*.82);ctx.lineTo(W+20,H*.82);ctx.lineTo(W+20,H);ctx.lineTo(-20,H);ctx.fill();
-  ctx.fillStyle='#dff1e8';ctx.fillRect(W*.06,H*.25,W*.88,H*.43);
-  ctx.fillStyle='#fff8dc';ctx.fillRect(W*.08,H*.27,W*.84,H*.39);
-  ctx.fillStyle='#b96f45';ctx.fillRect(W*.08,H*.57,W*.84,H*.09);
-  ctx.strokeStyle='#76533a';ctx.lineWidth=5;for(let i=1;i<8;i++){const x=W*.1+i*W*.112;ctx.beginPath();ctx.moveTo(x,H*.66);ctx.lineTo(x,H*.29);ctx.stroke();}
-  ctx.fillStyle='#8d5b3d';ctx.fillRect(W*.12,H*.25,W*.76,H*.05);
-  ctx.fillStyle='#5c9b79';ctx.fillRect(W*.39,H*.34,W*.22,H*.23);
-  ctx.fillStyle='#ffe8a1';ctx.fillRect(W*.43,H*.39,W*.14,H*.12);
-  ctx.fillStyle='#a66d46';ctx.beginPath();ctx.moveTo(W*.47,H*.08);ctx.lineTo(W*.58,H*.25);ctx.lineTo(W*.36,H*.25);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#8d5b3d';ctx.fillRect(W*.46,H*.13,W*.02,H*.12);
-  ctx.fillStyle='#f6c76a';ctx.fillRect(W*.10,H*.70,W*.80,H*.12);
-  ctx.fillStyle='#b86f43';ctx.fillRect(W*.10,H*.80,W*.80,H*.03);
-  drawNPC(ctx,W*.28,H*.78,Math.max(.72,Math.min(1.15,W/900)), 'shop',t);
-  drawNPC(ctx,W*.72,H*.78,Math.max(.72,Math.min(1.15,W/900)), 'quest',t);
-  ctx.fillStyle='#173f65';ctx.font='900 14px Trebuchet MS';ctx.textAlign='center';ctx.fillText('GOOSE TOWN',W*.5,H*.22);
-}
+  const sky=ctx.createLinearGradient(0,0,0,H*.74);
+  sky.addColorStop(0,'#123f6b');sky.addColorStop(.34,'#3f92b4');sky.addColorStop(.72,'#f0d49a');sky.addColorStop(1,'#ffe8b8');
+  ctx.fillStyle=sky;ctx.fillRect(-20,-20,W+40,H*.74+20);
+  const gx=W*.82,gy=H*.13;
+  const glow=ctx.createRadialGradient(gx,gy,4,gx,gy,H*.22);
+  glow.addColorStop(0,'#fff4c4cc');glow.addColorStop(.35,'#ffd98a44');glow.addColorStop(1,'transparent');
+  ctx.fillStyle=glow;ctx.beginPath();ctx.arc(gx,gy,H*.22,0,7);ctx.fill();
+  ctx.fillStyle='#fff2b8';ctx.beginPath();ctx.arc(gx,gy,34,0,7);ctx.fill();
 
-function drawScene(t){
-  const hy=horizonY();
-  const shx=Math.sin(t*.5)*5+(Math.random()-.5)*shakeAmt, shy=Math.sin(t*.8)*3.5+(Math.random()-.5)*shakeAmt;
-  ctx.save(); ctx.translate(shx,shy);
-
-  if(currentLocation==='town'){ drawTownScene(t); ctx.restore(); return; }
-
-  // Each fishing map gets its own sky, coastline and water palette.
-  const tidepool=currentLocation==='tidepool', graveyard=currentLocation==='graveyard';
-  const sky=ctx.createLinearGradient(0,0,0,hy);
-  if(graveyard){sky.addColorStop(0,'#182c50');sky.addColorStop(.62,'#465b78');sky.addColorStop(1,'#84909b');}
-  else if(tidepool){sky.addColorStop(0,'#54c9e6');sky.addColorStop(.62,'#b9eddf');sky.addColorStop(1,'#fff0c1');}
-  else{sky.addColorStop(0,'#6ecfe0');sky.addColorStop(.65,'#bfe9da');sky.addColorStop(1,'#f2e7b8');}
-  ctx.fillStyle=sky; ctx.fillRect(-20,-20,W+40,hy+20);
-  // Sunlit coastal maps use a warm sun; the graveyard has a cold moon.
-  const lightX=graveyard?W*.76:W*(tidepool?.72:.79), lightY=graveyard?H*.16:H*.15;
-  ctx.globalAlpha=graveyard?.13:.22;ctx.fillStyle=graveyard?'#c4d9f4':'#fff';ctx.beginPath();ctx.arc(lightX,lightY,58,0,7);ctx.fill();ctx.globalAlpha=1;
-  ctx.fillStyle=graveyard?'#d8e5ee':tidepool?'#fff0aa':'#f9df91';ctx.beginPath();ctx.arc(lightX,lightY,graveyard?29:36,0,7);ctx.fill();
-  // Clouds drift over the open sea and tidepools; the graveyard keeps a heavy misty sky.
-  [[.12,.12,1,.011],[.42,.07,.7,.007],[.66,.2,.85,.009],[.9,.1,.6,.006]].forEach(([fx,fy,s,sp],i)=>{
-    const x=(((fx*W+t*sp*(W*.1)+i*173)%(W+260))-130), y=H*fy;
-    ctx.fillStyle=graveyard?'#9caec455':tidepool?'#ffffffd9':'#ffffffcc';
-    ctx.beginPath();ctx.ellipse(x,y,52*s,14*s,0,0,7);ctx.fill();
-    [[-30,2,20],[-8,-7,26],[18,-4,22],[38,3,16]].forEach(([dx,dy,r])=>{ctx.beginPath();ctx.arc(x+dx*s,y+dy*s,r*s,0,7);ctx.fill();});
-  });
-  if(!graveyard){
-    ctx.strokeStyle=tidepool?'#397b77':'#2c5a6b';ctx.lineWidth=2;ctx.lineCap='round';
-    for(let i=0;i<3;i++){
-      const bx=((t*(14+i*4)+i*260)%(W+120))-60, by=H*(.13+i*.045)+Math.sin(t*2+i)*4, flap=Math.sin(t*7+i*2)*4;
-      ctx.beginPath();ctx.moveTo(bx-9,by+flap);ctx.quadraticCurveTo(bx,by-4,bx+2,by);ctx.quadraticCurveTo(bx+6,by-4,bx+13,by+flap);ctx.stroke();
-    }
-  }
-  // The open sea has a distant green coast; tidepools sit beneath a rocky shore.
-  if(tidepool){
-    ctx.fillStyle='#82b9a0';ctx.beginPath();ctx.moveTo(-20,hy);ctx.quadraticCurveTo(W*.14,hy-H*.10,W*.31,hy-H*.025);ctx.quadraticCurveTo(W*.55,hy-H*.13,W*.72,hy-H*.025);ctx.quadraticCurveTo(W*.88,hy-H*.08,W+20,hy-H*.02);ctx.lineTo(W+20,hy);ctx.fill();
-    ctx.fillStyle='#4d8875';ctx.beginPath();ctx.moveTo(-20,hy);ctx.quadraticCurveTo(W*.16,hy-H*.04,W*.34,hy-H*.015);ctx.quadraticCurveTo(W*.55,hy-H*.06,W*.78,hy-H*.012);ctx.lineTo(W+20,hy);ctx.fill();
-    ctx.fillStyle='#d5a77c';
-    for(let i=0;i<7;i++){const x=((i*173+W*.04)%(W+80))-40,y=hy-5+(i%3)*3,r=12+(i*7)%15;ctx.beginPath();ctx.ellipse(x,y,r*1.5,r*.7,0,0,7);ctx.fill();}
-    ctx.fillStyle='#e99c86';
-    for(let i=0;i<5;i++){const x=((i*211+W*.08)%(W+60))-30;ctx.beginPath();ctx.moveTo(x,hy+2);ctx.quadraticCurveTo(x-9,hy-24-(i%2)*9,x-3,hy-34);ctx.quadraticCurveTo(x+2,hy-22,x+5,hy-38);ctx.quadraticCurveTo(x+15,hy-18,x+7,hy+2);ctx.fill();}
-  }else if(graveyard){
-    ctx.fillStyle='#26354c';ctx.beginPath();ctx.moveTo(-20,hy);ctx.quadraticCurveTo(W*.22,hy-H*.06,W*.42,hy-H*.015);ctx.quadraticCurveTo(W*.68,hy-H*.09,W+20,hy-H*.02);ctx.lineTo(W+20,hy);ctx.fill();
-    // Broken masts and hulls silhouette the haunted horizon.
-    ctx.fillStyle='#202b3b';
-    for(const [fx,scale] of [[.18,.72],[.48,1],[.82,.8]]){
-      const x=W*fx, base=hy+2, mast=H*.19*scale;
-      ctx.beginPath();ctx.moveTo(x-W*.075*scale,base);ctx.lineTo(x-W*.055*scale,base-H*.035*scale);ctx.lineTo(x+W*.075*scale,base-H*.02*scale);ctx.lineTo(x+W*.06*scale,base);ctx.closePath();ctx.fill();
-      ctx.fillRect(x-2*scale,base-mast,4*scale,mast);
-      ctx.strokeStyle='#202b3b';ctx.lineWidth=3*scale;ctx.beginPath();ctx.moveTo(x,base-mast*.76);ctx.lineTo(x-W*.055*scale,base-mast*.45);ctx.moveTo(x,base-mast*.58);ctx.lineTo(x+W*.045*scale,base-mast*.34);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(x,base-mast);ctx.lineTo(x-W*.025*scale,base-mast*.86);ctx.lineTo(x,base-mast*.72);ctx.closePath();ctx.fill();
-    }
-  }else{
-    ctx.fillStyle='#7aa794';ctx.beginPath();ctx.moveTo(-20,hy);
-    ctx.quadraticCurveTo(W*.16,hy-H*.085,W*.34,hy-H*.01);ctx.quadraticCurveTo(W*.52,hy-H*.07,W*.68,hy-H*.015);
-    ctx.quadraticCurveTo(W*.86,hy-H*.06,W+20,hy-H*.02);ctx.lineTo(W+20,hy);ctx.fill();
-    ctx.fillStyle='#4d8468';ctx.beginPath();ctx.moveTo(-20,hy);
-    for(let x=-10;x<=W+20;x+=26){ctx.arc(x,hy-4,13+((x*7)%9),Math.PI,0);}
-    ctx.lineTo(W+20,hy);ctx.fill();
-  }
-
-  // Map-specific water colors make each destination immediately recognizable.
-  const wat=ctx.createLinearGradient(0,hy,0,H);
-  if(graveyard){wat.addColorStop(0,'#435f78');wat.addColorStop(.35,'#24445f');wat.addColorStop(1,'#101f36');}
-  else if(tidepool){wat.addColorStop(0,'#74ded0');wat.addColorStop(.35,'#35b9b1');wat.addColorStop(1,'#197d91');}
-  else{wat.addColorStop(0,'#77cdd2');wat.addColorStop(.35,'#4bb5c2');wat.addColorStop(1,'#2b84a8');}
-  ctx.fillStyle=wat;ctx.fillRect(-20,hy,W+40,H-hy+20);
-  // Sun-road shimmer is replaced with spectral reflections at the wrecks.
-  ctx.fillStyle=graveyard?'#b9d5e980':tidepool?'#fff7c880':'#fff7c880';
-  for(let i=0;i<14;i++){
-    const p=i/14,y=hy+8+Math.pow(p,1.5)*(H-hy)*.9,wdt=10+p*46;
-    const x=lightX+Math.sin(t*1.6+i*1.7)*wdt*.7+((i*53)%40-20)*p;
-    ctx.globalAlpha=(graveyard?.10:.25)+((i*7)%5)*(graveyard?.045:.09);
-    ctx.beginPath();ctx.ellipse(x,y,wdt*.4,2.2+p*2.4,0,0,7);ctx.fill();
+  // clouds
+  for(let i=0;i<4;i++){
+    const x=(((i*257+t*(4+i*2))%(W+300))-150), y=H*(.08+i*.04);
+    ctx.globalAlpha=.26;ctx.fillStyle='#ffffff';
+    ctx.beginPath();ctx.ellipse(x,y,58,12,0,0,7);ctx.fill();
+    [[-28,0,18],[-6,-5,24],[20,-2,19],[40,2,14]].forEach(([dx,dy,r])=>{ctx.beginPath();ctx.arc(x+dx,y+dy,r,0,7);ctx.fill();});
   }
   ctx.globalAlpha=1;
+
+  // distant hills + sea
+  ctx.fillStyle='#3f7183';
+  ctx.beginPath();ctx.moveTo(-20,H*.58);
+  ctx.quadraticCurveTo(W*.22,H*.44,W*.42,H*.56);ctx.quadraticCurveTo(W*.64,H*.42,W+20,H*.54);ctx.lineTo(W+20,H*.7);ctx.lineTo(-20,H*.7);ctx.fill();
+  ctx.fillStyle='#4f9aaa';ctx.fillRect(-20,H*.62,W+40,H*.10);
+  ctx.fillStyle='#8fd8cf';ctx.globalAlpha=.4;
+  for(let i=0;i<8;i++){ctx.fillRect(((i*173+t*6)%W),H*.635+(i%3)*8,34+(i%4)*12,2);}
+  ctx.globalAlpha=1;
+
+  // town ground
+  const gr=ctx.createLinearGradient(0,H*.66,0,H);
+  gr.addColorStop(0,'#d8a55f');gr.addColorStop(.35,'#b97a44');gr.addColorStop(1,'#6d4327');
+  ctx.fillStyle=gr;ctx.fillRect(-20,H*.66,W+40,H*.34+20);
+  // cobbles
+  ctx.strokeStyle='#8d5c36';ctx.globalAlpha=.35;ctx.lineWidth=2;
+  for(let i=0;i<9;i++){const y=H*.70+i*H*.035;ctx.beginPath();ctx.moveTo(-20,y);ctx.lineTo(W+20,y+8);ctx.stroke();}
+  ctx.globalAlpha=1;
+
+  // buildings
+  const building=(x,w,h,wall,roof)=>{
+    ctx.fillStyle=wall;ctx.fillRect(x,H*.68-h,w,h);
+    ctx.fillStyle=roof;
+    ctx.beginPath();ctx.moveTo(x-w*.12,H*.68-h);ctx.lineTo(x+w*.5,H*.68-h-H*.055);ctx.lineTo(x+w*1.12,H*.68-h);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#3a5f70';ctx.globalAlpha=.7;
+    for(let i=0;i<3;i++){ctx.fillRect(x+w*.12+i*w*.28,H*.68-h+h*.22,w*.13,h*.16);}
+    ctx.globalAlpha=1;
+  };
+  building(W*.04,W*.20,H*.16,'#e8dcc2','#a85a3c');
+  building(W*.72,W*.23,H*.19,'#f0e4c8','#8f4530');
+
+  // central arcade front
+  ctx.fillStyle='#f7eedc';ctx.fillRect(W*.28,H*.50,W*.44,H*.18);
+  ctx.fillStyle='#dcc9a4';ctx.fillRect(W*.28,H*.63,W*.44,H*.05);
+  ctx.fillStyle='#a85a3c';ctx.beginPath();ctx.moveTo(W*.26,H*.50);ctx.lineTo(W*.5,H*.44);ctx.lineTo(W*.74,H*.50);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#5c9b79';ctx.fillRect(W*.47,H*.53,W*.06,H*.10);
+  ctx.fillStyle='#ffe8a1';ctx.fillRect(W*.44,H*.56,W*.12,H*.07);
+
+  // market stalls
+  const stall=(x,color)=>{
+    const y=H*.79, w=Math.min(92,W*.12);
+    ctx.fillStyle='#7a4a2e';ctx.fillRect(x-w*.45,y-34,w*.9,40);
+    ctx.fillStyle=color;
+    ctx.beginPath();ctx.moveTo(x-w*.55,y-34);ctx.lineTo(x-w*.38,y-56);ctx.lineTo(x+w*.38,y-56);ctx.lineTo(x+w*.55,y-34);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#ffffff';ctx.globalAlpha=.35;
+    for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(x+i*w*.25,y-56);ctx.lineTo(x+i*w*.25+w*.07,y-56);ctx.lineTo(x+i*w*.25+w*.025,y-34);ctx.lineTo(x+i*w*.25-w*.02,y-34);ctx.closePath();ctx.fill();}
+    ctx.globalAlpha=1;
+  };
+  stall(W*.16,'#e86a4a');stall(W*.85,'#4f9c8a');
+
+  // string lights
+  ctx.strokeStyle='#2b3a42';ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.moveTo(-20,H*.30);ctx.quadraticCurveTo(W*.5,H*.42,W+20,H*.30);ctx.stroke();
+  for(let i=0;i<12;i++){
+    const p=i/11, x=lerp(-10,W+10,p), y=lerp(H*.30,H*.30,p)+Math.sin(p*Math.PI)*H*.116;
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    ctx.fillStyle=i%3?'#ffe8a0':'#ffb45a';ctx.shadowColor='#ffd45a';ctx.shadowBlur=10;
+    ctx.beginPath();ctx.arc(x,y+4,3.2,0,7);ctx.fill();ctx.restore();
+    ctx.strokeStyle='#2b3a42';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+4);ctx.stroke();
+  }
+
+  drawNPC(ctx,W*.28,H*.78,Math.max(.72,Math.min(1.15,W/900)), 'shop',t);
+  drawNPC(ctx,W*.72,H*.78,Math.max(.72,Math.min(1.15,W/900)), 'quest',t);
+
+  // geese
+  for(let i=0;i<3;i++){
+    const x=W*(.38+i*.10)+Math.sin(t*.6+i)*5, y=H*.86+i*9;
+    ctx.fillStyle='#f8f4e8';ctx.beginPath();ctx.ellipse(x,y,9,6,0,0,7);ctx.fill();
+    ctx.strokeStyle='#f8f4e8';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+7,y-2);ctx.lineTo(x+11,y-10);ctx.stroke();
+    ctx.fillStyle='#e8952a';ctx.beginPath();ctx.moveTo(x+11,y-11);ctx.lineTo(x+16,y-9);ctx.lineTo(x+11,y-7);ctx.closePath();ctx.fill();
+  }
+
+  // foreground haze
+  const haze=ctx.createLinearGradient(0,H*.60,0,H*.74);
+  haze.addColorStop(0,'#ffe8b800');haze.addColorStop(1,'#ffe8b855');
+  ctx.fillStyle=haze;ctx.fillRect(-20,H*.60,W+40,H*.14);
+
+  ctx.fillStyle='#173f65';ctx.font='900 14px "Trebuchet MS"';ctx.textAlign='center';
+  ctx.globalAlpha=.85;ctx.fillText('GOOSE TOWN',W*.5,H*.22);ctx.globalAlpha=1;
+}
+
+function drawSky(theme,t,hy){
+  const g=ctx.createLinearGradient(0,-20,0,hy+10);
+  g.addColorStop(0,theme.sky[0]);g.addColorStop(.44,theme.sky[1]);g.addColorStop(.78,theme.sky[2]);g.addColorStop(1,theme.sky[3]);
+  ctx.fillStyle=g;ctx.fillRect(-40,-40,W+80,hy+50);
+
+  if(theme.night){
+    for(let i=0;i<74;i++){
+      const x=((i*197.3)%W), y=((i*83.7)%(hy*.82));
+      const tw=.35+.65*Math.abs(Math.sin(t*.8+i*1.7));
+      ctx.globalAlpha=tw*(.35+(i%5)*.1);
+      ctx.fillStyle=i%11===0?theme.glow:'#ffffff';
+      const r=i%13===0?1.7:.9;
+      ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+      if(i%23===0){ctx.globalAlpha=tw*.5;ctx.fillRect(x-r*3,y-.4,r*6,.8);ctx.fillRect(x-.4,y-r*3,.8,r*6);}
+    }
+    ctx.globalAlpha=1;
+  }
+
+  // sun / moon
+  const lx=W*theme.light.x, ly=H*theme.light.y, lr=theme.light.r;
+  const halo=ctx.createRadialGradient(lx,ly,2,lx,ly,lr*4.8);
+  halo.addColorStop(0,theme.glow+'cc');halo.addColorStop(.22,theme.glow+'55');halo.addColorStop(.6,theme.glow+'14');halo.addColorStop(1,'#00000000');
+  ctx.fillStyle=halo;ctx.beginPath();ctx.arc(lx,ly,lr*4.8,0,7);ctx.fill();
+  ctx.fillStyle=theme.sun;ctx.beginPath();ctx.arc(lx,ly,lr,0,7);ctx.fill();
+  if(theme.night){
+    ctx.fillStyle=theme.sky[1];ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(lx-lr*.35,ly-lr*.18,lr*.9,0,7);ctx.fill();ctx.globalAlpha=1;
+  }else{
+    ctx.fillStyle='#ffffff';ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(lx-lr*.3,ly-lr*.3,lr*.28,0,7);ctx.fill();ctx.globalAlpha=1;
+  }
+
+  // cloud bands
+  const cloudAlpha=theme.night?.16:theme.weather==='rain'?.24:.32;
+  for(let i=0;i<5;i++){
+    const s=.55+((i*17)%5)*.14;
+    const x=(((i*263+t*(5+i*2)*(W*.006))%(W+420))-210);
+    const y=H*(.07+i*.035)+Math.sin(t*.2+i)*4;
+    ctx.globalAlpha=cloudAlpha*(i%2?.72:1);
+    ctx.fillStyle=i%2?theme.haze:lighten(theme.haze,.25);
+    ctx.beginPath();ctx.ellipse(x,y,80*s,15*s,0,0,7);ctx.fill();
+    [[-46,2,30],[-14,-9,38],[26,-5,33],[58,3,24]].forEach(([dx,dy,r])=>{
+      ctx.beginPath();ctx.arc(x+dx*s,y+dy*s,r*s,0,7);ctx.fill();
+    });
+  }
+  ctx.globalAlpha=1;
+
+  // aurora ribbons for the frozen north
+  if(theme.coast==='ice'&&!theme.night){
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    for(let i=0;i<3;i++){
+      ctx.globalAlpha=.10+i*.03;
+      ctx.fillStyle=i===1?'#7dffd0':'#8fb0ff';
+      ctx.beginPath();
+      for(let x=-20;x<=W+20;x+=24){const y=hy*.20+Math.sin(x*.004+t*.35+i*1.7)*hy*.055+i*22;ctx.lineTo(x,y);}
+      for(let x=W+20;x>=-20;x-=24){const y=hy*.20+Math.sin(x*.004+t*.35+i*1.7)*hy*.055+i*22+hy*.13;ctx.lineTo(x,y);}
+      ctx.closePath();ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  if(!theme.night&&theme.weather!=='rain'){
+    ctx.strokeStyle=theme.coast==='volcano'?'#2a1420':'#1f4a5c';ctx.lineWidth=1.6;ctx.lineCap='round';
+    for(let i=0;i<3;i++){
+      const bx=((t*(11+i*4)+i*290)%(W+160))-80, by=H*(.15+i*.04)+Math.sin(t*2+i)*5, flap=Math.sin(t*6+i*2)*4;
+      ctx.globalAlpha=.45;ctx.beginPath();ctx.moveTo(bx-8,by+flap);ctx.quadraticCurveTo(bx,by-4,bx+2,by);ctx.quadraticCurveTo(bx+6,by-4,bx+12,by+flap);ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  }
+}
+
+function drawCoast(theme,t,hy){
+  // atmospheric haze at the horizon line
+  const hz=ctx.createLinearGradient(0,hy-40,0,hy+40);
+  hz.addColorStop(0,theme.haze+'00');hz.addColorStop(.5,theme.haze+'66');hz.addColorStop(1,theme.haze+'00');
+  ctx.fillStyle=hz;ctx.fillRect(-20,hy-40,W+40,80);
+
+  const coast=theme.coast;
+  if(coast==='island'){
+    ctx.fillStyle=theme.night?'#1a2f42':'#5f8f82';
+    ctx.beginPath();ctx.moveTo(-20,hy+2);
+    ctx.quadraticCurveTo(W*.15,hy-H*.075,W*.31,hy-H*.006);ctx.quadraticCurveTo(W*.5,hy-H*.065,W*.67,hy-H*.012);
+    ctx.quadraticCurveTo(W*.86,hy-H*.055,W+20,hy-H*.015);ctx.lineTo(W+20,hy+2);ctx.fill();
+    ctx.fillStyle=theme.night?'#13222f':'#3d6d5a';
+    ctx.beginPath();ctx.moveTo(-20,hy+3);
+    for(let x=-10;x<=W+20;x+=24){ctx.arc(x,hy,11+((x*7)%9),Math.PI,0);}
+    ctx.lineTo(W+20,hy+3);ctx.fill();
+    // palms
+    ctx.strokeStyle=theme.night?'#0d1a24':'#2f4f45';ctx.lineWidth=3;
+    for(let i=0;i<3;i++){
+      const x=W*(.08+i*.055), base=hy-2+i%2*3, hh=H*.055*(i===1?1.25:1);
+      ctx.beginPath();ctx.moveTo(x,base);ctx.quadraticCurveTo(x+4,base-hh*.55,x+1,base-hh);ctx.stroke();
+      for(let j=0;j<5;j++){const a=-2.5+j*.55;ctx.beginPath();ctx.moveTo(x+1,base-hh);ctx.quadraticCurveTo(x+1+Math.cos(a)*16,base-hh+Math.sin(a)*10,x+1+Math.cos(a)*26,base-hh+6+Math.sin(a)*6);ctx.stroke();}
+    }
+  }else if(coast==='reef'){
+    ctx.fillStyle=theme.night?'#143545':'#3f8f8a';
+    ctx.beginPath();ctx.moveTo(-20,hy+2);
+    for(let x=-20;x<=W+20;x+=42){const hh=H*(.02+((x*13)%3)*.016);ctx.lineTo(x,hy-hh);}
+    ctx.lineTo(W+20,hy+2);ctx.fill();
+    // coral spires
+    ctx.fillStyle=theme.night?'#1f4a58':'#dc8f7f';
+    for(let i=0;i<8;i++){
+      const x=((i*167+W*.04)%(W+40))-20, base=hy+2, hh=H*(.025+(i%3)*.016);
+      ctx.beginPath();ctx.moveTo(x,base);ctx.lineTo(x-4,base-hh);ctx.lineTo(x,base-hh*.8);ctx.lineTo(x+6,base-hh);ctx.lineTo(x+3,base);ctx.closePath();ctx.fill();
+    }
+    ctx.strokeStyle=theme.night?'#3f7a88':'#ffe0c0';ctx.lineWidth=2;ctx.globalAlpha=.5;
+    for(let i=0;i<4;i++){const x=W*(.12+i*.21);ctx.beginPath();ctx.moveTo(x,hy);ctx.quadraticCurveTo(x+8,hy-22,x+2,hy-40);ctx.stroke();}
+    ctx.globalAlpha=1;
+  }else if(coast==='wreck'){
+    ctx.fillStyle='#1a2436';ctx.beginPath();ctx.moveTo(-20,hy+2);ctx.quadraticCurveTo(W*.22,hy-H*.05,W*.42,hy-H*.01);ctx.quadraticCurveTo(W*.68,hy-H*.075,W+20,hy-H*.015);ctx.lineTo(W+20,hy+2);ctx.fill();
+    ctx.fillStyle='#141d2b';
+    for(const [fx,sc] of [[.17,.7],[.47,1],[.8,.78]]){
+      const x=W*fx, base=hy+2, mast=H*.20*sc;
+      ctx.beginPath();ctx.moveTo(x-W*.08*sc,base);ctx.lineTo(x-W*.06*sc,base-H*.032*sc);ctx.lineTo(x+W*.08*sc,base-H*.016*sc);ctx.lineTo(x+W*.06*sc,base);ctx.closePath();ctx.fill();
+      ctx.fillRect(x-2*sc,base-mast,4*sc,mast);
+      ctx.strokeStyle='#141d2b';ctx.lineWidth=2.5*sc;
+      ctx.beginPath();ctx.moveTo(x,base-mast*.72);ctx.lineTo(x-W*.05*sc,base-mast*.42);ctx.moveTo(x,base-mast*.55);ctx.lineTo(x+W*.042*sc,base-mast*.32);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x,base-mast);ctx.lineTo(x-W*.022*sc,base-mast*.86);ctx.lineTo(x,base-mast*.73);ctx.closePath();ctx.fill();
+    }
+    // ghost lights in the mist
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    for(let i=0;i<5;i++){
+      const x=((i*211+t*6)%(W+80))-40, y=hy-18+Math.sin(t*.7+i)*10;
+      ctx.globalAlpha=.35+.3*Math.abs(Math.sin(t+i));ctx.fillStyle='#a8e8ff';
+      ctx.beginPath();ctx.arc(x,y,2.2,0,7);ctx.fill();
+    }
+    ctx.restore();
+  }else if(coast==='ice'){
+    ctx.fillStyle='#3f6f8a';
+    ctx.beginPath();ctx.moveTo(-20,hy+2);
+    for(let i=0;i<9;i++){const x=-20+i*(W+40)/8, hh=H*(.03+((i*7)%4)*.022);ctx.lineTo(x,hy-hh);ctx.lineTo(x+(W+40)/16,hy-hh*.55);}
+    ctx.lineTo(W+20,hy+2);ctx.fill();
+    ctx.fillStyle='#bfe8f4';
+    for(const [fx,sc] of [[.14,.8],[.42,.55],[.7,1],[.9,.65]]){
+      const x=W*fx, base=hy+2, w=W*.075*sc, h=H*.075*sc;
+      ctx.beginPath();ctx.moveTo(x-w,base);ctx.lineTo(x-w*.4,base-h);ctx.lineTo(x,base-h*.72);ctx.lineTo(x+w*.5,base-h*.92);ctx.lineTo(x+w,base);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#effcff';ctx.beginPath();ctx.moveTo(x-w*.4,base-h);ctx.lineTo(x,base-h*.72);ctx.lineTo(x+w*.5,base-h*.92);ctx.lineTo(x+w*.15,base-h*.86);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#bfe8f4';
+    }
+    ctx.fillStyle='#e8fbff';ctx.globalAlpha=.5;
+    for(let i=0;i<6;i++){const x=((i*193+W*.03)%W);ctx.beginPath();ctx.ellipse(x,hy+3,26,3,0,0,7);ctx.fill();}
+    ctx.globalAlpha=1;
+  }else if(coast==='volcano'){
+    ctx.fillStyle='#2a1420';
+    ctx.beginPath();ctx.moveTo(-20,hy+2);ctx.lineTo(W*.2,hy-H*.015);ctx.lineTo(W*.38,hy-H*.10);ctx.lineTo(W*.5,hy-H*.055);ctx.lineTo(W*.66,hy-H*.12);ctx.lineTo(W*.86,hy-H*.02);ctx.lineTo(W+20,hy+2);ctx.closePath();ctx.fill();
+    // lava glow
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    ctx.strokeStyle='#ff7a2a';ctx.globalAlpha=.8;ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(W*.5,hy-H*.052);ctx.lineTo(W*.56,hy-H*.018);ctx.lineTo(W*.52,hy);ctx.stroke();
+    const vg=ctx.createRadialGradient(W*.66,hy-H*.12,2,W*.66,hy-H*.12,H*.11);
+    vg.addColorStop(0,'#ffb45a99');vg.addColorStop(1,'transparent');ctx.fillStyle=vg;ctx.beginPath();ctx.arc(W*.66,hy-H*.12,H*.11,0,7);ctx.fill();
+    ctx.restore();
+    // smoke
+    ctx.fillStyle='#3d2530';
+    for(let i=0;i<5;i++){const x=W*.66+Math.sin(t*.4+i)*30, y=hy-H*.14-i*18;ctx.globalAlpha=.16-i*.02;ctx.beginPath();ctx.arc(x,y,18+i*7,0,7);ctx.fill();}
+    ctx.globalAlpha=1;
+  }else if(coast==='coral'){
+    ctx.fillStyle='#0d5c6b';
+    ctx.beginPath();ctx.moveTo(-20,hy+2);ctx.quadraticCurveTo(W*.2,hy-H*.05,W*.4,hy-H*.012);ctx.quadraticCurveTo(W*.66,hy-H*.075,W+20,hy-H*.014);ctx.lineTo(W+20,hy+2);ctx.fill();
+    // cathedral arches
+    ctx.strokeStyle='#7dffe0';ctx.lineWidth=5;ctx.globalAlpha=.6;
+    for(let i=0;i<3;i++){
+      const x=W*(.2+i*.28), base=hy+2, w=W*.10, h=H*.075;
+      ctx.beginPath();ctx.moveTo(x-w,base);ctx.lineTo(x-w,base-h);ctx.quadraticCurveTo(x,base-h*1.7,x+w,base-h);ctx.lineTo(x+w,base);ctx.stroke();
+      ctx.strokeStyle='#ff9ac8';ctx.globalAlpha=.45;
+      ctx.beginPath();ctx.arc(x,base-h*.55,w*.4,Math.PI,0);ctx.stroke();
+      ctx.strokeStyle='#7dffe0';ctx.globalAlpha=.6;
+    }
+    ctx.globalAlpha=1;
+    ctx.fillStyle='#ff9ac8';
+    for(let i=0;i<6;i++){const x=((i*181+W*.05)%(W+30))-15;ctx.globalAlpha=.5;ctx.beginPath();ctx.arc(x,hy+2,4+(i%3)*3,0,7);ctx.fill();}
+    ctx.globalAlpha=1;
+  }else if(coast==='swamp'){
+    ctx.fillStyle='#16302a';
+    ctx.beginPath();ctx.moveTo(-20,hy+2);ctx.quadraticCurveTo(W*.25,hy-H*.03,W*.5,hy-H*.008);ctx.quadraticCurveTo(W*.75,hy-H*.04,W+20,hy-H*.01);ctx.lineTo(W+20,hy+2);ctx.fill();
+    // gnarled trees + reeds
+    ctx.strokeStyle='#0c1f1a';ctx.lineWidth=3;
+    for(let i=0;i<7;i++){
+      const x=((i*173+W*.02)%(W+20))-10, hh=H*(.04+(i%3)*.025), lean=((i%2)?1:-1)*W*.008;
+      ctx.beginPath();ctx.moveTo(x,hy+2);ctx.quadraticCurveTo(x+lean,hy-hh*.6,x+lean*2,hy-hh);ctx.stroke();
+      for(let j=0;j<3;j++){ctx.beginPath();ctx.moveTo(x+lean*1.3,hy-hh*.7);ctx.quadraticCurveTo(x+lean+((j-1)*14),hy-hh*.9,x+lean+((j-1)*24),hy-hh*1.05);ctx.stroke();}
+    }
+    ctx.strokeStyle='#2f5c48';ctx.lineWidth=1.5;
+    for(let i=0;i<18;i++){const x=((i*97)%W);ctx.beginPath();ctx.moveTo(x,hy+2);ctx.lineTo(x+Math.sin(t+i)*2,hy-10-((i*7)%16));ctx.stroke();}
+  }else if(coast==='crystal'){
+    ctx.fillStyle='#1a1240';
+    ctx.beginPath();ctx.moveTo(-20,hy+2);ctx.quadraticCurveTo(W*.22,hy-H*.06,W*.44,hy-H*.01);ctx.quadraticCurveTo(W*.7,hy-H*.08,W+20,hy-H*.01);ctx.lineTo(W+20,hy+2);ctx.fill();
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    for(const [fx,sc] of [[.13,.8],[.33,1.2],[.6,.7],[.8,1.1]]){
+      const x=W*fx, base=hy+2, w=W*.04*sc, h=H*.10*sc;
+      const cg=ctx.createLinearGradient(x-w,base,x+w,base-h);cg.addColorStop(0,'#4a2fc4');cg.addColorStop(1,'#b8f0ff');
+      ctx.globalAlpha=.75;ctx.fillStyle=cg;
+      ctx.beginPath();ctx.moveTo(x-w,base);ctx.lineTo(x-w*.35,base-h);ctx.lineTo(x+w*.2,base-h*.8);ctx.lineTo(x+w,base);ctx.closePath();ctx.fill();
+    }
+    ctx.restore();
+  }else if(coast==='void'){
+    // floating islands and a ringed planet
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    const px=W*.78,py=hy-H*.03;
+    const pg=ctx.createRadialGradient(px-6,py-6,2,px,py,34);pg.addColorStop(0,'#e8d8ff');pg.addColorStop(.5,'#8a6bff');pg.addColorStop(1,'#2a1a6b');
+    ctx.fillStyle=pg;ctx.beginPath();ctx.arc(px,py,30,0,7);ctx.fill();
+    ctx.strokeStyle='#c8a0ff';ctx.lineWidth=3;ctx.globalAlpha=.5;ctx.beginPath();ctx.ellipse(px,py,54,12,-.35,0,7);ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle='#0a0620';
+    for(let i=0;i<6;i++){
+      const x=((i*233+W*.05)%(W+60))-30, y=hy-12-(i%3)*18, w=22+(i%4)*14;
+      ctx.beginPath();ctx.moveTo(x-w,y);ctx.lineTo(x-w*.4,y-12);ctx.lineTo(x+w*.5,y-5);ctx.lineTo(x+w,y+2);ctx.lineTo(x,y+8);ctx.closePath();ctx.fill();
+    }
+    ctx.strokeStyle='#b8a0ff';ctx.globalAlpha=.25;ctx.lineWidth=1.5;
+    for(let i=0;i<3;i++){const x=W*(.18+i*.3),y=hy-H*(.05+i*.03);ctx.beginPath();ctx.ellipse(x,y,60+i*20,12+i*5,.2,0,7);ctx.stroke();}
+    ctx.globalAlpha=1;
+  }
+}
+
+function drawWater(theme,t,hy){
+  const wat=ctx.createLinearGradient(0,hy,0,H);
+  wat.addColorStop(0,theme.water[0]);wat.addColorStop(.26,theme.water[1]);wat.addColorStop(.72,theme.water[2]);wat.addColorStop(1,theme.water[3]);
+  ctx.fillStyle=wat;ctx.fillRect(-20,hy,W+40,H-hy+20);
+
+  // reflected light column
+  const lx=W*theme.light.x;
+  const refl=ctx.createLinearGradient(0,hy,0,H*.92);
+  refl.addColorStop(0,theme.glow+'55');refl.addColorStop(.35,theme.glow+'22');refl.addColorStop(1,theme.glow+'00');
+  ctx.fillStyle=refl;
+  ctx.beginPath();ctx.moveTo(lx-W*.02,hy);ctx.lineTo(lx+W*.02,hy);ctx.lineTo(lx+W*.14,H*.94);ctx.lineTo(lx-W*.14,H*.94);ctx.closePath();ctx.fill();
+
+  // glossy horizon line + foam
+  ctx.fillStyle=theme.haze;ctx.globalAlpha=.55;ctx.fillRect(-20,hy-1,W+40,2);ctx.globalAlpha=1;
+  ctx.fillStyle=theme.haze;ctx.globalAlpha=.14;
+  for(let i=0;i<26;i++){const x=((i*79+t*8)%(W+40))-20;ctx.beginPath();ctx.ellipse(x,hy+3+(i%3),10+(i%4)*5,1.2,0,0,7);ctx.fill();}
+  ctx.globalAlpha=1;
+
+  // shimmering light road
+  for(let i=0;i<18;i++){
+    const p=i/18,y=hy+6+Math.pow(p,1.55)*(H-hy)*.86,wdt=8+p*58;
+    const x=lx+Math.sin(t*1.5+i*1.6)*wdt*.8+((i*43)%30-15)*p;
+    ctx.globalAlpha=(theme.night?.12:.24)+((i*7)%5)*(theme.night?.04:.075);
+    ctx.fillStyle=theme.glow;
+    ctx.beginPath();ctx.ellipse(x,y,wdt*.42,2+p*2.6,0,0,7);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+
   // perspective ripple rows
   ctx.strokeStyle='#ffffff';ctx.lineCap='round';
   for(let i=0;i<13;i++){
-    const p=i/13, y=hy+14+Math.pow(p,1.65)*(H-hy-20);
-    ctx.globalAlpha=.07+p*.13; ctx.lineWidth=1+p*2.0;
+    const p=i/13, y=hy+12+Math.pow(p,1.62)*(H-hy-18);
+    ctx.globalAlpha=.05+p*.11; ctx.lineWidth=1+p*2.0;
     const off=Math.sin(t*.9+i)*22;
     ctx.beginPath();
     for(let x=-30+((i*67)%70);x<W;x+=118+p*60){
@@ -1241,22 +1797,150 @@ function drawScene(t){
     ctx.stroke();
   }
   ctx.globalAlpha=1;
-  // ambient fish shadows (perspective sizes)
-  for(let i=0;i<4;i++){
-    const p=.3+i*.19, y=hy+Math.pow(p,1.5)*(H-hy)*.95;
-    const sp=(10+i*3)*(i%2?1:-1), x=((i*197+t*sp)%(W+140))-70;
-    const s=.6+p*1.1;
-    ctx.globalAlpha=.16;ctx.fillStyle='#0d4a63';
-    ctx.beginPath();ctx.ellipse(x,y,15*s,6*s,0,0,7);
-    ctx.moveTo(x-13*s,y);ctx.lineTo(x-24*s,y-7*s);ctx.lineTo(x-24*s,y+7*s);ctx.fill();
+
+  // deep caustic ribbons
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=theme.glow;ctx.lineWidth=1.4;
+  for(let i=0;i<7;i++){
+    const y=hy+(H-hy)*(.18+i*.10), amp=8+i*2;
+    ctx.globalAlpha=.05+.03*(i%3);
+    ctx.beginPath();
+    for(let x=-20;x<=W+20;x+=30){ctx.lineTo(x,y+Math.sin(x*.008+t*.6+i*1.4)*amp);}
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // distant fish shadows
+  for(let i=0;i<5;i++){
+    const p=.28+i*.16, y=hy+Math.pow(p,1.5)*(H-hy)*.95;
+    const sp=(8+i*3.6)*(i%2?1:-1), x=((i*197+t*sp)%(W+180))-90;
+    const s=.5+p*1.2;
+    ctx.globalAlpha=theme.night?.10:.14;ctx.fillStyle='#062f42';
+    ctx.beginPath();ctx.ellipse(x,y,16*s,6*s,0,0,7);ctx.moveTo(x-14*s,y);ctx.lineTo(x-26*s,y-7*s);ctx.lineTo(x-26*s,y+7*s);ctx.fill();
     ctx.globalAlpha=1;
   }
+
+  // foreground depth wash
+  const fw=ctx.createLinearGradient(0,H*.72,0,H);
+  fw.addColorStop(0,'#00131f00');fw.addColorStop(1,'#00101e66');
+  ctx.fillStyle=fw;ctx.fillRect(-20,H*.72,W+40,H*.28);
+}
+
+function drawWeather(theme,t,hy){
+  const w=theme.weather;
+  if(w==='snow'){
+    for(let i=0;i<64;i++){
+      const x=((i*173+t*(12+(i%5)*5))%(W+40))-20;
+      const y=((i*97+t*(18+(i%7)*4))%(H+40))-20;
+      ctx.globalAlpha=.35+.45*Math.abs(Math.sin(i+t*.5));
+      ctx.fillStyle='#ffffff';
+      ctx.beginPath();ctx.arc(x+Math.sin(t+i)*8,y,1+(i%3)*.7,0,7);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }else if(w==='embers'){
+    for(let i=0;i<42;i++){
+      const q=((t*.16+i*.023)%1);
+      const x=((i*197)%W)+Math.sin(t*.8+i*2)*24;
+      const y=H-q*(H-hy*.4);
+      ctx.globalAlpha=(1-q)*.7;
+      ctx.fillStyle=i%3?'#ff9a3c':'#ffe36a';
+      ctx.beginPath();ctx.arc(x,y,1.2+(i%3),0,7);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }else if(w==='fireflies'){
+    for(let i=0;i<34;i++){
+      const x=((i*181+Math.sin(t*.5+i)*40)%W), y=hy+20+((i*67)%(H-hy-30));
+      ctx.save();ctx.globalCompositeOperation='lighter';
+      ctx.globalAlpha=.25+.55*Math.abs(Math.sin(t*1.4+i));
+      ctx.fillStyle='#d8ff9a';ctx.shadowColor='#b8ff6a';ctx.shadowBlur=9;
+      ctx.beginPath();ctx.arc(x,y,1.7,0,7);ctx.fill();ctx.restore();
+    }
+  }else if(w==='rain'){
+    ctx.strokeStyle='#b8d8ff';ctx.lineWidth=1.2;ctx.globalAlpha=.32;
+    for(let i=0;i<90;i++){
+      const x=((i*127+t*520)%(W+80))-40, y=((i*211+t*760)%(H+40))-20;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-5,y+18);ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+    const flash=Math.pow(Math.max(0,Math.sin(t*.9+.6)),32);
+    if(flash>.02){ctx.fillStyle=`#dff2ff${Math.round(Math.min(.42,flash*.5)*255).toString(16).padStart(2,'0')}`;ctx.fillRect(-20,-20,W+40,H+40);}
+  }else if(w==='stars'){
+    for(let i=0;i<46;i++){
+      const x=((i*167+t*(4+(i%4)*2))%(W+40))-20, y=((i*89)%(H*.75));
+      ctx.globalAlpha=.25+.6*Math.abs(Math.sin(t*1.2+i));
+      ctx.fillStyle=i%7?'#ffffff':'#c8a0ff';
+      ctx.beginPath();ctx.arc(x,y,1+(i%3)*.5,0,7);ctx.fill();
+    }
+    // shooting star
+    const q=(t*.09)%1, sx=W*(.2+q*.7), sy=H*(.05+q*.22);
+    ctx.globalAlpha=Math.max(0,1-q*3);ctx.strokeStyle='#ffffff';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx-70,sy+26);ctx.stroke();
+    ctx.globalAlpha=1;
+  }else if(w==='bubbles'){
+    for(let i=0;i<36;i++){
+      const q=((t*.12+i*.021)%1), x=((i*191)%W)+Math.sin(t*1.4+i)*10, y=H-q*(H-hy*.3);
+      ctx.globalAlpha=(1-q)*.4;ctx.strokeStyle='#d8fff8';ctx.lineWidth=1;
+      ctx.beginPath();ctx.arc(x,y,1.5+(i%4),0,7);ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  }else if(w==='crystals'){
+    for(let i=0;i<30;i++){
+      const x=((i*173+Math.sin(t*.4+i)*30)%W), y=hy+20+((i*71)%(H-hy-30));
+      ctx.save();ctx.translate(x,y);ctx.rotate(t*.2+i);
+      ctx.globalAlpha=.18+.4*Math.abs(Math.sin(t+i));
+      ctx.fillStyle=i%3?'#b8f0ff':'#d8c8ff';
+      ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(3,0);ctx.lineTo(0,5);ctx.lineTo(-3,0);ctx.closePath();ctx.fill();ctx.restore();
+    }
+  }else if(w==='fog'){
+    for(let i=0;i<5;i++){
+      const x=((i*317+t*(8+i*3))%(W+400))-200;
+      const y=hy+(i%3)*22-8;
+      ctx.globalAlpha=.10+.03*(i%2);ctx.fillStyle='#d8e8f4';
+      ctx.beginPath();ctx.ellipse(x,y,120+i*30,22+i*4,0,0,7);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }else{ // motes
+    for(let i=0;i<34;i++){
+      const x=((i*179+t*(6+(i%4)*3))%(W+40))-20, y=H*.2+((i*113+t*(9+(i%3)*4))%(H*.7));
+      ctx.globalAlpha=.12+.22*Math.abs(Math.sin(t*.7+i));
+      ctx.fillStyle='#ffffff';
+      ctx.beginPath();ctx.arc(x,y,1+(i%3)*.55,0,7);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }
+}
+
+function drawVignette(theme){
+  const vg=ctx.createRadialGradient(W*.5,H*.46,Math.min(W,H)*.28,W*.5,H*.5,Math.max(W,H)*.78);
+  vg.addColorStop(0,'#00000000');vg.addColorStop(.58,'#00000000');vg.addColorStop(1,'#020b16b8');
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  const top=ctx.createLinearGradient(0,0,0,H*.16);
+  top.addColorStop(0,'#020b16a8');top.addColorStop(1,'#020b1600');
+  ctx.fillStyle=top;ctx.fillRect(0,0,W,H*.16);
+  const bot=ctx.createLinearGradient(0,H*.86,0,H);
+  bot.addColorStop(0,'#020b1600');bot.addColorStop(1,'#020b16aa');
+  ctx.fillStyle=bot;ctx.fillRect(0,H*.86,W,H*.14);
+  if(theme.grade){ctx.globalAlpha=.08;ctx.fillStyle=theme.grade;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;}
+}
+
+function drawScene(t){
+  const hy=horizonY();
+  const theme=mapThemes[locations[currentLocation]?.theme]||mapThemes.ocean;
+  const shx=Math.sin(t*.5)*5+(Math.random()-.5)*shakeAmt, shy=Math.sin(t*.8)*3.5+(Math.random()-.5)*shakeAmt;
+  ctx.save(); ctx.translate(shx,shy);
+
+  if(currentLocation==='town'){ drawTownScene(t); drawVignette(theme); ctx.restore(); return; }
+
+  drawSky(theme,t,hy);
+  drawCoast(theme,t,hy);
+  drawWater(theme,t,hy);
+  drawWeather(theme,t,hy);
   drawDeck(t);
   drawRodAndHands(t);
   drawLineAndBobber(t);
   drawSwimmingBoss(t);
   drawLeapFish(t);
   drawFx();
+  drawVignette(theme);
   ctx.restore();
 }
 
@@ -1297,70 +1981,143 @@ function rodPoints(t){
   rodBase=G; rodTip=T; rodCtrl=C;
   return {G,T,C};
 }
+function drawRodEffect(t,fx,pt,art){
+  const color=rodFxColors[fx]||art.accent;
+  const top=pt(.28), tip=pt(.985);
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  // long aura along the blank
+  ctx.strokeStyle=color;ctx.globalAlpha=.12;ctx.lineWidth=16;ctx.shadowColor=color;ctx.shadowBlur=22;
+  ctx.beginPath();ctx.moveTo(top.x,top.y);ctx.quadraticCurveTo((top.x+tip.x)/2,(top.y+tip.y)/2+8,tip.x,tip.y);ctx.stroke();
+  ctx.globalAlpha=.5;ctx.lineWidth=2;ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(top.x,top.y);ctx.quadraticCurveTo((top.x+tip.x)/2,(top.y+tip.y)/2+8,tip.x,tip.y);ctx.stroke();
+
+  const n=10;
+  for(let i=0;i<n;i++){
+    const q=(t*.18+i/n)%1;
+    const p=.28+q*.70;
+    const a=pt(p);
+    const side=Math.sin(t*2.6+i*2.1)*10;
+    const x=a.x+side, y=a.y-4+Math.cos(t*2.1+i)*7;
+    ctx.globalAlpha=.35+.55*Math.abs(Math.sin(t*2+i));
+    ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=10;
+    if(fx==='leaf'||fx==='coral'||fx==='coralqueen'){
+      ctx.beginPath();ctx.ellipse(x,y,3.2,1.5,Math.sin(t+i),0,7);ctx.fill();
+    }else if(fx==='frost'){
+      ctx.strokeStyle=color;ctx.lineWidth=1.2;
+      ctx.beginPath();ctx.moveTo(x-2.6,y);ctx.lineTo(x+2.6,y);ctx.moveTo(x,y-2.6);ctx.lineTo(x,y+2.6);ctx.stroke();
+    }else if(fx==='starforge'||fx==='celestial'||fx==='moon'||fx==='moonveil'||fx==='voidreaver'){
+      ctx.fillRect(x-3,y-.6,6,1.2);ctx.fillRect(x-.6,y-3,1.2,6);
+    }else if(fx==='circuit'||fx==='stormcaller'||fx==='tempest'){
+      if(i%2===0){ctx.strokeStyle=color;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x-4,y-4);ctx.lineTo(x,y);ctx.lineTo(x-2,y+4);ctx.stroke();}
+    }else{
+      ctx.beginPath();ctx.arc(x,y,1.2+(i%3)*.8,0,7);ctx.fill();
+    }
+  }
+  // signature flourish at the tip
+  ctx.globalAlpha=.8;ctx.fillStyle=color;ctx.shadowBlur=16;
+  ctx.beginPath();ctx.arc(tip.x+Math.sin(t*2)*3,tip.y-2,2.6,0,7);ctx.fill();
+  ctx.restore();
+}
+
 function drawRodAndHands(t){
   const {G,T,C}=rodPoints(t);
   const pt=p=>quad(p,G,C,T);
   const art=rodBlankPalette(rod);
+  const fx=rodStats[rod]?.fx||'plain';
   ctx.save();ctx.imageSmoothingEnabled=true;ctx.lineJoin='round';ctx.lineCap='round';
-  // Exclusive tier textures: handle, cork/grip bands, blank, shade, and highlight.
-  for(let i=0;i<14;i++){
-    const p0=i/14,p1=(i+1)/14,a=pt(p0),b=pt(p1);
-    ctx.strokeStyle=p0<.22?art.handle:(i%2===0?art.blank:art.shade);
-    ctx.lineWidth=lerp(10,2.4,p0);ctx.lineCap='round';
-    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+
+  // blank shadow + body + specular
+  const blank=()=>{ctx.beginPath();const a=pt(0),b=pt(1);ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo(C.x,C.y,b.x,b.y);};
+  ctx.strokeStyle='#04121c88';ctx.lineWidth=11;ctx.translate(3,5);blank();ctx.stroke();ctx.translate(-3,-5);
+  ctx.strokeStyle=darken(art.shade,.35);ctx.lineWidth=8;blank();ctx.stroke();
+  ctx.strokeStyle=art.blank;ctx.lineWidth=5.4;blank();ctx.stroke();
+  ctx.strokeStyle=art.shade;ctx.globalAlpha=.55;ctx.lineWidth=2.2;
+  ctx.beginPath();const s0=pt(.02),s1=pt(.98);ctx.moveTo(s0.x+2,s0.y+3);ctx.quadraticCurveTo(C.x+2,C.y+3,s1.x+2,s1.y+3);ctx.stroke();ctx.globalAlpha=1;
+  ctx.strokeStyle=lighten(art.accent,.4);ctx.lineWidth=1.15;
+  ctx.beginPath();const h0=pt(.03),h1=pt(.97);ctx.moveTo(h0.x-1,h0.y-2);ctx.quadraticCurveTo(C.x-1,C.y-2,h1.x-1,h1.y-2);ctx.stroke();
+
+  // handle wraps + tier detail
+  const handle=pt(.06),hg=pt(.17);
+  ctx.strokeStyle=darken(art.handle,.28);ctx.lineWidth=14;ctx.beginPath();ctx.moveTo(handle.x,handle.y);ctx.lineTo(hg.x,hg.y);ctx.stroke();
+  ctx.strokeStyle=art.handle;ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(handle.x,handle.y);ctx.lineTo(hg.x,hg.y);ctx.stroke();
+  for(let i=0;i<6;i++){
+    const p=.055+i*.022,a=pt(p);
+    ctx.strokeStyle=i%2?art.grip:lighten(art.grip,.25);ctx.lineWidth=2.4;
+    ctx.beginPath();ctx.moveTo(a.x-4,a.y-5);ctx.lineTo(a.x+4,a.y+5);ctx.stroke();
   }
-  if(rod===1||rod===4){
-    ctx.strokeStyle=art.grip;ctx.lineWidth=3;
-    [.04,.08,.12,.16,.20].forEach(p=>{const a=pt(p);ctx.beginPath();ctx.moveTo(a.x-4,a.y-5);ctx.lineTo(a.x+4,a.y+5);ctx.stroke();});
-  }else if(rod===3){
-    ctx.strokeStyle=art.accent;ctx.lineWidth=4;
-    [.04,.09,.14,.19].forEach(p=>{const a=pt(p);ctx.fillRect(Math.round(a.x)-3,Math.round(a.y)-3,6,6);});
-  }else if(rod===6||rod===7||rod===8){
-    ctx.strokeStyle=rod===8?'#fff9b0':art.accent;ctx.lineWidth=1.5;
-    ctx.beginPath();ctx.moveTo(pt(.25).x,pt(.25).y-2);ctx.lineTo(pt(.92).x,pt(.92).y-2);ctx.stroke();
+  if(['leaf','coral','coralqueen'].includes(fx)){
+    ctx.strokeStyle=art.accent;ctx.lineWidth=1.8;
+    for(let i=0;i<5;i++){const a=pt(.34+i*.12);ctx.beginPath();ctx.moveTo(a.x-3,a.y-4);ctx.quadraticCurveTo(a.x+3,a.y-11,a.x+9,a.y+1);ctx.stroke();}
+  }else if(['circuit','glass','crystal','tempest','stormcaller','starforge'].includes(fx)){
+    ctx.strokeStyle=art.accent;ctx.lineWidth=1.4;ctx.setLineDash([7,5]);
+    ctx.beginPath();const d0=pt(.26),d1=pt(.96);ctx.moveTo(d0.x,d0.y);ctx.lineTo(d1.x,d1.y);ctx.stroke();ctx.setLineDash([]);
+  }else if(['gold','celestial','moon','moonveil','voidreaver'].includes(fx)){
+    ctx.fillStyle=art.accent;
+    for(let i=0;i<7;i++){const a=pt(.3+i*.1);ctx.beginPath();ctx.arc(a.x,a.y-2.5,1.4+(i%2),0,7);ctx.fill();}
+  }else if(['ember','leviathan','obsidian'].includes(fx)){
+    ctx.fillStyle=art.accent;
+    for(let i=0;i<6;i++){const a=pt(.34+i*.11);ctx.beginPath();ctx.arc(a.x,a.y-1.5,1.8,0,7);ctx.fill();}
   }
-  // Smooth guides
-  ctx.strokeStyle=art.accent;ctx.lineWidth=2;
-  [.45,.63,.79,.92].forEach(p=>{const a=pt(p);ctx.beginPath();ctx.arc(a.x,a.y-5,3.2,0,Math.PI*2);ctx.stroke();});
+
+  // guides
+  ctx.strokeStyle=art.accent;ctx.lineWidth=1.8;
+  [.45,.62,.78,.91,.965].forEach(p=>{const a=pt(p);ctx.beginPath();ctx.arc(a.x,a.y-5.5,3.4,0,Math.PI*2);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(a.x-4,a.y-2);ctx.lineTo(a.x+4,a.y+6);ctx.stroke();});
   ctx.restore();
+
   // reel (under the blank, near the handle)
   const rp=pt(.22), tan=pt(.25);
-  ctx.save();ctx.translate(rp.x,rp.y+10);
-  ctx.fillStyle=art.reel;ctx.beginPath();ctx.arc(0,0,14,0,7);ctx.fill();
+  ctx.save();ctx.translate(rp.x,rp.y+11);
+  const rg=ctx.createRadialGradient(-4,-5,1,0,0,16);
+  rg.addColorStop(0,lighten(art.reel,.55));rg.addColorStop(.7,art.reel);rg.addColorStop(1,darken(art.reel,.4));
+  ctx.fillStyle=rg;ctx.beginPath();ctx.arc(0,0,14,0,7);ctx.fill();
   ctx.strokeStyle=art.accent;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,12,0,7);ctx.stroke();
+  ctx.strokeStyle=darken(art.reel,.5);ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,0,9,0,7);ctx.stroke();
   ctx.fillStyle=art.shade;ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();
   const crankA=isHeld()&&gameState==='reel'?t*11:.7;
-  ctx.strokeStyle='#d7e6ee';ctx.lineWidth=3.5;ctx.beginPath();
+  ctx.strokeStyle='#e8f4f8';ctx.lineWidth=3.5;ctx.beginPath();
   ctx.moveTo(0,0);ctx.lineTo(Math.cos(crankA)*13,Math.sin(crankA)*13);ctx.stroke();
-  ctx.fillStyle='#111';ctx.beginPath();ctx.arc(Math.cos(crankA)*14,Math.sin(crankA)*14,3.4,0,7);ctx.fill();
+  ctx.fillStyle='#0d1820';ctx.beginPath();ctx.arc(Math.cos(crankA)*14,Math.sin(crankA)*14,3.6,0,7);ctx.fill();
+  ctx.strokeStyle='#ffffff55';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,13.4,-2.4,-1.1);ctx.stroke();
   ctx.restore();
-  const reelPos={x:rp.x,y:rp.y+10};
 
   // --- foreground right arm + gripping hand (the POV) ---
   const hp=pt(.13);
-  ctx.strokeStyle='#2c6f8b';ctx.lineWidth=Math.min(40,W*.05);ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(W*1.0,H*1.03);ctx.quadraticCurveTo(W*.96,H*.97,hp.x+16,hp.y+20);ctx.stroke();
+  ctx.save();
+  ctx.strokeStyle='#15384c';ctx.lineWidth=Math.min(46,W*.056);ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(W*1.02,H*1.04);ctx.quadraticCurveTo(W*.97,H*.98,hp.x+20,hp.y+24);ctx.stroke();
+  ctx.strokeStyle='#2c7090';ctx.lineWidth=Math.min(40,W*.05);
+  ctx.beginPath();ctx.moveTo(W*1.01,H*1.02);ctx.quadraticCurveTo(W*.96,H*.96,hp.x+17,hp.y+21);ctx.stroke();
   ctx.strokeStyle='#f3c95a';ctx.lineWidth=Math.min(40,W*.05);
-  ctx.beginPath();ctx.moveTo(W*1.0,H*1.03);ctx.lineTo(lerp(W*1.0,hp.x,.16),lerp(H*1.03,hp.y,.16)+14);ctx.stroke();
-  ctx.strokeStyle='#2c6f8b';ctx.lineWidth=Math.min(40,W*.05);
-  ctx.beginPath();ctx.moveTo(lerp(W*1.0,hp.x,.2),lerp(H*1.03,hp.y,.2)+13);ctx.quadraticCurveTo(W*.96,H*.97,hp.x+16,hp.y+20);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(W*1.0,H*1.02);ctx.lineTo(lerp(W*1.0,hp.x,.17),lerp(H*1.02,hp.y,.17)+15);ctx.stroke();
+  ctx.strokeStyle='#2c7090';ctx.lineWidth=Math.min(40,W*.05);
+  ctx.beginPath();ctx.moveTo(lerp(W*1.0,hp.x,.21),lerp(H*1.02,hp.y,.21)+14);ctx.quadraticCurveTo(W*.96,H*.96,hp.x+17,hp.y+21);ctx.stroke();
+  // sleeve cuff
+  ctx.strokeStyle='#174c6b';ctx.lineWidth=Math.min(16,W*.02);
+  ctx.beginPath();ctx.moveTo(lerp(W,hp.x,.38),lerp(H*1.02,hp.y,.38)+34);ctx.lineTo(lerp(W,hp.x,.38)+20,lerp(H*1.02,hp.y,.38)+14);ctx.stroke();
   // gripping hand
-  ctx.save();ctx.translate(hp.x,hp.y+6);ctx.rotate(Math.atan2(tan.y-rp.y,tan.x-rp.x)+1.25);
-  ctx.fillStyle='#f0b078';
+  ctx.translate(hp.x,hp.y+6);ctx.rotate(Math.atan2(tan.y-rp.y,tan.x-rp.x)+1.25);
+  const hg2=ctx.createRadialGradient(-4,-4,2,0,0,20);
+  hg2.addColorStop(0,'#ffd6a8');hg2.addColorStop(.65,'#f0b078');hg2.addColorStop(1,'#c58552');
+  ctx.fillStyle=hg2;
   ctx.beginPath();ctx.ellipse(0,0,17,13,0,0,7);ctx.fill();
-  ctx.strokeStyle='#d18a52';ctx.lineWidth=3;
+  ctx.strokeStyle='#c58552';ctx.lineWidth=2;
   [-8,0,8].forEach(dx=>{ctx.beginPath();ctx.moveTo(dx-3,-6);ctx.quadraticCurveTo(dx,-14,dx+5,-8);ctx.stroke();});
+  ctx.strokeStyle='#e8b080';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(2,2,11,8,.2,0,7);ctx.stroke();
   ctx.restore();
 
   // --- left hand on the reel handle while reeling ---
   if(gameState==='reel'){
-    const ca=isHeld()?t*11:.7, hx=reelPos.x+Math.cos(ca)*14, hy2=reelPos.y+Math.sin(ca)*14;
-    ctx.strokeStyle='#2c6f8b';ctx.lineWidth=20;ctx.lineCap='round';
-    ctx.beginPath();ctx.moveTo(W*.81,H*1.04);ctx.quadraticCurveTo(W*.80,H*.93,hx,hy2+5);ctx.stroke();
+    const ca=isHeld()?t*11:.7, hx=rp.x+Math.cos(ca)*14, hy2=rp.y+11+Math.sin(ca)*14;
+    ctx.strokeStyle='#15384c';ctx.lineWidth=24;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(W*.82,H*1.05);ctx.quadraticCurveTo(W*.80,H*.93,hx,hy2+6);ctx.stroke();
+    ctx.strokeStyle='#2c7090';ctx.lineWidth=18;
+    ctx.beginPath();ctx.moveTo(W*.82,H*1.04);ctx.quadraticCurveTo(W*.80,H*.93,hx,hy2+5);ctx.stroke();
     ctx.fillStyle='#f0b078';ctx.beginPath();ctx.arc(hx,hy2,11,0,7);ctx.fill();
-    ctx.strokeStyle='#d18a52';ctx.lineWidth=2.5;
-    ctx.beginPath();ctx.arc(hx,hy2,7,.4,2.6);ctx.stroke();
+    ctx.strokeStyle='#c58552';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(hx,hy2,7,.4,2.6);ctx.stroke();
   }
+
+  // animated rod aura/particles (tier identity)
+  drawRodEffect(t,fx,pt,art);
 }
 
 function drawLineAndBobber(t){
@@ -1400,79 +2157,399 @@ function drawBobber(x,y,t){
 function drawSwimmingBoss(t){
   if(!bossEvent.active||bossEvent.previousLocation!==currentLocation||!bossEvent.boss)return;
   const hy=horizonY(), boss=bossEvent.boss;
-  const swimWidth=clamp(W*.26,150,310);
-  const cycle=(t*(.055+(boss.name==='The Deep Sovereign'?0.012:0))+(.37))%1;
+  const swimWidth=clamp(W*.34,200,430);
+  const cycle=(t*(.045+(boss.name==='The End'?0.01:0))+.37)%1;
   const x=-swimWidth*.7+(cycle*(W+swimWidth*1.4));
-  const y=hy+(H-hy)*(.38+Math.sin(t*.75+boss.name.length)*.11);
-  const size=clamp(W*.13,96,150);
+  const y=hy+(H-hy)*(.42+Math.sin(t*.75+boss.name.length)*.10);
+  const size=clamp(W*.19,140,230);
   const facing=cycle>.5?-1:1;
-  const wag=Math.sin(t*4.8)*size*.13;
 
-  ctx.save();
-  ctx.translate(x,y+Math.sin(t*1.7)*7);ctx.scale(facing,1);
-  ctx.globalAlpha=.18;ctx.fillStyle='#051a33';ctx.beginPath();ctx.ellipse(-size*.05,size*.48,size*.65,size*.09,0,0,7);ctx.fill();ctx.globalAlpha=1;
-
-  ctx.save();ctx.translate(-size*.88,0);ctx.rotate(wag/size*.35);
-  ctx.fillStyle=boss.color||'#204b70';ctx.strokeStyle='#102a44';ctx.lineWidth=4;
-  ctx.beginPath();ctx.moveTo(-size*.28,0);ctx.lineTo(-size*.58,-size*.28);ctx.lineTo(-size*.46,0);ctx.lineTo(-size*.58,size*.28);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
-
-  ctx.fillStyle=boss.color||'#204b70';ctx.strokeStyle='#102a44';ctx.lineWidth=4;
-  ctx.beginPath();ctx.moveTo(-size*.82,0);ctx.quadraticCurveTo(-size*.32,-size*.47,size*.42,-size*.28);ctx.quadraticCurveTo(size*.68,-size*.12,size*.72,0);ctx.quadraticCurveTo(size*.68,size*.12,size*.42,size*.28);ctx.quadraticCurveTo(-size*.32,size*.47,-size*.82,0);ctx.fill();ctx.stroke();
-
-  ctx.fillStyle=boss.color||'#204b70';ctx.strokeStyle='#102a44';ctx.beginPath();ctx.moveTo(-size*.12,-size*.24);ctx.quadraticCurveTo(-size*.02,-size*.58,size*.22,-size*.50);ctx.quadraticCurveTo(size*.34,-size*.40,size*.28,-size*.18);ctx.closePath();ctx.fill();ctx.stroke();
-
-  ctx.fillStyle='#eef8e3';ctx.strokeStyle='#102a44';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(size*.42,-size*.08,size*.10,size*.08,0,0,7);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#eaff56';ctx.beginPath();ctx.arc(size*.44,-size*.09,size*.035,0,7);ctx.fill();
-
-  ctx.strokeStyle='#e7f6df';ctx.lineWidth=3;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(size*.52,-size*.02);ctx.lineTo(size*.58,size*.12);ctx.lineTo(size*.50,size*.20);ctx.stroke();
-
-  ctx.globalAlpha=.75;ctx.strokeStyle='#dff7ff';ctx.lineWidth=2;
-  for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(-size*.62,i*size*.11);ctx.quadraticCurveTo(-size*.15,i*size*.19+Math.sin(t*5)*3,size*.32,i*size*.08);ctx.stroke();}
+  // wake and underwater shadow
+  ctx.save();ctx.globalAlpha=.22;ctx.fillStyle='#02131f';ctx.beginPath();ctx.ellipse(x,y+size*.4,size*.8,size*.10,0,0,7);ctx.fill();ctx.restore();
+  ctx.save();ctx.strokeStyle='#dffaff';ctx.globalAlpha=.18;ctx.lineWidth=2;
+  for(let i=0;i<3;i++){const r=size*.5+i*28+((t*18+i*20)%28);ctx.beginPath();ctx.ellipse(x,y+size*.30,r,r*.22,0,0,7);ctx.stroke();}
   ctx.restore();
 
-  ctx.save();ctx.globalAlpha=.9;ctx.fillStyle='#dff8ff';ctx.font=`900 ${clamp(W*.018,12,18)}px Trebuchet MS`;ctx.textAlign='center';
-  ctx.fillText(`⚠️ ${boss.name}`,clamp(x,W*.13,W*.87),y-size*.72);
+  // aura
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.16;
+  const aura=ctx.createRadialGradient(x,y,size*.2,x,y,size*1.1);
+  aura.addColorStop(0,boss.color||'#7fb7c4');aura.addColorStop(1,'transparent');
+  ctx.fillStyle=aura;ctx.beginPath();ctx.arc(x,y,size*1.1,0,7);ctx.fill();ctx.restore();
+
+  drawFishArt(x,y,size,Math.sin(t*1.2)*.06,{...boss,facing},t);
+  // trailing bubbles
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='#d8fbff';
+  for(let i=0;i<7;i++){
+    const q=((t*.6+i*.14)%1);
+    ctx.globalAlpha=(1-q)*.45;
+    ctx.beginPath();ctx.arc(x-facing*size*(.55+q*.9),y+Math.sin(i*2.4+t)*size*.18-q*size*.25,1.5+(i%3),0,7);ctx.fill();
+  }
+  ctx.restore();
+
+  ctx.save();ctx.globalAlpha=.94;ctx.fillStyle='#fff';ctx.strokeStyle='#06263a';ctx.lineWidth=4;
+  ctx.font=`900 ${clamp(W*.019,12,19)}px "Trebuchet MS"`;ctx.textAlign='center';
+  const label=`⚠ ${boss.name}`;
+  const tw=ctx.measureText(label).width;
+  ctx.strokeText(label,clamp(x,W*.2,W*.8),y-size*.78);
+  ctx.fillText(label,clamp(x,W*.2,W*.8),y-size*.78);
   ctx.restore();
 }
 
-function drawFishShape(x,y,wdt,angle,color,name=''){
-  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(wdt/64,wdt/64);
-  ctx.fillStyle=color;ctx.strokeStyle='#12344a';ctx.lineWidth=2.5;
-  ctx.beginPath();ctx.moveTo(-32,0);ctx.lineTo(-52,-16);ctx.lineTo(-48,0);ctx.lineTo(-52,16);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.beginPath();ctx.moveTo(-30,0);ctx.quadraticCurveTo(-6,-22,26,-13);ctx.quadraticCurveTo(36,0,26,13);ctx.quadraticCurveTo(-6,22,-30,0);ctx.fill();ctx.stroke();
-  ctx.save();ctx.beginPath();ctx.moveTo(-30,0);ctx.quadraticCurveTo(-6,-22,26,-13);ctx.quadraticCurveTo(36,0,26,13);ctx.quadraticCurveTo(-6,22,-30,0);ctx.clip();
-  ctx.globalAlpha=.82;ctx.lineWidth=2;
-  if(name==='Brook Trout'||name==='Rainbow Trout'||name==='Prism Koi'||name==='Sunscale Marlin'||name==='Abyssal Angler'||name==='The Nameless'){
-    ctx.strokeStyle=name==='The Nameless'?'#bbc3c8':name==='Prism Koi'?'#fff1a8':name==='Abyssal Angler'?'#d2b7ff':'#eaf4a2';
-    for(let i=-28;i<24;i+=9){ctx.beginPath();ctx.moveTo(i,-18);ctx.lineTo(i+10,18);ctx.stroke();}
-  }else if(name==='Bluefin Tuna'||name==='Golden Tuna'||name==='Phantom Eel'){
-    ctx.strokeStyle=name==='Golden Tuna'?'#fff1a5':'#dff6fb';
-    ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-24,-10);ctx.quadraticCurveTo(4,8,34,-8);ctx.stroke();ctx.beginPath();ctx.moveTo(-20,12);ctx.quadraticCurveTo(8,-4,30,10);ctx.stroke();
+function fishBodyPath(shape){
+  ctx.beginPath();
+  if(shape==='tuna'){
+    ctx.moveTo(-46,0);ctx.bezierCurveTo(-32,-23,20,-27,50,-7);ctx.bezierCurveTo(57,-2,57,2,50,7);ctx.bezierCurveTo(20,27,-32,23,-46,0);ctx.closePath();
+  }else if(shape==='marlin'){
+    ctx.moveTo(-44,0);ctx.bezierCurveTo(-30,-20,16,-24,44,-8);ctx.lineTo(76,-3);ctx.lineTo(76,3);ctx.lineTo(44,8);ctx.bezierCurveTo(16,24,-30,20,-44,0);ctx.closePath();
+  }else if(shape==='shark'){
+    ctx.moveTo(-50,0);ctx.bezierCurveTo(-34,-19,18,-23,54,-5);ctx.bezierCurveTo(60,-1,60,1,54,5);ctx.bezierCurveTo(18,23,-34,19,-50,0);ctx.closePath();
+  }else if(shape==='koi'){
+    ctx.moveTo(-38,0);ctx.bezierCurveTo(-26,-26,20,-28,40,-8);ctx.bezierCurveTo(48,-2,48,2,40,8);ctx.bezierCurveTo(20,28,-26,26,-38,0);ctx.closePath();
+  }else if(shape==='ray'){
+    ctx.moveTo(0,-24);ctx.quadraticCurveTo(34,-20,52,0);ctx.quadraticCurveTo(34,20,0,24);ctx.quadraticCurveTo(-34,20,-52,0);ctx.quadraticCurveTo(-34,-20,0,-24);ctx.closePath();
+  }else if(shape==='eel'){
+    ctx.moveTo(-62,-2);ctx.bezierCurveTo(-36,-22,-16,20,8,-2);ctx.bezierCurveTo(26,-18,42,14,60,-2);ctx.bezierCurveTo(66,-6,66,6,60,4);ctx.bezierCurveTo(42,24,26,-8,8,8);ctx.bezierCurveTo(-16,32,-36,-10,-62,8);ctx.closePath();
+  }else if(shape==='ghost'){
+    ctx.moveTo(-44,0);ctx.bezierCurveTo(-30,-24,18,-26,40,-6);ctx.bezierCurveTo(46,0,46,10,36,16);ctx.bezierCurveTo(24,24,4,20,-12,26);ctx.bezierCurveTo(-30,32,-34,8,-44,0);ctx.closePath();
+  }else if(shape==='whale'){
+    ctx.moveTo(-52,0);ctx.bezierCurveTo(-46,-28,4,-38,42,-18);ctx.bezierCurveTo(58,-9,60,9,42,18);ctx.bezierCurveTo(4,38,-46,28,-52,0);ctx.closePath();
+  }else if(shape==='dragon'){
+    ctx.moveTo(-58,0);ctx.bezierCurveTo(-48,-22,-26,20,-6,0);ctx.bezierCurveTo(10,-18,28,16,46,-2);ctx.bezierCurveTo(56,-10,64,-4,64,2);ctx.bezierCurveTo(58,14,44,20,30,10);ctx.bezierCurveTo(12,28,-10,-6,-26,8);ctx.bezierCurveTo(-42,22,-52,-12,-58,0);ctx.closePath();
+  }else if(shape==='crystal'){
+    ctx.moveTo(-36,0);ctx.lineTo(-20,-25);ctx.lineTo(18,-28);ctx.lineTo(46,0);ctx.lineTo(18,28);ctx.lineTo(-20,25);ctx.closePath();
   }else{
-    ctx.strokeStyle='#ffffff';ctx.beginPath();ctx.moveTo(-24,-8);ctx.quadraticCurveTo(4,8,32,-6);ctx.stroke();
+    ctx.moveTo(-42,0);ctx.bezierCurveTo(-30,-25,18,-29,44,-9);ctx.bezierCurveTo(51,-3,51,3,44,9);ctx.bezierCurveTo(18,29,-30,25,-42,0);ctx.closePath();
+  }
+}
+
+function fishPattern(tex,pat,t){
+  ctx.save();
+  ctx.lineWidth=2;ctx.strokeStyle=pat;ctx.fillStyle=pat;ctx.globalAlpha=.72;
+  if(tex==='stripes'||tex==='bands'){
+    const gap=tex==='bands'?7:5, lw=tex==='bands'?3.4:1.8;
+    ctx.lineWidth=lw;
+    for(let x=-34;x<40;x+=gap){ctx.beginPath();ctx.moveTo(x,-30);ctx.quadraticCurveTo(x-4,0,x+2,30);ctx.stroke();}
+  }else if(tex==='spots'||tex==='speckle'){
+    const n=tex==='spots'?14:26;
+    for(let i=0;i<n;i++){const x=-38+((i*37)%76), y=-20+((i*53)%40), r=tex==='spots'?2.6:1.6;
+      ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();}
+  }else if(tex==='scales'){
+    ctx.lineWidth=1.3;ctx.globalAlpha=.5;
+    for(let y=-18;y<22;y+=8){for(let x=-36+(Math.abs(y/8|0)%2)*4;x<44;x+=9){ctx.beginPath();ctx.arc(x,y,5,0,Math.PI);ctx.stroke();}}
+  }else if(tex==='diamond'){
+    for(let i=0;i<9;i++){const x=-36+((i*29)%74),y=-18+((i*41)%38);
+      ctx.beginPath();ctx.moveTo(x,y-4);ctx.lineTo(x+3,y);ctx.lineTo(x,y+4);ctx.lineTo(x-3,y);ctx.closePath();ctx.fill();}
+  }else if(tex==='waves'){
+    ctx.lineWidth=1.8;
+    for(let y=-14;y<20;y+=10){ctx.beginPath();ctx.moveTo(-42,y);ctx.quadraticCurveTo(-16,y-7,10,y);ctx.quadraticCurveTo(30,y+7,46,y);ctx.stroke();}
+  }else if(tex==='glowspots'||tex==='stars'||tex==='radiant'){
+    ctx.shadowColor=pat;ctx.shadowBlur=8;
+    for(let i=0;i<12;i++){const x=-38+((i*43)%78),y=-19+((i*31)%38),r=1+(i%3)*.8;
+      ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.globalAlpha=tex==='stars'?.9:.5;}
+    if(tex==='radiant'){ctx.lineWidth=1.2;ctx.globalAlpha=.6;for(let a=0;a<8;a++){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a*Math.PI/4)*56,Math.sin(a*Math.PI/4)*28);ctx.stroke();}}
+  }else if(tex==='scars'){
+    ctx.lineWidth=1.6;ctx.globalAlpha=.5;
+    for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(-30+i*15,-22);ctx.lineTo(-20+i*15,22);ctx.stroke();}
+  }else if(tex==='bones'){
+    ctx.lineWidth=1.8;ctx.globalAlpha=.55;ctx.beginPath();ctx.moveTo(-34,0);ctx.lineTo(42,0);ctx.stroke();
+    for(let x=-24;x<38;x+=10){ctx.beginPath();ctx.moveTo(x,-11);ctx.lineTo(x,11);ctx.stroke();}
+  }else if(tex==='rosette'){
+    for(let i=0;i<7;i++){const x=-34+((i*31)%72),y=-15+((i*23)%34),r=3+(i%3);
+      ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();ctx.globalAlpha=.35;ctx.beginPath();ctx.arc(x,y,r*.45,0,7);ctx.fill();ctx.globalAlpha=.7;}
+  }else if(tex==='cracks'){
+    ctx.lineWidth=1.5;ctx.shadowColor=pat;ctx.shadowBlur=5;
+    for(let i=0;i<4;i++){const x=-30+i*17;ctx.beginPath();ctx.moveTo(x,-24);ctx.lineTo(x+6,-6);ctx.lineTo(x-3,8);ctx.lineTo(x+7,24);ctx.stroke();}
+  }else if(tex==='ridges'){
+    ctx.lineWidth=1.6;
+    for(let x=-32;x<38;x+=9){ctx.beginPath();ctx.moveTo(x,-24);ctx.quadraticCurveTo(x+6,0,x,24);ctx.stroke();}
+  }else if(tex==='spiral'){
+    ctx.lineWidth=2.4;ctx.beginPath();
+    for(let a=0;a<Math.PI*5;a+=.2){const r=2+a*1.55;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}
+    ctx.stroke();
+  }else if(tex==='ghost'){
+    ctx.lineWidth=1.4;ctx.globalAlpha=.45;
+    for(let y=-16;y<18;y+=9){ctx.beginPath();ctx.moveTo(-40,y);ctx.quadraticCurveTo(-10,y-6,20,y);ctx.quadraticCurveTo(34,y+5,44,y);ctx.stroke();}
+  }else{
+    ctx.lineWidth=1.4;ctx.globalAlpha=.5;
+    for(let x=-32;x<40;x+=10){ctx.beginPath();ctx.moveTo(x,-20);ctx.lineTo(x+6,20);ctx.stroke();}
   }
   ctx.restore();
-  ctx.fillStyle='#fff8';ctx.beginPath();ctx.ellipse(4,5,20,8,-.2,0,7);ctx.fill();
-  ctx.fillStyle='#12344a';ctx.beginPath();ctx.arc(16,-4,4.4,0,7);ctx.fill();
-  ctx.strokeStyle='#12344a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-2,-13);ctx.quadraticCurveTo(8,-24,18,-14);ctx.stroke();
+}
+
+function drawFishFin(finColor,shape,t){
+  const wag=Math.sin(t*3.2)*.18;
+  ctx.save();ctx.translate(-40,0);ctx.rotate(wag);
+  ctx.fillStyle=finColor;ctx.strokeStyle=darken(finColor,.35);ctx.lineWidth=1.6;
+  if(shape==='tuna'||shape==='marlin'){
+    ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(-24,-22);ctx.lineTo(-10,0);ctx.lineTo(-24,22);ctx.lineTo(0,8);ctx.closePath();ctx.fill();ctx.stroke();
+  }else if(shape==='shark'||shape==='whale'){
+    ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(-22,-25);ctx.lineTo(-14,-4);ctx.lineTo(-26,2);ctx.lineTo(-14,8);ctx.lineTo(-22,22);ctx.lineTo(0,7);ctx.closePath();ctx.fill();ctx.stroke();
+  }else if(shape==='eel'||shape==='dragon'){
+    ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(-20,-14);ctx.lineTo(-8,0);ctx.lineTo(-20,14);ctx.lineTo(0,6);ctx.closePath();ctx.fill();ctx.stroke();
+  }else{
+    ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(-22,-20);ctx.lineTo(-13,0);ctx.lineTo(-22,20);ctx.lineTo(0,9);ctx.closePath();ctx.fill();ctx.stroke();
+  }
   ctx.restore();
+}
+
+function drawFishArt(x,y,wdt,angle,fish,t,variant=''){
+  const f=fish||{color:'#7fb7c4'};
+  const shape=f.shape||'fish';
+  const mutation=f.mutation||null;
+  const s=wdt/120;
+  const base=f.color||'#7fb7c4', c2=f.c2||lighten(base,.5), fin=f.fin||darken(base,.2);
+  const pat=lighten(c2,.18), eye=f.eye||'#f8edb0';
+  ctx.save();
+  ctx.translate(x,y);ctx.rotate(angle);ctx.scale(s*(f.facing===-1?-1:1),s);
+  ctx.lineJoin='round';ctx.lineCap='round';
+
+  if(mutation){
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.28;
+    const mg=ctx.createRadialGradient(0,0,4,0,0,70);
+    mg.addColorStop(0,mutation.color);mg.addColorStop(1,'transparent');
+    ctx.fillStyle=mg;ctx.beginPath();ctx.arc(0,0,70,0,7);ctx.fill();ctx.restore();
+  }
+
+  // ground shadow
+  ctx.save();ctx.globalAlpha=.18;ctx.fillStyle='#02131f';ctx.beginPath();ctx.ellipse(0,30,52,6,0,0,7);ctx.fill();ctx.restore();
+
+  if(['crab','snail','oyster','jelly','squid','seahorse','turtle','frog','newt','crystal','roc','nudibranch','shrimp'].includes(shape)){
+    drawCreatureArt(shape,x,y,s,angle,f,t,base,c2,fin,pat,eye,mutation);
+    ctx.restore();return;
+  }
+
+  // tail + dorsal + pectoral fins
+  drawFishFin(fin,shape,t);
+  ctx.save();
+  ctx.fillStyle=fin;ctx.strokeStyle=darken(fin,.35);ctx.lineWidth=1.4;
+  if(shape==='marlin'){
+    ctx.beginPath();ctx.moveTo(-20,-16);ctx.quadraticCurveTo(0,-54,26,-24);ctx.quadraticCurveTo(8,-20,-6,-10);ctx.closePath();ctx.fill();ctx.stroke();
+  }else if(shape==='shark'){
+    ctx.beginPath();ctx.moveTo(-10,-18);ctx.lineTo(2,-46);ctx.lineTo(16,-16);ctx.closePath();ctx.fill();ctx.stroke();
+  }else if(shape==='dragon'){
+    ctx.beginPath();ctx.moveTo(-24,-12);ctx.quadraticCurveTo(-10,-44,12,-22);ctx.quadraticCurveTo(0,-14,-8,-8);ctx.closePath();ctx.fill();ctx.stroke();
+  }else if(shape==='ray'){
+    ctx.beginPath();ctx.moveTo(-30,0);ctx.lineTo(-54,-10);ctx.lineTo(-48,0);ctx.lineTo(-54,10);ctx.closePath();ctx.fill();ctx.stroke();
+  }else if(shape==='ghost'){
+    ctx.globalAlpha=.55;ctx.beginPath();ctx.moveTo(-18,-16);ctx.quadraticCurveTo(-4,-34,8,-14);ctx.closePath();ctx.fill();ctx.stroke();ctx.globalAlpha=1;
+  }else{
+    ctx.beginPath();ctx.moveTo(-14,-18);ctx.quadraticCurveTo(-2,-36,14,-17);ctx.closePath();ctx.fill();ctx.stroke();
+  }
+  ctx.restore();
+
+  // body gradient
+  fishBodyPath(shape);
+  const bg=ctx.createLinearGradient(0,-30,0,30);
+  bg.addColorStop(0,lighten(base,.34));bg.addColorStop(.42,base);bg.addColorStop(1,mixHex(c2,'#ffffff',.15));
+  ctx.fillStyle=bg;ctx.fill();
+  // clipped texture
+  ctx.save();fishBodyPath(shape);ctx.clip();
+  fishPattern(f.tex||'scales',pat,t);
+  // belly sheen + side highlight
+  const sheen=ctx.createLinearGradient(0,2,0,30);
+  sheen.addColorStop(0,'#ffffff00');sheen.addColorStop(1,lighten(c2,.45)+'cc');
+  ctx.fillStyle=sheen;ctx.fillRect(-70,0,140,34);
+  ctx.globalAlpha=.35;ctx.strokeStyle=lighten(base,.55);ctx.lineWidth=2.2;
+  ctx.beginPath();ctx.moveTo(-30,-14);ctx.quadraticCurveTo(8,-18,42,-4);ctx.stroke();
+  ctx.globalAlpha=1;
+  // gill
+  ctx.strokeStyle=darken(base,.25);ctx.lineWidth=1.6;ctx.globalAlpha=.5;
+  ctx.beginPath();ctx.arc(24,0,14,-1.1,1.1);ctx.stroke();ctx.globalAlpha=1;
+  ctx.restore();
+  // outline
+  fishBodyPath(shape);
+  ctx.strokeStyle=darken(base,.55);ctx.lineWidth=2.4;ctx.stroke();
+
+  // mutation tint on body
+  if(mutation){
+    ctx.save();fishBodyPath(shape);ctx.clip();
+    ctx.globalAlpha=.24;ctx.fillStyle=mutation.color;ctx.fillRect(-80,-40,160,80);
+    ctx.globalAlpha=.85;ctx.strokeStyle=mutation.color;ctx.lineWidth=3;
+    ctx.shadowColor=mutation.color;ctx.shadowBlur=12;fishBodyPath(shape);ctx.stroke();
+    ctx.restore();
+    // sparkles
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=mutation.color;
+    for(let i=0;i<8;i++){const a=i*2.1+t*.6, r=12+((i*13)%30);
+      const sx=Math.cos(a)*r, sy=Math.sin(a*1.3)*r*.45;
+      ctx.globalAlpha=.3+.5*Math.abs(Math.sin(t*2+i));
+      ctx.beginPath();ctx.arc(sx,sy,1.1+(i%3)*.7,0,7);ctx.fill();}
+    ctx.restore();
+  }
+
+  // eye
+  const ex=shape==='eel'||shape==='dragon'?38:30, ey=shape==='ray'?-4:-6;
+  ctx.fillStyle='#f9fbf2';ctx.beginPath();ctx.arc(ex,ey,5.2,0,7);ctx.fill();
+  ctx.fillStyle=eye;ctx.beginPath();ctx.arc(ex+.7,ey,.9,0,7);ctx.fill();
+  ctx.fillStyle=darken(base,.72);ctx.beginPath();ctx.arc(ex+.8,ey,2.9,0,7);ctx.fill();
+  ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(ex-1,ey-1.6,1.2,0,7);ctx.fill();
+  if(['angler','ghost','dragon','crystal','jelly'].includes(shape)||mutation){
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=eye;ctx.shadowColor=eye;ctx.shadowBlur=10;
+    ctx.beginPath();ctx.arc(ex,ey,3.2,0,7);ctx.fill();ctx.restore();
+  }
+  // mouth
+  ctx.strokeStyle=darken(base,.55);ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(shape==='marlin'?50:40,3);ctx.lineTo(46,7);ctx.stroke();
+  // marlin bill shine
+  if(shape==='marlin'){ctx.strokeStyle=lighten(base,.6);ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(48,-1);ctx.lineTo(74,-1);ctx.stroke();}
+  // angler lure
+  if(shape==='angler'){
+    ctx.strokeStyle=darken(base,.3);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(18,-24);ctx.quadraticCurveTo(28,-42,44,-34);ctx.stroke();
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='#a8ffe0';ctx.shadowColor='#a8ffe0';ctx.shadowBlur=14;
+    ctx.beginPath();ctx.arc(45,-34,4.6,0,7);ctx.fill();ctx.restore();
+  }
+  // dragon horns
+  if(shape==='dragon'){
+    ctx.strokeStyle=lighten(c2,.5);ctx.lineWidth=2.6;
+    ctx.beginPath();ctx.moveTo(38,-16);ctx.lineTo(44,-30);ctx.moveTo(30,-18);ctx.lineTo(32,-32);ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* creature silhouettes share the same texture + mutation language */
+function drawCreatureArt(shape,x,y,s,angle,f,t,base,c2,fin,pat,eye,mutation){
+  ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+  const grad=ctx.createLinearGradient(0,-30,0,30);
+  grad.addColorStop(0,lighten(base,.28));grad.addColorStop(.6,base);grad.addColorStop(1,mixHex(c2,'#fff',.2));
+  const outline=darken(base,.5);
+  if(shape==='crab'){
+    for(const side of [-1,1]){
+      ctx.strokeStyle=outline;ctx.lineWidth=3;
+      for(let i=0;i<3;i++){const a=.5+i*.5;ctx.beginPath();ctx.moveTo(side*14,8);ctx.quadraticCurveTo(side*(30+i*6),16+i*4,side*(44+i*4),30+i*3);ctx.stroke();}
+      ctx.strokeStyle=fin;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(side*22,0);ctx.quadraticCurveTo(side*40,-12,side*48,-4);ctx.stroke();
+      ctx.beginPath();ctx.arc(side*49,-4,7,0,7);ctx.fillStyle=fin;ctx.fill();ctx.strokeStyle=outline;ctx.lineWidth=2;ctx.stroke();
+    }
+    ctx.fillStyle=grad;ctx.beginPath();ctx.ellipse(0,2,30,20,0,0,7);ctx.fill();ctx.strokeStyle=outline;ctx.lineWidth=2.4;ctx.stroke();
+    ctx.save();ctx.beginPath();ctx.ellipse(0,2,30,20,0,0,7);ctx.clip();fishPattern(f.tex||'spots',pat,t);ctx.restore();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-9,-14,5,0,7);ctx.fill();ctx.beginPath();ctx.arc(9,-14,5,0,7);ctx.fill();
+    ctx.fillStyle=eye;ctx.beginPath();ctx.arc(-9,-14,1.6,0,7);ctx.fill();ctx.beginPath();ctx.arc(9,-14,1.6,0,7);ctx.fill();
+  }else if(shape==='snail'){
+    ctx.fillStyle=fin;ctx.beginPath();ctx.ellipse(4,20,30,8,0,0,7);ctx.fill();
+    ctx.fillStyle=grad;ctx.strokeStyle=outline;ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(-2,0,26,0,7);ctx.fill();ctx.stroke();
+    ctx.save();ctx.beginPath();ctx.arc(-2,0,24,0,7);ctx.clip();fishPattern('spiral',pat,t);ctx.restore();
+    ctx.strokeStyle=fin;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(20,12);ctx.quadraticCurveTo(38,14,40,2);ctx.stroke();
+    ctx.fillStyle=base;ctx.beginPath();ctx.arc(40,0,5,0,7);ctx.fill();
+    ctx.strokeStyle=outline;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(40,-3);ctx.lineTo(46,-12);ctx.moveTo(42,-2);ctx.lineTo(49,-9);ctx.stroke();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(39,-1,2.2,0,7);ctx.fill();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(39,-1,.9,0,7);ctx.fill();
+  }else if(shape==='oyster'){
+    ctx.fillStyle=grad;ctx.strokeStyle=outline;ctx.lineWidth=2.4;
+    ctx.beginPath();ctx.arc(0,2,34,Math.PI,0);ctx.quadraticCurveTo(0,34,-34,2);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.save();ctx.beginPath();ctx.arc(0,2,32,Math.PI,0);ctx.quadraticCurveTo(0,30,-32,2);ctx.closePath();ctx.clip();
+    ctx.strokeStyle=pat;ctx.lineWidth=2;
+    for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(i*15,28);ctx.stroke();}
+    ctx.restore();
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='#ffffff';ctx.shadowColor='#c8ffff';ctx.shadowBlur=12;
+    ctx.beginPath();ctx.arc(0,14,6,0,7);ctx.fill();ctx.restore();
+  }else if(shape==='jelly'){
+    ctx.fillStyle=grad;ctx.strokeStyle=outline;ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(0,-4,28,Math.PI,0);ctx.quadraticCurveTo(28,14,0,14);ctx.quadraticCurveTo(-28,14,-28,-4);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.save();ctx.beginPath();ctx.arc(0,-4,27,Math.PI,0);ctx.clip();fishPattern(f.tex||'stars',pat,t);ctx.restore();
+    ctx.strokeStyle=lighten(fin,.25);ctx.lineWidth=2.2;
+    for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(i*7,12);ctx.quadraticCurveTo(i*7+Math.sin(t*2+i)*7,32,i*7+Math.sin(t*2.4+i)*9,52);ctx.stroke();}
+  }else if(shape==='squid'){
+    ctx.fillStyle=grad;ctx.strokeStyle=outline;ctx.lineWidth=2.2;
+    ctx.beginPath();ctx.moveTo(-16,14);ctx.quadraticCurveTo(-30,-34,0,-38);ctx.quadraticCurveTo(30,-34,16,14);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.strokeStyle=fin;ctx.lineWidth=3;
+    for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(i*4,12);ctx.quadraticCurveTo(i*9,32,i*12+Math.sin(t*3+i)*7,48);ctx.stroke();}
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-9,-6,5,0,7);ctx.fill();ctx.beginPath();ctx.arc(9,-6,5,0,7);ctx.fill();
+    ctx.fillStyle=eye;ctx.beginPath();ctx.arc(-9,-6,2,0,7);ctx.fill();ctx.beginPath();ctx.arc(9,-6,2,0,7);ctx.fill();
+  }else if(shape==='seahorse'){
+    ctx.fillStyle=grad;ctx.strokeStyle=outline;ctx.lineWidth=2.4;
+    ctx.beginPath();ctx.moveTo(-6,-30);ctx.quadraticCurveTo(22,-30,20,-4);ctx.quadraticCurveTo(18,18,2,26);ctx.quadraticCurveTo(-2,32,6,38);ctx.quadraticCurveTo(-16,34,-14,20);ctx.quadraticCurveTo(-18,-4,-6,-30);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.save();ctx.beginPath();ctx.moveTo(-6,-30);ctx.quadraticCurveTo(22,-30,20,-4);ctx.quadraticCurveTo(18,18,2,26);ctx.quadraticCurveTo(-2,32,6,38);ctx.quadraticCurveTo(-16,34,-14,20);ctx.quadraticCurveTo(-18,-4,-6,-30);ctx.closePath();ctx.clip();fishPattern(f.tex||'rosette',pat,t);ctx.restore();
+    ctx.strokeStyle=fin;ctx.lineWidth=3;
+    for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(16,-10+i*12);ctx.lineTo(34,-18+i*14);ctx.stroke();}
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(4,-22,4.6,0,7);ctx.fill();ctx.fillStyle=eye;ctx.beginPath();ctx.arc(4,-22,1.4,0,7);ctx.fill();
+  }else if(shape==='turtle'){
+    ctx.fillStyle=fin;ctx.beginPath();ctx.ellipse(-30,4,15,8,-.4,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(30,4,15,8,.4,0,7);ctx.fill();
+    ctx.beginPath();ctx.ellipse(0,18,12,8,0,0,7);ctx.fill();
+    ctx.fillStyle=grad;ctx.strokeStyle=outline;ctx.lineWidth=2.4;ctx.beginPath();ctx.ellipse(0,0,34,26,0,0,7);ctx.fill();ctx.stroke();
+    ctx.save();ctx.beginPath();ctx.ellipse(0,0,32,24,0,0,7);ctx.clip();
+    ctx.strokeStyle=pat;ctx.lineWidth=2;
+    for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(i*12,-26);ctx.lineTo(i*12,26);ctx.stroke();ctx.beginPath();ctx.moveTo(-34,i*9);ctx.lineTo(34,i*9);ctx.stroke();}
+    ctx.restore();
+    ctx.fillStyle=base;ctx.beginPath();ctx.ellipse(42,-8,10,8,0,0,7);ctx.fill();ctx.strokeStyle=outline;ctx.lineWidth=1.8;ctx.stroke();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(45,-10,2.4,0,7);ctx.fill();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(45,-10,1,0,7);ctx.fill();
+  }else if(shape==='frog'||shape==='newt'){
+    ctx.fillStyle=grad;ctx.strokeStyle=outline;ctx.lineWidth=2.2;
+    ctx.beginPath();ctx.ellipse(0,4,26,18,0,0,7);ctx.fill();ctx.stroke();
+    ctx.save();ctx.beginPath();ctx.ellipse(0,4,25,17,0,0,7);ctx.clip();fishPattern(f.tex||'glowspots',pat,t);ctx.restore();
+    for(const side of [-1,1]){
+      ctx.fillStyle=base;ctx.beginPath();ctx.arc(side*13,-13,7,0,7);ctx.fill();ctx.strokeStyle=outline;ctx.lineWidth=1.5;ctx.stroke();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(side*13,-13,3.5,0,7);ctx.fill();
+      ctx.fillStyle=eye;ctx.beginPath();ctx.arc(side*13,-13,1.6,0,7);ctx.fill();
+      ctx.strokeStyle=fin;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(side*18,12);ctx.lineTo(side*30,26);ctx.moveTo(side*8,16);ctx.lineTo(side*16,30);ctx.stroke();
+    }
+    if(shape==='newt'){ctx.strokeStyle=fin;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-24,4);ctx.quadraticCurveTo(-40,0,-46,14);ctx.stroke();}
+  }else if(shape==='crystal'){
+    ctx.fillStyle=grad;ctx.strokeStyle=lighten(base,.4);ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(0,-40);ctx.lineTo(26,-10);ctx.lineTo(18,26);ctx.lineTo(-18,30);ctx.lineTo(-30,-6);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.strokeStyle='#ffffff';ctx.globalAlpha=.55;ctx.beginPath();ctx.moveTo(0,-38);ctx.lineTo(0,28);ctx.moveTo(-28,-6);ctx.lineTo(18,26);ctx.stroke();ctx.globalAlpha=1;
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=eye;ctx.shadowColor=eye;ctx.shadowBlur=14;ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();ctx.restore();
+  }else if(shape==='roc'){
+    ctx.fillStyle=fin;ctx.strokeStyle=outline;ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(0,-4);ctx.quadraticCurveTo(-40,-36,-58,-8);ctx.quadraticCurveTo(-36,-6,-20,10);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,-4);ctx.quadraticCurveTo(40,-36,58,-8);ctx.quadraticCurveTo(36,-6,20,10);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle=grad;ctx.beginPath();ctx.ellipse(0,0,22,32,0,0,7);ctx.fill();ctx.stroke();
+    ctx.save();ctx.beginPath();ctx.ellipse(0,0,21,31,0,0,7);ctx.clip();fishPattern(f.tex||'cracks',pat,t);ctx.restore();
+    ctx.fillStyle=base;ctx.beginPath();ctx.arc(0,-30,10,0,7);ctx.fill();ctx.strokeStyle=outline;ctx.lineWidth=1.8;ctx.stroke();
+    ctx.fillStyle=eye;ctx.beginPath();ctx.arc(-4,-32,2.2,0,7);ctx.fill();ctx.beginPath();ctx.arc(4,-32,2.2,0,7);ctx.fill();
+    ctx.fillStyle='#ffe36a';ctx.beginPath();ctx.moveTo(-4,-24);ctx.lineTo(0,-16);ctx.lineTo(4,-24);ctx.closePath();ctx.fill();
+  }else if(shape==='shrimp'||shape==='nudibranch'){
+    ctx.strokeStyle=grad;ctx.lineWidth=shape==='shrimp'?18:14;
+    ctx.beginPath();ctx.moveTo(-38,10);ctx.quadraticCurveTo(-12,-18,14,-4);ctx.quadraticCurveTo(30,4,38,-6);ctx.stroke();
+    ctx.strokeStyle=lighten(base,.5);ctx.lineWidth=2;
+    for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(-20+i*12,0,5,-1,1);ctx.stroke();}
+    ctx.strokeStyle=fin;ctx.lineWidth=2;
+    for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(-14+i*9,4);ctx.quadraticCurveTo(-10+i*9,18,-4+i*9,24);ctx.stroke();}
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(34,-8,3.2,0,7);ctx.fill();ctx.fillStyle=eye;ctx.beginPath();ctx.arc(34,-8,1.2,0,7);ctx.fill();
+    if(shape==='shrimp'){ctx.strokeStyle=fin;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(36,-10);ctx.lineTo(52,-22);ctx.moveTo(36,-8);ctx.lineTo(54,-14);ctx.stroke();}
+  }
+  if(mutation){
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=mutation.color;
+    for(let i=0;i<7;i++){const a=i*2.1+t*.6,r=14+((i*11)%26);
+      ctx.globalAlpha=.3+.5*Math.abs(Math.sin(t*2+i));
+      ctx.beginPath();ctx.arc(Math.cos(a)*r,Math.sin(a*1.3)*r*.5,1.3,0,7);ctx.fill();}
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawFishPortrait(canvas,fish,t=0){
+  if(!canvas||!fish)return;
+  const c=canvas.getContext('2d');
+  const w=canvas.width,h=canvas.height;
+  c.clearRect(0,0,w,h);
+  const glow=c.createRadialGradient(w*.52,h*.55,4,w*.52,h*.55,w*.42);
+  const gcol=fish.mutation?.color||fish.color||'#7fb7c4';
+  glow.addColorStop(0,gcol+'44');glow.addColorStop(1,'#00000000');
+  c.fillStyle=glow;c.fillRect(0,0,w,h);
+  drawFishArt(w*.5,h*.6,w*.82,(fish.mutation?Math.sin(t*.8)*.03:0),fish,t);
 }
 function drawLeapFish(t){
   if(gameState!=='caught'||catchFish?.source) return;
   const p=clamp(stateT/1.5,0,1), s=bobberSpot();
   // The catch stays attached to the line instead of disappearing after the minigame.
-  // It leaps, then settles into a visible swimming pose beside the rod.
   const ex=p<1?lerp(s.x,W*.46,p):W*.44+Math.sin(t*2.1)*22;
   const ey=p<1?(lerp(s.y,H*.80,p*p)-Math.sin(p*Math.PI)*H*.16):(H*.73+Math.sin(t*3.4)*8);
   const wdt=p<1?lerp(46,190,p):clamp(W*.105,82,118);
-  const swimAngle=Math.sin(t*3.2)*.12+(p<1?-.5+p*.7: -.15);
-  drawFishShape(ex,ey,wdt,swimAngle,catchFish.color,catchFish.name);
-  // A small tail wag makes the attached catch read as alive, even in the reveal.
-  ctx.strokeStyle='#ffffff45';ctx.lineWidth=Math.max(1,wdt*.025);
-  ctx.beginPath();ctx.moveTo(ex-wdt*.46,ey);
-  ctx.quadraticCurveTo(ex-wdt*.62,ey+Math.sin(t*9)*wdt*.10,ex-wdt*.78,ey);
-  ctx.stroke();
+  const swimAngle=Math.sin(t*3.2)*.12+(p<1?-.5+p*.7:-.15);
+  // cinematic backlight
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.18;
+  const halo=ctx.createRadialGradient(ex,ey,4,ex,ey,wdt*.9);
+  halo.addColorStop(0,catchFish.mutation?.color||catchFish.color||'#9fe8ff');halo.addColorStop(1,'transparent');
+  ctx.fillStyle=halo;ctx.beginPath();ctx.arc(ex,ey,wdt*.9,0,7);ctx.fill();ctx.restore();
+  drawFishArt(ex,ey,wdt,swimAngle,{...catchFish,facing:1},t);
+  // spray + sparkle trail while leaping
+  if(p<1){
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='#e8ffff';
+    for(let i=0;i<10;i++){
+      const q=clamp(p-i*.045,0,1);
+      const px=lerp(s.x,ex,q), py=lerp(s.y,ey,q)+Math.sin(q*Math.PI)*22;
+      ctx.globalAlpha=(1-p)*.7*(1-i/10);
+      ctx.beginPath();ctx.arc(px+Math.sin(i*2.1)*14,py+Math.cos(i*1.7)*10,1.4+(i%3),0,7);ctx.fill();
+    }
+    ctx.restore();
+  }
   // line from rod tip to the fish's mouth stays connected throughout the reveal
   ctx.strokeStyle='#ffffffcc';ctx.lineWidth=1.8;
   ctx.beginPath();ctx.moveTo(rodTip.x,rodTip.y);
