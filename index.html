@@ -202,7 +202,12 @@
     #zone { position:absolute; top:6px; bottom:6px; left:40%; width:26%; background:linear-gradient(90deg,#7dffb0aa,#39d97e99); border-left:3px solid #eafff3; border-right:3px solid #eafff3; border-radius:8px; box-shadow:0 0 14px #4dff9a66; }
     #fishIcon { position:absolute; left:50%; top:50%; width:64px; height:38px; transform:translate(-50%,-50%); filter:drop-shadow(0 3px 3px #063a); will-change:left,transform; }
     #fishIcon svg { width:100%; height:100%; animation:wag .22s ease-in-out infinite alternate; transform-origin:20% 50%; }
+    #fishIcon.slash-hit { z-index:3; animation:slashFishHit .34s ease-out; }
+    #fishIcon.slash-hit::after { content:""; position:absolute; z-index:2; left:-8%; top:47%; width:116%; height:5px; border-radius:99px; background:linear-gradient(90deg,transparent 0%,#fff 22%,#baffff 48%,#fff 72%,transparent 100%); box-shadow:0 0 7px 2px #57f5ff,0 0 16px 4px #f4ffff; transform:rotate(-35deg) scaleX(0); animation:slashSwipe .34s cubic-bezier(.15,.75,.3,1) both; pointer-events:none; }
+    #fishIcon.slash-hit svg { filter:brightness(1.7) drop-shadow(0 0 5px #fff); }
     @keyframes wag { from { transform:rotate(-4deg);} to { transform:rotate(4deg);} }
+    @keyframes slashFishHit { 20% { transform:translate(-50%,-50%) scale(1.2) rotate(-8deg); filter:drop-shadow(0 0 9px #baffff);} 55% { transform:translate(-50%,-50%) scale(.92) rotate(5deg);} }
+    @keyframes slashSwipe { 18% { opacity:1; transform:rotate(-35deg) scaleX(0);} 48% { opacity:1; transform:rotate(-35deg) scaleX(1.08);} 100% { opacity:0; transform:rotate(-35deg) scaleX(.15) translateX(16px);} }
     #perfectTag { position:absolute; left:50%; top:-8px; transform:translate(-50%,-100%) scale(.7); background:#ffc94a; color:#5a3b00; border:3px solid #fff; border-radius:99px; padding:4px 12px; font-size:13px; font-weight:900; opacity:0; transition:.12s; text-shadow:none; white-space:nowrap; }
     #perfectTag.show { opacity:1; transform:translate(-50%,-100%) scale(1); }
     #reelHint { margin-top:9px; text-align:center; font-size:11px; font-weight:900; line-height:1.45; background:#123a5ec9; border-radius:10px; padding:6px 4px; }
@@ -592,7 +597,10 @@ function hookFish(){
   bang.className=rarityClass(catchFish.rarity);
   bang.setAttribute('aria-label','Fish hooked');
   bang.textContent='!';
-  $('fishIcon').innerHTML=fishSVG('#9ca5a8',catchFish.name);
+  const fishIcon=$('fishIcon');
+  fishIcon.classList.remove('slash-hit');
+  clearTimeout(fishIcon.slashAnimationTimer);
+  fishIcon.innerHTML=fishSVG('#9ca5a8',catchFish.name);
   $('reelGame').classList.remove('playing');
   $('reelGame').classList.add('show','intro');
   $('holdPad').classList.add('show');
@@ -735,7 +743,12 @@ function updateReel(dt){
         progress+=.07;
         progress=clamp(progress,0,1);
         tone(980,.07,'square',.055,0,1450);
-        toast('⚔️ Slash! +7% progress');
+        const fishIcon=$('fishIcon');
+        fishIcon.classList.remove('slash-hit');
+        void fishIcon.offsetWidth;
+        fishIcon.classList.add('slash-hit');
+        clearTimeout(fishIcon.slashAnimationTimer);
+        fishIcon.slashAnimationTimer=setTimeout(()=>fishIcon.classList.remove('slash-hit'),360);
       }
     }
   }
@@ -1208,7 +1221,8 @@ let selectedShopItem=4;
 let shopPointerScrollTop=null;
 let npcDialogue='buy';
 let currentNpc='shop';
-function shopItemIndex(level){ return shopItems.findIndex(it=>it.level===level); }
+function visibleShopItems(){ return shopItems.filter(it=>it.level!==9||faizSlasherUnlocked); }
+function shopItemIndex(level){ return visibleShopItems().findIndex(it=>it.level===level); }
 function rodBonusLabel(value,type){
   const percent=Math.round(value*100);
   if(type==='control') return `+${percent}% bigger control zone`;
@@ -1234,12 +1248,13 @@ function renderShop(){
     renderShopChoices();
     return;
   }
-  const selectedIndex=shopItems.some((it,i)=>i===selectedShopItem)?selectedShopItem:0;
+  const items=visibleShopItems();
+  const selectedIndex=items.some((item,i)=>i===selectedShopItem)?selectedShopItem:0;
   selectedShopItem=selectedIndex;
-  const it=shopItems[selectedIndex];
+  const it=items[selectedIndex];
   const rs=it.trap?null:rodStats[it.level];
   const slotsScrollTop=shopPointerScrollTop??$('shopGrid').querySelector('.shop-slots')?.scrollTop??0;
-  $('shopGrid').innerHTML=`<div class="shop-view"><div class="shop-actions"><button type="button" class="npc-choice" data-npc-action="sell">🐟 Sell Fish</button><button type="button" class="npc-choice" data-npc-action="back">← Martha</button></div><div class="shop-layout"><div class="shop-slots" aria-label="Shop items">${shopItems.map((item,i)=>{
+  $('shopGrid').innerHTML=`<div class="shop-view"><div class="shop-actions"><button type="button" class="npc-choice" data-npc-action="sell">🐟 Sell Fish</button><button type="button" class="npc-choice" data-npc-action="back">← Martha</button></div><div class="shop-layout"><div class="shop-slots" aria-label="Shop items">${items.map((item,i)=>{
     const itemStats=item.trap?null:rodStats[item.level];
     const owned=itemStats&&ownedRods.has(item.level),equipped=itemStats&&rod===item.level;
     const preview=item.trap?'<div class="slot-emoji" aria-hidden="true">🪤</div>':`<canvas width="82" height="46" data-rod-preview="${item.level}" aria-label="${item.name} preview"></canvas>`;
@@ -1271,7 +1286,7 @@ function renderShop(){
   document.querySelectorAll('[data-shop-index]').forEach(button=>button.onclick=()=>{selectedShopItem=+button.dataset.shopIndex;renderShop();});
   document.querySelectorAll('#shopDetails .buy').forEach(b=>b.onclick=()=>{
     if(b.disabled) return;
-    const chosen=shopItems[+b.dataset.i];
+    const chosen=visibleShopItems()[+b.dataset.i];
     if(chosen.trap){
       if(coins>=chosen.price){coins-=chosen.price;traps++;trapTimer=18;renderShop();updateHud();toast('🪤 Trap set! One tiny fish every 18 seconds');}
       else toast('Not enough coins');
