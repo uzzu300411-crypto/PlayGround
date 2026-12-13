@@ -34,10 +34,31 @@
     .panel.open { opacity:1; visibility:visible; transform:translate(-50%,-50%) scale(1); }
     .panel h2 { margin:0 0 14px; font-size:22px; }
     .close { position:absolute; right:12px; top:10px; width:36px; height:36px; border:0; border-radius:50%; background:#e8f4ed; color:#315d68; font-size:21px; cursor:pointer; }
-    .shop-panel { width:min(940px,calc(100% - 28px)); max-height:calc(100% - 100px); }
+    .shop-panel { width:min(820px,calc(100% - 28px)); height:min(620px,calc(100% - 100px)); max-height:calc(100% - 100px); overflow:hidden; }
     .shop-panel h2 { margin-bottom:5px; }
-    .panel-intro { margin:0 0 14px; color:#66808c; font-size:13px; }
-    .shop-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    .panel-intro { margin:0 0 10px; color:#66808c; font-size:13px; }
+    .shop-layout { display:grid; grid-template-columns:minmax(210px,34%) 1fr; gap:12px; height:calc(100% - 82px); min-height:320px; }
+    .shop-slots { overflow:auto; display:grid; align-content:start; gap:7px; padding-right:3px; }
+    .shop-slot { display:grid; grid-template-columns:82px 1fr auto; align-items:center; min-height:64px; gap:8px; width:100%; border:2px solid #d8e9df; border-radius:12px; background:#fff; padding:7px; color:var(--ink); text-align:left; cursor:pointer; }
+    .shop-slot:hover,.shop-slot.selected { border-color:#68aaa5; background:#f3fbf8; }
+    .shop-slot.equipped { border-color:#e3b74b; background:#fff8dc; }
+    .shop-slot canvas,.shop-slot .slot-emoji { width:82px;height:46px;border-radius:8px;background:#eaf7f2; }
+    .shop-slot canvas { display:block; image-rendering:pixelated; }
+    .shop-slot .slot-emoji { display:grid;place-items:center;font-size:27px; }
+    .shop-slot strong,.shop-slot small { display:block; }
+    .shop-slot strong { font-size:12px; }
+    .shop-slot small { margin-top:3px;color:#66808c;font-size:10px; }
+    .shop-slot .slot-price { color:#8a5a00;font-size:11px;font-weight:900;white-space:nowrap; }
+    .shop-details { min-width:0; overflow:auto; border:2px solid #d8e9df; border-radius:15px; background:linear-gradient(145deg,#fff,#f3faf6); padding:14px; }
+    .detail-preview { height:116px; border-radius:12px;background:#eaf7f2;overflow:hidden;margin-bottom:10px; }
+    .detail-preview canvas { width:100%;height:100%;display:block;image-rendering:pixelated; }
+    .shop-details h3 { margin:0;font-size:20px; }
+    .detail-subtitle { margin:4px 0 10px;color:#66808c;font-size:12px; }
+    .detail-stats { display:grid;gap:7px;margin:10px 0; }
+    .detail-stat { display:grid;grid-template-columns:82px 1fr 58px;align-items:center;gap:8px;font-size:12px;color:#486979; }
+    .detail-stat i { display:block;height:8px;border-radius:99px;background:#ddebe6;overflow:hidden; }
+    .detail-stat i b { display:block;height:100%;background:linear-gradient(90deg,#58c7ab,#f3c64d); }
+    .detail-stat strong { text-align:right;color:#174c76; }
     .shop-item { position:relative; border:2px solid #d8e9df; border-radius:15px; padding:12px 10px 10px; text-align:center; background:linear-gradient(160deg,#fff 55%,#f2faf6); overflow:hidden; }
     .shop-item.is-equipped { border-color:#f0bb48; box-shadow:inset 0 0 0 1px #f0bb4844; }
     .rod-preview { position:relative; height:62px; margin:-3px 0 7px; border-radius:10px; background:linear-gradient(135deg,#eaf7f2,#d8ebe6); box-shadow:inset 0 0 0 1px #cfe1da; image-rendering:pixelated; overflow:hidden; }
@@ -54,6 +75,7 @@
     .rod-stats b { color:#173d55; font-size:11px; white-space:nowrap; }
     .buy { margin-top:9px; border:0; border-radius:9px; background:#f5b74d; color:#173d55; min-height:35px; width:100%; font-weight:900; cursor:pointer; }
     .buy:hover { filter:brightness(.97); }
+    .shop-details .buy { max-width:230px;margin:12px 0 0;min-height:42px;font-size:14px; }
     .inventory-panel { width:min(900px,calc(100% - 28px)); }
     .inventory-panel h2 { margin-bottom:12px; }
     .overview-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-bottom:12px; }
@@ -156,13 +178,13 @@
     @keyframes continuePulse { from { opacity:.55; } to { opacity:1; } }
 
     @media(max-width:700px){
-      .panel{max-height:calc(100% - 70px);padding:14px}.shop-panel{width:calc(100% - 16px);max-height:calc(100% - 70px)}.inventory-panel{width:calc(100% - 16px)}
+      .panel{max-height:calc(100% - 70px);padding:14px}.shop-panel{width:calc(100% - 16px);height:calc(100% - 70px);max-height:none}.inventory-panel{width:calc(100% - 16px)}
       .brand span{display:none}.brand small{display:none}
       .mission{top:68px;width:175px;font-size:12px}
       .stats{gap:5px}.stat{min-width:68px;height:36px;font-size:13px}
       .topbar{left:10px;right:10px}.controls{left:10px;bottom:10px;gap:6px}.right-controls{right:10px;bottom:10px;display:flex;flex-direction:row;gap:6px}
       .btn{min-width:44px}.cast{width:44px;height:44px;padding:0;font-size:18px}.controls .btn:not(.cast){width:44px;height:48px;padding:0}.iconbtn{width:44px;height:44px;padding:0;font-size:18px}
-      .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.shop-item{padding:10px 7px}.shop-item b{font-size:13px}.shop-item small{font-size:10px}.rod-stats{font-size:10px}.rod-stats b{font-size:10px}.buy{min-height:38px}.inventory-grid{grid-template-columns:repeat(3,1fr)}
+      .shop-layout{grid-template-columns:42% 58%;height:calc(100% - 78px);gap:7px;min-height:0}.shop-slots{gap:5px}.shop-slot{grid-template-columns:1fr;gap:4px;padding:5px;min-height:58px}.shop-slot canvas,.shop-slot .slot-emoji{width:100%;height:38px}.shop-slot strong{font-size:11px;text-align:center}.shop-slot small{display:none}.shop-slot .slot-price{position:absolute;margin-left:7px;margin-top:-34px;color:#fff;background:#174c76cc;border-radius:99px;padding:2px 5px}.shop-details{padding:9px}.detail-preview{height:82px}.shop-details h3{font-size:15px}.detail-subtitle{font-size:10px}.detail-stat{grid-template-columns:1fr 38px;font-size:10px}.detail-stat i{display:none}.detail-stat strong{grid-column:2}.shop-details .buy{width:100%;max-width:none}.inventory-grid{grid-template-columns:repeat(3,1fr)}
       .overview-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.overview-stat{min-height:64px;padding:8px}.overview-stat strong{font-size:18px}.overview-details{gap:7px}.overview-block{padding:9px}.equipped-summary .rod-preview{flex-basis:90px;width:90px}
       #reelGame{width:calc(100% - 28px)} #track{height:78px;min-height:68px} #fishIcon{width:54px;height:32px}
       #bitePrompt{left:36%;font-size:16px;padding:8px 13px 8px 9px}
@@ -222,7 +244,7 @@
       <button id="catchContinue" type="button" tabindex="-1">Click to continue</button>
     </div>
 
-    <div id="shop" class="panel shop-panel"><button class="close" aria-label="Close shop">×</button><h2>Harbor Shop</h2><p class="panel-intro">Choose a rod for your style, or stock up on a helpful fish trap.</p><div class="shop-grid" id="shopGrid"></div></div>
+    <div id="shop" class="panel shop-panel"><button class="close" aria-label="Close shop">×</button><h2>Harbor Shop</h2><p class="panel-intro">Select a slot to inspect stats, price, and bonuses.</p><div id="shopGrid"></div></div>
     <div id="inventory" class="panel inventory-panel"><button class="close" aria-label="Close inventory">×</button><h2 id="collectionTitle">Player Inventory</h2><div id="playerOverview"></div><div class="collection-tabs"><button id="inventoryTab" class="collection-tab active">🐟 Catches</button><button id="bestiaryTab" class="collection-tab">📖 Bestiary</button></div><div id="inventoryGrid" class="inventory-grid"></div></div>
   </div>
 <script>
@@ -1054,28 +1076,49 @@ function updateHud(){
   if($('playerOverview')) renderPlayerOverview();
   renderCollection();
 }
+let selectedShopItem=4;
+function shopItemIndex(level){ return shopItems.findIndex(it=>it.level===level); }
+function rodBonusLabel(value,type){
+  const percent=Math.round(value*100);
+  if(type==='control') return `+${percent}% bigger control zone`;
+  if(type==='resilience') return `+${percent}% extra resilience`;
+  if(type==='luck') return `+${percent}% extra luck`;
+  return `${percent}%`;
+}
 function renderShop(){
-  $('shopGrid').innerHTML=shopItems.map((it,i)=>{
-    const rs=it.trap?null:rodStats[it.level];
-    const stats=rs?`<div class="rod-stats"><span>Resilience <b>${Math.round(rs.resilience*100)}%</b></span><span>Control <b>${Math.round(rs.control*100)}%</b></span><span>Luck <b>+${Math.round(rs.luck*100)}%</b></span><span>Weight limit <b>${rs.weightLimit} kg</b></span></div>`:'';
-    const owned=rs&&ownedRods.has(it.level),equipped=rs&&rod===it.level;
-    const preview=it.trap?`<div class="emoji" aria-label="Fish trap">🪤</div>`:`<div class="rod-preview"><canvas width="160" height="58" data-rod-preview="${it.level}" aria-label="${it.name} pixel-art preview"></canvas></div>`;
-    const status=rs&&owned?`<span class="item-status${equipped?' equipped':''}">${equipped?'Equipped':'Owned'}</span>`:'';
-    return `<div class="shop-item${it.trap?' trap-item':''}${equipped?' is-equipped':''}">${status}${preview}<b>${it.name}</b><small>${it.note}</small><br>${rs?`<small class="rod-rank">${rs.name} rod · Rank ${it.level}</small>`:''}${stats}
-      <button class="buy" data-i="${i}">${it.trap?'🪙 '+it.price:(equipped?'✓ Equipped':owned?'Equip':'🪙 '+it.price)}</button></div>`;
-  }).join('');
+  const selectedIndex=shopItems.some((it,i)=>i===selectedShopItem)?selectedShopItem:0;
+  selectedShopItem=selectedIndex;
+  const it=shopItems[selectedIndex];
+  const rs=it.trap?null:rodStats[it.level];
+  $('shopGrid').innerHTML=`<div class="shop-layout"><div class="shop-slots" aria-label="Shop items">${shopItems.map((item,i)=>{
+    const itemStats=item.trap?null:rodStats[item.level];
+    const owned=itemStats&&ownedRods.has(item.level),equipped=itemStats&&rod===item.level;
+    const preview=item.trap?'<div class="slot-emoji" aria-hidden="true">🪤</div>':`<canvas width="82" height="46" data-rod-preview="${item.level}" aria-label="${item.name} preview"></canvas>`;
+    return `<button type="button" class="shop-slot${i===selectedIndex?' selected':''}${equipped?' equipped':''}" data-shop-index="${i}" aria-label="View ${item.name}">${preview}<span><strong>${item.name}</strong><small>${equipped?'Equipped':owned?'Owned':item.trap?'Fish trap':'Rod'}</small></span><span class="slot-price">${equipped?'✓':owned?'Owned':'🪙 '+item.price}</span></button>`;
+  }).join('')}</div><div class="shop-details" id="shopDetails"></div></div>`;
+  const owned=rs&&ownedRods.has(it.level),equipped=rs&&rod===it.level;
+  if(it.trap){
+    $('shopDetails').innerHTML=`<div class="detail-preview"><div class="slot-emoji" style="height:100%;font-size:70px">🪤</div></div><h3>${it.name}</h3><p class="detail-subtitle">${it.note}</p><div class="detail-stats"><div class="detail-stat"><span>Catch speed</span><i><b style="width:70%"></b></i><strong>18 sec</strong></div><div class="detail-stat"><span>Target</span><i><b style="width:35%"></b></i><strong>Tiny fish</strong></div></div><button class="buy" data-i="${selectedIndex}">🪙 ${it.price} · Buy trap</button>`;
+  }else{
+    $('shopDetails').innerHTML=`<div class="detail-preview"><canvas width="320" height="116" data-detail-rod="${it.level}" aria-label="${it.name} large pixel preview"></canvas></div><h3>${it.name}</h3><p class="detail-subtitle">${it.note}</p><div class="detail-stats">
+      <div class="detail-stat"><span>Luck</span><i><b style="width:${Math.min(100,rs.luck*100*5)}%"></b></i><strong>+${Math.round(rs.luck*100)}%</strong></div>
+      <div class="detail-stat"><span>Control</span><i><b style="width:${Math.min(100,rs.control*100*5)}%"></b></i><strong>+${Math.round(rs.control*100)}%</strong></div>
+      <div class="detail-stat"><span>Resilience</span><i><b style="width:${Math.min(100,rs.resilience*100*5)}%"></b></i><strong>+${Math.round(rs.resilience*100)}%</strong></div>
+      <div class="detail-stat"><span>Weight limit</span><i><b style="width:${Math.min(100,rs.weightLimit/8.5)}%"></b></i><strong>${rs.weightLimit} kg</strong></div>
+    </div><button class="buy" data-i="${selectedIndex}">${equipped?'✓ Equipped':owned?'Equip rod':'🪙 '+it.price+' · Buy & equip'}</button>`;
+  }
   document.querySelectorAll('[data-rod-preview]').forEach(canvas=>drawPixelRodPreview(canvas,+canvas.dataset.rodPreview));
-  document.querySelectorAll('.buy').forEach(b=>b.onclick=()=>{
-    const it=shopItems[+b.dataset.i];
-    if(it.trap){
-      if(coins>=it.price){coins-=it.price;traps++;trapTimer=18;renderShop();updateHud();toast('🪤 Trap set! One tiny fish every 18 seconds');}
+  document.querySelectorAll('[data-detail-rod]').forEach(canvas=>drawPixelRodPreview(canvas,+canvas.dataset.detailRod));
+  document.querySelectorAll('[data-shop-index]').forEach(button=>button.onclick=()=>{selectedShopItem=+button.dataset.shopIndex;renderShop();});
+  document.querySelectorAll('#shopDetails .buy').forEach(b=>b.onclick=()=>{
+    const chosen=shopItems[+b.dataset.i];
+    if(chosen.trap){
+      if(coins>=chosen.price){coins-=chosen.price;traps++;trapTimer=18;renderShop();updateHud();toast('🪤 Trap set! One tiny fish every 18 seconds');}
       else toast('Not enough coins');
       return;
     }
-    if(ownedRods.has(it.level)){
-      rod=it.level;renderShop();updateHud();toast(it.name+` equipped — ${rodStats[rod].weightLimit} kg limit!`);return;
-    }
-    if(coins>=it.price){coins-=it.price;ownedRods.add(it.level);rod=it.level;renderShop();updateHud();toast(it.name+` equipped — ${rodStats[rod].weightLimit} kg limit!`);}
+    if(ownedRods.has(chosen.level)){rod=chosen.level;renderShop();updateHud();toast(chosen.name+` equipped — ${rodStats[rod].weightLimit} kg limit!`);return;}
+    if(coins>=chosen.price){coins-=chosen.price;ownedRods.add(chosen.level);rod=chosen.level;renderShop();updateHud();toast(chosen.name+` equipped — ${rodStats[rod].weightLimit} kg limit!`);}
     else toast('Not enough coins');
   });
 }
@@ -1096,7 +1139,7 @@ function renderPlayerOverview(){
     </div>
     <div class="overview-details">
       <section class="overview-block"><h3>Currently equipped</h3><div class="equipped-summary"><div class="rod-preview"><canvas width="160" height="58" data-rod-preview="${rod}" aria-label="${rs.name} rod preview"></canvas></div><div><strong>${rs.name} Rod</strong><small>Limit ${rs.weightLimit} kg · Control +${Math.round(rs.control*100)}%</small><small>Resilience +${Math.round(rs.resilience*100)}% · Luck +${Math.round(rs.luck*100)}%</small></div></div></section>
-      <section class="overview-block"><h3>Owned rods · ${ownedRods.size}</h3><div class="owned-rods">${[...ownedRods].sort((a,b)=>a-b).map(id=>`<button class="owned-rod${id===rod?' active':''}" data-equip-rod="${id}" title="Equip ${rodStats[id].name} Rod"><canvas width="86" height="40" data-rod-preview="${id}" aria-hidden="true"></canvas><span>${rodStats[id].name}${id===rod?' ✓':''}</span></button>`).join('')}</div><p class="overview-note">Select an owned rod to equip it.</p></section>
+      <section class="overview-block"><h3>Owned rods · ${ownedRods.size}</h3><div class="owned-rods">${[...ownedRods].sort((a,b)=>a-b).map(id=>`<button class="owned-rod${id===rod?' active':''}" data-equip-rod="${id}" title="Equip ${rodStats[id].name} Rod"><canvas width="86" height="40" data-rod-preview="${id}" aria-hidden="true"></canvas><span>${rodStats[id].name}${id===rod?' ✓':''}</span></button>`).join('')}</div><p class="overview-note">Owned rod bonuses: select a rod to equip it. Control, resilience, and luck show as percentage bonuses.</p></section>
       <section class="overview-block"><h3>Fish traps</h3><div class="equipped-summary"><strong style="font-size:20px">🪤 ${traps} active</strong><small>${traps?`Next catch in about ${Math.ceil(trapTimer)} sec`:'No traps set — visit the Harbor Shop'}</small></div></section>
       <section class="overview-block"><h3>Collection record</h3><div class="equipped-summary"><strong style="font-size:16px">${caught.length?`${caught.length} catch${caught.length===1?'':'es'} logged`:'No catches yet'}</strong><small>${speciesCount?`${speciesCount} unique species · ${catalog.length-speciesCount} still undiscovered`:'Cast a line or use a net to start your collection'}</small></div></section>
     </div>`;
