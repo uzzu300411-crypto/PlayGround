@@ -71,6 +71,8 @@
     .map-location strong { display:block; font-size:19px; }
     .map-location small { display:block; margin-top:7px; color:#66808c; line-height:1.45; }
     .quest-panel { width:min(520px,calc(100% - 28px)); }
+    .shop-panel.quest-mode { display:flex; flex-direction:column; }
+    .shop-panel.quest-mode #shopGrid { flex:1 1 auto; height:auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
     .quest-list { display:grid; gap:9px; }
     .quest-card { border:2px solid #d8e9df; border-radius:14px; background:white; padding:12px; }
     .quest-card h3 { margin:0 0 4px; font-size:16px; }
@@ -1456,6 +1458,7 @@ function rodBonusLabel(value,type){
   return `${percent}%`;
 }
 function renderShop(){
+  $('shop').classList.toggle('quest-mode',currentNpc==='quest');
   $('shop').querySelector('h2').textContent=currentNpc==='quest'?'Quest Giver':'Stallkeeper';
   if(currentNpc==='quest'){
     renderTownQuests();
