@@ -41,10 +41,19 @@
     .shop-item small { color:#66808c; }
     .buy { margin-top:8px; border:0; border-radius:8px; background:#f5b74d; color:#173d55; height:32px; width:100%; font-weight:900; cursor:pointer; }
     .inventory-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
-    .fish-card { min-height:92px; border:2px solid #d7e9df; border-radius:12px; background:white; display:flex; flex-direction:column; justify-content:center; align-items:center; font-size:12px; font-weight:900; gap:2px; }
+    .collection-tabs { display:flex; gap:8px; margin:-4px 0 12px; }
+    .collection-tab { flex:1; border:0; border-radius:10px; padding:9px; background:#e8f4ed; color:#315d68; font-weight:900; cursor:pointer; }
+    .collection-tab.active { background:#174c76; color:white; }
+    .fish-card { min-height:92px; border:2px solid #d7e9df; border-radius:12px; background:white; display:flex; flex-direction:column; justify-content:center; align-items:center; font-size:12px; font-weight:900; gap:2px; text-align:center; padding:5px; }
     .fish-card i { font-style:normal; font-size:31px; }
     .fish-card small { color:#66808c; font-weight:700; }
     .fish-card .qstars { color:#f5a623; letter-spacing:1px; }
+    .rarity-label { font-size:9px; font-weight:900; letter-spacing:.5px; text-transform:uppercase; }
+    .rarity-common,.rarity-uncommon,.rarity-rare,.rarity-epic { color:#ed5148; }
+    .rarity-legendary { color:#d99400; }
+    .rarity-mythical { color:#913ce0; }
+    .rarity-exotic,.rarity-rainbow,.rarity-secret { color:#222; background:linear-gradient(100deg,#111 15%,#fff 45%,#111 70%); background-size:220% auto; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:rarityShine 1.4s linear infinite; }
+    @keyframes rarityShine { to { background-position:220% center; } }
 
     /* ---------- POV hint ---------- */
     #hint { position:absolute; left:50%; bottom:24px; transform:translateX(-50%); background:#123a5ed9; border:2px solid #bdefff88; border-radius:99px; padding:8px 18px; font-size:13px; font-weight:800; white-space:nowrap; }
@@ -60,6 +69,11 @@
     #reelGame.show { opacity:1; visibility:visible; }
     #reelSpecies { text-align:center; font-weight:900; font-size:14px; margin-bottom:2px; text-shadow:0 2px 4px #0009; }
     #reelRarity { text-align:center; font-size:10px; letter-spacing:2px; font-weight:900; opacity:.9; margin-bottom:7px; }
+    #reelBang { width:42px; height:42px; margin:0 auto 5px; border-radius:50%; display:grid; place-items:center; background:#ed5148; color:white; border:3px solid white; box-shadow:0 4px 12px #0005; font-size:30px; line-height:1; font-weight:1000; text-shadow:0 2px 3px #0005; }
+    #reelBang.rarity-legendary { background:#ffd447; color:#634400; }
+    #reelBang.rarity-mythical { background:#913ce0; color:white; }
+    #reelBang.rarity-exotic,#reelBang.rarity-rainbow,#reelBang.rarity-secret { color:#111; background:linear-gradient(135deg,#fff 0%,#111 28%,#fff 48%,#111 72%,#fff 100%); background-size:220% 220%; animation:bangShine .9s linear infinite; text-shadow:0 0 5px white; }
+    @keyframes bangShine { to { background-position:100% 100%; } }
     #progressWrap { height:14px; border:2px solid #fff; border-radius:99px; background:#0d3555cc; overflow:hidden; margin-bottom:8px; box-shadow:0 3px 8px #0006; }
     #catchFill { height:100%; width:30%; background:linear-gradient(90deg,#58d9a8,#b6ff7a); transition:width .08s linear; }
     #catchFill.danger { background:linear-gradient(90deg,#ff745b,#ffb03a); }
@@ -126,6 +140,7 @@
     <div id="bitePrompt"><div class="bang">!</div><div>HOOK!<br><small style="font-size:12px">TAP / CLICK / SPACE</small></div></div>
 
     <div id="reelGame">
+      <div id="reelBang" class="rarity-common" aria-label="Common rarity">!</div>
       <div id="reelSpecies">🐟 Bluegill</div>
       <div id="reelRarity">COMMON</div>
       <div id="progressWrap"><div id="catchFill"></div></div>
@@ -150,7 +165,7 @@
     </div>
 
     <div id="shop" class="panel"><button class="close">×</button><h2>Harbor Shop</h2><div class="shop-grid" id="shopGrid"></div></div>
-    <div id="inventory" class="panel"><button class="close">×</button><h2>Catch Collection</h2><div id="inventoryGrid" class="inventory-grid"></div></div>
+    <div id="inventory" class="panel"><button class="close">×</button><h2 id="collectionTitle">Catch Collection</h2><div class="collection-tabs"><button id="inventoryTab" class="collection-tab active">🎒 Inventory</button><button id="bestiaryTab" class="collection-tab">📖 Bestiary</button></div><div id="inventoryGrid" class="inventory-grid"></div></div>
   </div>
 <script>
 "use strict";
@@ -170,16 +185,23 @@ let traps=0, netCooldown=0, trapTimer=18;
 // speed = cruise speed (track/sec), dart = burst strength, dartGap = sec between darts,
 // zone = catch-zone height (fraction of track), weight = kg range, w = rarity weight
 const tinyFish=[
-  {name:'Minnow', emoji:'🐟', value:8,  color:'#69c8dd', rarity:'Tiny', weight:[.03,.12], w:45},
-  {name:'Goldfish', emoji:'🐠', value:14, color:'#f7a33b', rarity:'Tiny', weight:[.05,.25], w:38},
-  {name:'Silver Fry',emoji:'🐟', value:12, color:'#c7edf2', rarity:'Tiny', weight:[.04,.18], w:17},
+  {name:'Minnow', emoji:'🐟', value:8, color:'#69c8dd', rarity:'Common', weight:[.03,.12], w:45},
+  {name:'Goldfish', emoji:'🐠', value:14, color:'#f7a33b', rarity:'Uncommon', weight:[.05,.25], w:38},
+  {name:'Silver Fry',emoji:'🐟', value:12, color:'#c7edf2', rarity:'Common', weight:[.04,.18], w:17},
 ];
 const fishTypes=[
-  {name:'Brook Trout', emoji:'🐟', value:62, color:'#79aeb0', rarity:'Huge', speed:.42, dart:1.25, dartGap:2.1, zone:.22, weight:[2.0,7.5], w:36},
-  {name:'Rainbow Trout', emoji:'🐟', value:78, color:'#e1a56f', rarity:'Huge', speed:.46, dart:1.45, dartGap:1.9, zone:.20, weight:[3.0,9.5], w:29},
-  {name:'Bluefin Tuna', emoji:'🐟', value:105, color:'#3f78a8', rarity:'Rare Huge', speed:.52, dart:1.7, dartGap:1.7, zone:.18, weight:[45,180], w:22},
-  {name:'Golden Tuna', emoji:'🐠', value:150, color:'#f5b84b', rarity:'Epic Huge', speed:.58, dart:2.0, dartGap:1.5, zone:.16, weight:[70,220], w:13},
+  {name:'Brook Trout', emoji:'🐟', value:62, color:'#79aeb0', rarity:'Common', speed:.42, dart:1.25, dartGap:2.1, zone:.22, weight:[2.0,7.5], w:35},
+  {name:'Rainbow Trout', emoji:'🐟', value:78, color:'#e1a56f', rarity:'Uncommon', speed:.46, dart:1.45, dartGap:1.9, zone:.20, weight:[3.0,9.5], w:24},
+  {name:'Bluefin Tuna', emoji:'🐟', value:105, color:'#3f78a8', rarity:'Rare', speed:.52, dart:1.7, dartGap:1.7, zone:.18, weight:[45,180], w:17},
+  {name:'Golden Tuna', emoji:'🐠', value:150, color:'#f5b84b', rarity:'Epic', speed:.58, dart:2.0, dartGap:1.5, zone:.16, weight:[70,220], w:10},
+  {name:'Sunscale Marlin', emoji:'🐡', value:230, color:'#f5d35b', rarity:'Legendary', speed:.62, dart:2.2, dartGap:1.4, zone:.15, weight:[90,260], w:6},
+  {name:'Abyssal Angler', emoji:'🐟', value:340, color:'#8754c7', rarity:'Mythical', speed:.68, dart:2.45, dartGap:1.25, zone:.14, weight:[35,140], w:3},
+  {name:'Phantom Eel', emoji:'🐍', value:500, color:'#a86bea', rarity:'Exotic', speed:.72, dart:2.7, dartGap:1.1, zone:.13, weight:[12,80], w:2},
+  {name:'Prism Koi', emoji:'🐠', value:800, color:'#ff76bd', rarity:'Rainbow', speed:.77, dart:2.9, dartGap:1.0, zone:.12, weight:[8,60], w:1.5},
+  {name:'The Nameless', emoji:'🦈', value:1500, color:'#202532', rarity:'Secret', speed:.83, dart:3.2, dartGap:.9, zone:.11, weight:[180,900], w:1.5},
 ];
+const rarityClass=rarity=>'rarity-'+String(rarity).toLowerCase().replace(/[^a-z]+/g,'-');
+const rarityRank={Common:1,Uncommon:2,Rare:3,Epic:4,Legendary:5,Mythical:6,Exotic:7,Rainbow:8,Secret:9};
 const mutations=[
   {name:'Shimmering',multiplier:1.5,color:'#8bdeff'},
   {name:'Gilded',multiplier:2,color:'#ffc94a'},
@@ -201,7 +223,7 @@ let caught=[];
 function pickFish(){
   // Better rods slightly improve the odds of rare fish.
   const bonus=[0,.12,.28][rod-1];
-  const weights=fishTypes.map(f=>f.w*(f.rarity==='Epic'||f.rarity==='Rare'?1+bonus*2:1-bonus*.4));
+  const weights=fishTypes.map(f=>f.w*(rarityRank[f.rarity]>=3?1+bonus*2:1-bonus*.4));
   let r=Math.random()*weights.reduce((a,b)=>a+b,0);
   for(let i=0;i<fishTypes.length;i++){ r-=weights[i]; if(r<=0) return fishTypes[i]; }
   return fishTypes[0];
@@ -295,7 +317,10 @@ function hookFish(){
   $('bitePrompt').classList.remove('show');
   $('reelSpecies').textContent=catchFish.emoji+' '+catchFish.name;
   $('reelRarity').textContent=catchFish.rarity.toUpperCase();
-  $('reelRarity').style.color=catchFish.color;
+  $('reelRarity').className='rarity-label '+rarityClass(catchFish.rarity);
+  const bang=$('reelBang');
+  bang.className=rarityClass(catchFish.rarity);
+  bang.setAttribute('aria-label',`${catchFish.rarity} rarity`);
   $('fishIcon').innerHTML=fishSVG(catchFish.color);
   $('reelGame').classList.add('show');
   $('holdPad').classList.add('show');
@@ -347,7 +372,7 @@ function presentCatch(fish,leveled=false){
   $('cName').textContent=fish.name;
   $('cSub').textContent=`${fish.weight<1?fish.weight.toFixed(2):fish.weight.toFixed(1)} kg`;
   $('cRarity').textContent=fish.rarity;
-  $('cRarity').style.color=fish.color;
+  $('cRarity').className='c-rarity '+rarityClass(fish.rarity);
   $('cMutation').textContent=fish.mutation?`✨ ${fish.mutation.name} mutation · ×${fish.mutation.multiplier}`:'';
   $('cMutation').style.display=fish.mutation?'block':'none';
   $('cMutation').style.color=fish.mutation?.color||'';
@@ -369,7 +394,7 @@ function finishCatch(){
   const fish={...catchFish,value,weight,quality,mutation};
   caught.push(fish);
   coins+=value;
-  xp+=({Common:10,Uncommon:14,Rare:20,Epic:30}[catchFish.rarity]||10)+(quality===3?12:0);
+  xp+=({Common:10,Uncommon:14,Rare:20,Epic:30,Legendary:45,Mythical:65,Exotic:85,Rainbow:110,Secret:150}[catchFish.rarity]||10)+(quality===3?12:0);
   let leveled=false;
   if(xp>=100){ level++; xp-=100; coins+=100; leveled=true; }
   quest++;
@@ -791,7 +816,7 @@ function updateHud(){
   $('coins').textContent=coins; $('level').textContent=level;
   $('questNum').textContent=quest+'/'+QUEST_GOAL;
   $('questFill').style.width=Math.min(100,quest/QUEST_GOAL*100)+'%';
-  renderInventory();
+  renderCollection();
 }
 function renderShop(){
   $('shopGrid').innerHTML=shopItems.map((it,i)=>`
@@ -813,10 +838,31 @@ function renderShop(){
 function renderInventory(){
   $('inventoryGrid').innerHTML=caught.length?caught.map(f=>`
     <div class="fish-card"><i>${f.emoji}</i><span>${f.name}</span>
+    <small class="rarity-label ${rarityClass(f.rarity)}">${f.rarity}</small>
     <small>🪙 ${f.value} · ${f.weight?f.weight.toFixed(1)+' kg':''}</small>
     <small class="qstars">${'★'.repeat(f.quality||1)}${'☆'.repeat(3-(f.quality||1))}</small></div>`).join('')
     :'<div style="grid-column:1/-1;text-align:center;color:#789;padding:30px">No fish caught yet</div>';
 }
+function renderBestiary(){
+  const catalog=[...tinyFish,...fishTypes];
+  const counts=new Map();
+  for(const fish of caught) counts.set(fish.name,(counts.get(fish.name)||0)+1);
+  $('inventoryGrid').innerHTML=catalog.map(f=>{
+    const count=counts.get(f.name)||0;
+    return `<div class="fish-card"><i>${count?f.emoji:'❔'}</i><span>${count?f.name:'Undiscovered'}</span>
+      <small class="rarity-label ${rarityClass(f.rarity)}">${f.rarity}</small>
+      <small>${count?`Caught ${count}×`:'Not yet caught'}</small></div>`;
+  }).join('');
+}
+let collectionView='inventory';
+function renderCollection(){
+  $('inventoryTab').classList.toggle('active',collectionView==='inventory');
+  $('bestiaryTab').classList.toggle('active',collectionView==='bestiary');
+  $('collectionTitle').textContent=collectionView==='inventory'?'Catch Collection':'Fish Bestiary';
+  if(collectionView==='bestiary') renderBestiary(); else renderInventory();
+}
+$('inventoryTab').onclick=()=>{collectionView='inventory';renderCollection();};
+$('bestiaryTab').onclick=()=>{collectionView='bestiary';renderCollection();};
 
 /* ================= input ================= */
 const castBtn=$('castBtn');
@@ -863,7 +909,7 @@ addEventListener('blur',()=>{heldSrc.pointer=heldSrc.space=heldSrc.key=false;hol
 
 function openPanel(id){
   if(gameState!=='idle'){ toast('Finish fishing first! 🎣'); return; }
-  if(id==='inventory') renderInventory();
+  if(id==='inventory') renderCollection();
   $(id).classList.add('open');
 }
 $('shopBtn').onclick=()=>openPanel('shop');
