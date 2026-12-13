@@ -82,11 +82,13 @@
     #holdPad.held { background:linear-gradient(145deg,#ffe76a,#ff9d37); color:#5a3b00; transform:translateX(-50%) translateY(3px); }
 
     /* ---------- Catch reveal card ---------- */
-    #catchCard { position:absolute; left:50%; bottom:150px; transform:translate(-50%,30px) scale(.8); opacity:0; visibility:hidden; transition:.22s cubic-bezier(.2,1.6,.4,1); background:#fffaf0f2; color:var(--ink); border:4px solid #fff; border-radius:20px; box-shadow:0 18px 50px #163d68aa; padding:14px 26px; text-align:center; text-shadow:none; min-width:220px; }
+    #catchCard { position:absolute; left:50%; top:17%; transform:translate(-50%,30px) scale(.8); opacity:0; visibility:hidden; transition:.22s cubic-bezier(.2,1.6,.4,1); background:#fffaf0f2; color:var(--ink); border:4px solid #fff; border-radius:20px; box-shadow:0 18px 50px #163d68aa; padding:14px 26px; text-align:center; text-shadow:none; min-width:220px; z-index:5; }
     #catchCard.show { opacity:1; visibility:visible; transform:translate(-50%,0) scale(1); }
     #catchCard .c-emoji { font-size:52px; line-height:1; }
     #catchCard .c-name { font-size:22px; font-weight:900; }
     #catchCard .c-sub { font-size:13px; font-weight:800; color:#5d7a88; }
+    #catchCard .c-rarity { display:inline-block; margin-top:5px; padding:3px 9px; border-radius:99px; background:#e6f4f2; color:#315d68; font-size:11px; font-weight:900; text-transform:uppercase; letter-spacing:.7px; }
+    #catchCard .c-mutation { display:none; margin-top:5px; color:#8a4bb8; font-size:12px; font-weight:900; }
     #catchCard .c-stars { font-size:20px; color:#f5a623; letter-spacing:3px; }
     #catchCard .c-coins { font-size:17px; font-weight:900; color:#c77400; margin-top:2px; }
     #catchCard .c-perfect { display:inline-block; background:#ffc94a; border-radius:99px; padding:2px 12px; font-size:12px; font-weight:900; color:#5a3b00; margin-top:5px; }
@@ -95,14 +97,16 @@
       .brand span{display:none}.brand small{display:none}
       .mission{top:68px;width:175px;font-size:12px}
       .stats{gap:5px}.stat{min-width:68px;height:36px;font-size:13px}
-      .topbar{left:10px;right:10px}.controls{left:10px;bottom:10px}.right-controls{right:10px;bottom:10px}
-      .cast{width:104px;height:52px}.iconbtn{width:52px;height:52px}
+      .topbar{left:10px;right:10px}.controls{left:10px;bottom:10px;gap:6px}.right-controls{right:10px;bottom:10px;display:grid;grid-template-columns:repeat(2,44px);gap:6px}
+      .btn{min-width:44px}.cast{width:96px;height:48px;font-size:15px}.controls .btn:not(.cast){width:44px;height:48px;padding:0}.iconbtn{width:44px;height:44px;padding:0;font-size:18px}
       .shop-grid{grid-template-columns:repeat(2,1fr)}.inventory-grid{grid-template-columns:repeat(3,1fr)}
       #reelGame{right:10px;width:82px} #track{height:42vh} #fishIcon{width:52px;height:31px}
       #bitePrompt{left:36%;font-size:16px;padding:8px 13px 8px 9px}
       #hint{display:none}
       #holdPad{bottom:84px}
-      #catchCard{bottom:170px}
+      #catchCard{top:12%;max-width:calc(100% - 28px);max-height:calc(100% - 146px);overflow:auto;padding:9px 16px}
+      #catchCard .c-emoji{font-size:44px}
+      #catchCard .c-name{font-size:20px}
     }
   </style>
 </head>
@@ -137,7 +141,9 @@
     <div id="catchCard">
       <div class="c-emoji" id="cEmoji">🐟</div>
       <div class="c-name" id="cName">Bluegill</div>
-      <div class="c-sub" id="cSub">0.5 kg · Common</div>
+      <div class="c-sub" id="cSub">0.5 kg</div>
+      <div class="c-rarity" id="cRarity">Common</div>
+      <div class="c-mutation" id="cMutation"></div>
       <div class="c-stars" id="cStars">★★★</div>
       <div class="c-coins" id="cCoins">+🪙 18</div>
       <div id="cPerfect" class="c-perfect" style="display:none">PERFECT CATCH!</div>
@@ -174,6 +180,16 @@ const fishTypes=[
   {name:'Bluefin Tuna', emoji:'🐟', value:105, color:'#3f78a8', rarity:'Rare Huge', speed:.52, dart:1.7, dartGap:1.7, zone:.18, weight:[45,180], w:22},
   {name:'Golden Tuna', emoji:'🐠', value:150, color:'#f5b84b', rarity:'Epic Huge', speed:.58, dart:2.0, dartGap:1.5, zone:.16, weight:[70,220], w:13},
 ];
+const mutations=[
+  {name:'Shimmering',multiplier:1.5,color:'#8bdeff'},
+  {name:'Gilded',multiplier:2,color:'#ffc94a'},
+  {name:'Cosmic',multiplier:3,color:'#c58cff'},
+];
+function rollMutation(){
+  const roll=Math.random();
+  if(roll>.09) return null;
+  return {...mutations[roll<.055?0:roll<.082?1:2]};
+}
 const shopItems=[
   {name:'Bamboo Rod',emoji:'🎣',price:100,level:1,note:'Starter rod'},
   {name:'Steel Rod', emoji:'🎣',price:320,level:2,note:'Wider catch zone · calmer fish'},
@@ -297,16 +313,19 @@ function pickTinyFish(){
   return tinyFish[0];
 }
 function catchTinyFish(source='Net'){
-  if(gameState==='reel'||gameState==='bite'||gameState==='casting'||gameState==='waiting'){
+  if(gameState!=='idle'){
     toast('Finish fishing first!');return;
   }
-  const fish=pickTinyFish();
-  const weight=Math.round(rand(fish.weight[0],fish.weight[1])*100)/100;
-  caught.push({...fish,weight,quality:1,source});
-  coins+=fish.value; xp+=3; quest++;
-  if(quest>=QUEST_GOAL){quest=0;coins+=60;toast('🏆 Quest complete! +🪙60');}
+  const base=pickTinyFish(), mutation=rollMutation();
+  const value=Math.round(base.value*(mutation?.multiplier||1));
+  const fish={...base,value,weight:Math.round(rand(base.weight[0],base.weight[1])*100)/100,quality:1,source,mutation};
+  caught.push(fish);
+  coins+=value; xp+=3; quest++;
+  let questMsg='';
+  if(quest>=QUEST_GOAL){quest=0;coins+=60;questMsg='🏆 Quest complete! +🪙60';}
+  presentCatch(fish,false);
   updateHud(); sfxCatch(); spawnSplash(W*.33,H*.68,18);
-  toast(`${fish.emoji} ${source} caught ${fish.name}! +🪙${fish.value}`);
+  toast(`${fish.emoji} ${source} caught ${fish.name}! +🪙${fish.value}${questMsg?' · '+questMsg:''}`);
 }
 function escapeFish(reason){
   gameState='escaped'; stateT=0;
@@ -321,13 +340,33 @@ function resetFishUI(){
   $('reelGame').classList.remove('show'); $('holdPad').classList.remove('show'); $('holdPad').classList.remove('held');
   heldSrc.pointer=heldSrc.space=heldSrc.key=false;
 }
+function presentCatch(fish,leveled=false){
+  gameState='caught'; stateT=0; catchFish=fish; bobber.visible=false;
+  resetFishUI(); $('castBtn').style.display='none';
+  $('cEmoji').textContent=fish.emoji;
+  $('cName').textContent=fish.name;
+  $('cSub').textContent=`${fish.weight<1?fish.weight.toFixed(2):fish.weight.toFixed(1)} kg`;
+  $('cRarity').textContent=fish.rarity;
+  $('cRarity').style.color=fish.color;
+  $('cMutation').textContent=fish.mutation?`✨ ${fish.mutation.name} mutation · ×${fish.mutation.multiplier}`:'';
+  $('cMutation').style.display=fish.mutation?'block':'none';
+  $('cMutation').style.color=fish.mutation?.color||'';
+  $('cStars').textContent='★'.repeat(fish.quality||1)+'☆'.repeat(3-(fish.quality||1));
+  $('cCoins').textContent=`+🪙 ${fish.value}`+(leveled?' · 🌟 LEVEL UP! +🪙100':'');
+  $('cPerfect').style.display=fish.quality===3?'inline-block':'none';
+  $('catchCard').classList.add('show');
+  clearTimeout(presentCatch._cardTimer); clearTimeout(presentCatch._idleTimer);
+  presentCatch._cardTimer=setTimeout(()=>$('catchCard').classList.remove('show'),3600);
+  presentCatch._idleTimer=setTimeout(()=>{if(gameState==='caught')resetToIdle();},3600);
+}
 function finishCatch(){
   const perfectRatio=inZoneTime>0?perfectTime/inZoneTime:0;
   const quality=perfectRatio>=.45?3:perfectRatio>=.22?2:1;
   const mult=[1,1.25,1.5][quality-1];
-  const value=Math.round(catchFish.value*mult);
+  const mutation=rollMutation();
+  const value=Math.round(catchFish.value*mult*(mutation?.multiplier||1));
   const weight=Math.round(rand(catchFish.weight[0],catchFish.weight[1])*10)/10;
-  const fish={...catchFish,value,weight,quality};
+  const fish={...catchFish,value,weight,quality,mutation};
   caught.push(fish);
   coins+=value;
   xp+=({Common:10,Uncommon:14,Rare:20,Epic:30}[catchFish.rarity]||10)+(quality===3?12:0);
@@ -337,22 +376,9 @@ function finishCatch(){
   let questMsg='';
   if(quest>=QUEST_GOAL){ quest=0; coins+=60; questMsg='🏆 Quest complete! +🪙60'; }
   const s=bobberSpot(); spawnSplash(s.x,s.y,26); spawnRipple(s.x,s.y,4);
-  gameState='caught'; stateT=0;
-  resetFishUI();
-  $('castBtn').style.display='none';
-  sfxCatch();
-  // reveal card
-  $('cEmoji').textContent=fish.emoji;
-  $('cName').textContent=fish.name;
-  $('cSub').textContent=`${weight.toFixed(1)} kg · ${fish.rarity}`;
-  $('cStars').textContent='★'.repeat(quality)+'☆'.repeat(3-quality);
-  $('cCoins').textContent=`+🪙 ${value}`+(leveled?' · 🌟 LEVEL UP! +🪙100':'');
-  $('cPerfect').style.display=quality===3?'inline-block':'none';
-  $('catchCard').classList.add('show');
-  setTimeout(()=>$('catchCard').classList.remove('show'),3600);
-  updateHud();
+  presentCatch(fish,leveled);
+  sfxCatch(); updateHud();
   toast(`${fish.emoji} Caught ${fish.name}! ${questMsg}`.trim());
-  setTimeout(()=>{ if(gameState==='caught') resetToIdle(); },1600);
 }
 
 /* ================= reel minigame update ================= */
@@ -728,15 +754,24 @@ function drawFishShape(x,y,wdt,angle,color){
   ctx.restore();
 }
 function drawLeapFish(t){
-  if(gameState!=='caught') return;
+  if(gameState!=='caught'||catchFish?.source) return;
   const p=clamp(stateT/1.5,0,1), s=bobberSpot();
-  // leap from the bobber toward the camera, growing as it approaches (pure POV)
-  const ex=lerp(s.x,W*.46,p), ey=lerp(s.y,H*.80,p*p)-Math.sin(p*Math.PI)*H*.16;
-  const wdt=lerp(46,190,p);
-  drawFishShape(ex,ey,wdt,-.5+p*.7+Math.sin(t*16)*.12,catchFish.color);
-  // line from rod tip to the fish's mouth
+  // The catch stays attached to the line instead of disappearing after the minigame.
+  // It leaps, then settles into a visible swimming pose beside the rod.
+  const ex=p<1?lerp(s.x,W*.46,p):W*.44+Math.sin(t*2.1)*22;
+  const ey=p<1?(lerp(s.y,H*.80,p*p)-Math.sin(p*Math.PI)*H*.16):(H*.73+Math.sin(t*3.4)*8);
+  const wdt=p<1?lerp(46,190,p):clamp(W*.105,82,118);
+  const swimAngle=Math.sin(t*3.2)*.12+(p<1?-.5+p*.7: -.15);
+  drawFishShape(ex,ey,wdt,swimAngle,catchFish.color);
+  // A small tail wag makes the attached catch read as alive, even in the reveal.
+  ctx.strokeStyle='#ffffff45';ctx.lineWidth=Math.max(1,wdt*.025);
+  ctx.beginPath();ctx.moveTo(ex-wdt*.46,ey);
+  ctx.quadraticCurveTo(ex-wdt*.62,ey+Math.sin(t*9)*wdt*.10,ex-wdt*.78,ey);
+  ctx.stroke();
+  // line from rod tip to the fish's mouth stays connected throughout the reveal
   ctx.strokeStyle='#ffffffcc';ctx.lineWidth=1.8;
-  ctx.beginPath();ctx.moveTo(rodTip.x,rodTip.y);ctx.quadraticCurveTo((rodTip.x+ex)/2,(rodTip.y+ey)/2+40,ex+wdt*.32,ey-wdt*.06);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(rodTip.x,rodTip.y);
+  ctx.quadraticCurveTo((rodTip.x+ex)/2,(rodTip.y+ey)/2+40,ex+wdt*.34,ey-wdt*.02);ctx.stroke();
 }
 function drawFx(){
   ctx.fillStyle='#eafcff';
