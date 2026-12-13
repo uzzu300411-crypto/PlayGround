@@ -99,7 +99,7 @@
     #holdPad.held { background:linear-gradient(145deg,#ffe76a,#ff9d37); color:#5a3b00; transform:translateX(-50%) translateY(3px); }
 
     /* ---------- Catch reveal card ---------- */
-    #catchCard { position:absolute; left:50%; top:17%; transform:translate(-50%,30px) scale(.8); opacity:0; visibility:hidden; transition:.22s cubic-bezier(.2,1.6,.4,1); background:#fffaf0f2; color:var(--ink); border:4px solid #fff; border-radius:20px; box-shadow:0 18px 50px #163d68aa; padding:14px 26px; text-align:center; text-shadow:none; min-width:220px; z-index:5; }
+    #catchCard { position:absolute; left:50%; top:17%; transform:translate(-50%,30px) scale(.8); opacity:0; visibility:hidden; transition:.22s cubic-bezier(.2,1.6,.4,1); background:#fffaf0f2; color:var(--ink); border:4px solid #fff; border-radius:20px; box-shadow:0 18px 50px #163d68aa; padding:14px 26px; text-align:center; text-shadow:none; min-width:220px; z-index:5; pointer-events:auto; }
     #catchCard.show { opacity:1; visibility:visible; transform:translate(-50%,0) scale(1); }
     #catchCard .c-emoji { font-size:52px; line-height:1; }
     #catchCard .c-name { font-size:22px; font-weight:900; }
@@ -109,14 +109,15 @@
     #catchCard .c-stars { font-size:20px; color:#f5a623; letter-spacing:3px; }
     #catchCard .c-coins { font-size:17px; font-weight:900; color:#c77400; margin-top:2px; }
     #catchCard .c-perfect { display:inline-block; background:#ffc94a; border-radius:99px; padding:2px 12px; font-size:12px; font-weight:900; color:#5a3b00; margin-top:5px; }
-    #catchContinue { display:none; margin:10px -10px -8px; padding-top:9px; border-top:2px solid #d7e9df; color:#315d68; font-size:13px; font-weight:900; cursor:pointer; animation:continuePulse .8s ease-in-out infinite alternate; }
+    #catchContinue { display:none; margin:10px -10px -8px; padding:9px 10px 0; border:0; border-top:2px solid #d7e9df; background:transparent; color:#315d68; font:inherit; font-size:13px; font-weight:900; cursor:pointer; animation:continuePulse .8s ease-in-out infinite alternate; }
+    #catchContinue:focus-visible { outline:3px solid #174c76; outline-offset:3px; border-radius:6px; }
     @keyframes continuePulse { from { opacity:.55; } to { opacity:1; } }
 
     @media(max-width:700px){
       .brand span{display:none}.brand small{display:none}
       .mission{top:68px;width:175px;font-size:12px}
       .stats{gap:5px}.stat{min-width:68px;height:36px;font-size:13px}
-      .topbar{left:10px;right:10px}.controls{left:10px;bottom:10px;gap:6px}.right-controls{right:10px;bottom:10px;display:grid;grid-template-columns:repeat(2,44px);gap:6px}
+      .topbar{left:10px;right:10px}.controls{left:10px;bottom:10px;gap:6px}.right-controls{right:10px;bottom:10px;display:flex;flex-direction:row;gap:6px}
       .btn{min-width:44px}.cast{width:96px;height:48px;font-size:15px}.controls .btn:not(.cast){width:44px;height:48px;padding:0}.iconbtn{width:44px;height:44px;padding:0;font-size:18px}
       .shop-grid{grid-template-columns:repeat(2,1fr)}.inventory-grid{grid-template-columns:repeat(3,1fr)}
       #reelGame{right:10px;width:82px} #track{height:42vh} #fishIcon{width:52px;height:31px}
@@ -167,7 +168,7 @@
       <div class="c-stars" id="cStars">★★★</div>
       <div class="c-coins" id="cCoins">+🪙 18</div>
       <div id="cPerfect" class="c-perfect" style="display:none">PERFECT CATCH!</div>
-      <div id="catchContinue" role="button" tabindex="-1">Click to continue</div>
+      <button id="catchContinue" type="button" tabindex="-1">Click to continue</button>
     </div>
 
     <div id="shop" class="panel"><button class="close">×</button><h2>Harbor Shop</h2><div class="shop-grid" id="shopGrid"></div></div>
@@ -927,8 +928,8 @@ function continueFromCatch(){
   $('catchCard').classList.remove('show');
   resetToIdle();
 }
-$('catchContinue').addEventListener('pointerdown',e=>{e.stopPropagation();continueFromCatch();});
-$('catchCard').addEventListener('pointerdown',e=>{if(e.target!==$('catchContinue'))continueFromCatch();});
+$('catchContinue').addEventListener('click',continueFromCatch);
+$('catchCard').addEventListener('click',e=>{if(e.target!==$('catchContinue'))continueFromCatch();});
 
 /* ================= input ================= */
 const castBtn=$('castBtn');
