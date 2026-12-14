@@ -18,19 +18,29 @@
     #game { position:fixed; inset:0; width:100%; height:100%; touch-action:none; }
     #hud { position:fixed; inset:0; pointer-events:none; color:white; text-shadow:0 2px 3px #1238; }
     #hud.auth-blocked { visibility:hidden; }
-    #authOverlay { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; padding:18px; background:linear-gradient(145deg,#09243def,#174c76eb); backdrop-filter:blur(8px); }
+    #authOverlay { position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center; overflow-y:auto; overscroll-behavior:contain; padding:12px; background:linear-gradient(145deg,#09243def,#174c76eb); backdrop-filter:blur(8px); }
     #authOverlay.hidden { display:none; }
-    .auth-card { width:min(420px,100%); max-height:calc(100% - 36px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y; background:linear-gradient(145deg,#fffdf7,#edf7f2); color:var(--ink); border:3px solid #fff; border-radius:24px; box-shadow:0 24px 70px #071a2f99; padding:24px; text-align:center; }
+    .auth-card { flex:0 0 auto; width:min(420px,100%); max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y; background:linear-gradient(145deg,#fffdf7,#edf7f2); color:var(--ink); border:3px solid #fff; border-radius:24px; box-shadow:0 24px 70px #071a2f99; padding:24px; text-align:center; }
     .auth-card .auth-logo { font-size:52px; margin-bottom:2px; }
     .auth-card h2 { margin:4px 0 6px; font-family:"Fredoka","Nunito","Trebuchet MS",sans-serif; font-size:34px; font-weight:700; letter-spacing:-1px; }
     .auth-card p { margin:0 0 16px; color:#66808c; font-size:14px; }
     .auth-card label { display:block; margin:10px 0 5px; text-align:left; font-size:13px; font-weight:900; }
     .auth-card input { width:100%; height:44px; border:2px solid #b9d3cd; border-radius:12px; padding:10px 12px; font:inherit; outline:none; }
+    @media(max-height:600px){
+      #authOverlay { padding:8px; }
+      .auth-card { max-height:calc(100vh - 16px); max-height:calc(100dvh - 16px); padding:14px 18px; border-radius:18px; }
+      .auth-card .auth-logo { font-size:36px; line-height:1; }
+      .auth-card h2 { margin:2px 0 4px; font-size:28px; }
+      .auth-card p { margin-bottom:8px; }
+      .auth-card label { margin:6px 0 3px; }
+      .auth-card input { height:40px; padding:8px 10px; }
+    }
     .auth-card input:focus { border-color:#42b39f; }
     .auth-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; }
     .auth-actions button { min-height:44px; border:0; border-radius:12px; background:#174c76; color:white; font-weight:900; cursor:pointer; }
     .auth-actions button.secondary { background:#42b39f; }
     #authStatus { min-height:20px; margin:10px 0 0; color:#b44f45; font-size:13px; }
+    @media(max-height:600px){ .auth-actions { margin-top:10px; } #authStatus { margin-top:6px; } }
     .topbar { position:absolute; left:18px; right:18px; top:14px; display:flex; align-items:flex-start; justify-content:space-between; }
     .brand-badge,.stat,.mission,.location-pill,.btn,#hint,#jigBtn,.toast,.bitePrompt,.panel,.net-card,#catchCard { -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); }
     .brand { display:flex; align-items:center; gap:9px; font-family:"Fredoka","Nunito","Trebuchet MS",sans-serif; font-weight:700; letter-spacing:-1px; font-size:24px; }
@@ -481,6 +491,7 @@ const bossTypes=[
   {name:'Tidepool Colossus',emoji:'🦪',kind:'creature',value:1100,color:'#91c8d4',rarity:'Legendary',speed:.78,dart:3.1,dartGap:.95,zone:.105,weight:[12,30],w:1,boss:true,locations:['tidepool'],preferences:['Premium Lure','Glow Worm']},
   {name:'Wraith Captain',emoji:'☠️',kind:'creature',value:1800,color:'#a58bd1',rarity:'Mythical',speed:.82,dart:3.3,dartGap:.85,zone:.10,weight:[35,105],w:1,boss:true,locations:['graveyard'],ability:'vanish',preferences:['Spectral Bait','Glow Worm']},
   {name:'Megalodon',emoji:'🦈',kind:'creature',value:2800,color:'#275269',rarity:'Secret',speed:.88,dart:3.6,dartGap:.78,zone:.09,weight:[220,720],w:1,boss:true,locations:['ocean'],ability:'bite',preferences:['Premium Lure','Spectral Bait']},
+  {name:'Ancient Megalodon',emoji:'🦈',kind:'creature',value:5200,color:'#173b4d',rarity:'Exotic',speed:.92,dart:4.1,dartGap:.68,zone:.075,weight:[480,1250],w:1,boss:true,variant:'ancient',locations:['ocean'],ability:'bite',preferences:['Premium Lure','Spectral Bait']},
 ];
 const rarityClass=rarity=>'rarity-'+String(rarity).toLowerCase().replace(/[^a-z]+/g,'-');
 const rarityRank={Common:1,Uncommon:2,Rare:3,Epic:4,Legendary:5,Mythical:6,Exotic:7,Rainbow:8,Secret:9};
@@ -1737,17 +1748,30 @@ function renderShop(){
   });
 }
 function renderShopChoices(){
+  refreshGooseTownStock();
   const baitRows=baitTypes.map(b=>`<div class="quest-card"><h3>${b.emoji} ${b.name}</h3><p>${b.note}</p><p>Luck ${formatStatPercent(b.luck)} · Owned: ${baitInventory[b.name]}</p><button type="button" data-bait-buy="${b.name}" ${coins>=b.price?'':'disabled'}>Buy · 🪙 ${b.price}</button><button type="button" data-bait-equip="${b.name}" ${baitInventory[b.name]?'':'disabled'}>${equippedBait?.name===b.name?'Equipped':'Equip'}</button></div>`).join('');
-  $('shopGrid').innerHTML=`<p class="dialogue-name">Martha · Stallkeeper</p><p class="dialogue-text">Welcome to the Goose Town tackle stall! What can I get for you?</p><div class="npc-choices"><button type="button" class="npc-choice" data-npc-action="buy">🎣 Buy Rod / Trap</button><button type="button" class="npc-choice" data-npc-action="sell">🐟 Sell Fish</button></div><h3 style="margin-top:12px">Bait Box${equippedBait?' · Equipped: '+equippedBait.name:''}</h3><div class="quest-list">${baitRows}</div>`;
+  const stockRows=[];
+  if(shopStock.enchantRelic) stockRows.push(`<div class="quest-card"><h3>📜 Enchant Relic</h3><p>Unlocks the Caller Enchanter and its enchant services.</p><button type="button" data-stock-buy="enchantRelic" ${coins>=1500?'':'disabled'}>Buy · 🪙 1500</button></div>`);
+  if(shopStock.randomRod) stockRows.push(`<div class="quest-card"><h3>🎲 Random Rod</h3><p>Control 0 · Luck 500% · Resilience 100%. Rerolls every cast.</p><button type="button" data-stock-buy="randomRod" ${coins>=5000?'':'disabled'}>${ownedRods.has(13)?'Owned':'Buy · 🪙 5000'}</button></div>`);
+  if(shopStock.ownerRelic) stockRows.push(`<div class="quest-card"><h3>👑 Owner Relic</h3><p>Hourly rare stock find.</p><button type="button" data-stock-buy="ownerRelic" ${coins>=9999?'':'disabled'}>Buy · 🪙 9999</button></div>`);
+  const enchantRows=callerEnchanterUnlocked?enchantCatalog.map(e=>{const stacks=rodEnchants[rod]?.[e.name]||0;return `<div class="quest-card"><h3>${e.emoji} ${e.name}</h3><p>${e.note}</p><p>Stacks on equipped rod: ${stacks}/${e.max}</p><button type="button" data-enchant-buy="${e.name}" ${coins>=e.price&&stacks<e.max?'':'disabled'}>Enchant · 🪙 ${e.price}</button></div>`;}).join(''):'<div class="quest-card"><h3>🔮 Caller Enchanter</h3><p>Locked. Unlock through Ocean fishing or hourly stock.</p></div>';
+  $('shopGrid').innerHTML=`<p class="dialogue-name">Martha · Stallkeeper</p><p class="dialogue-text">Welcome to the Goose Town tackle stall! What can I get for you?</p><div class="npc-choices"><button type="button" class="npc-choice" data-npc-action="buy">🎣 Buy Rod / Trap</button><button type="button" class="npc-choice" data-npc-action="sell">🐟 Sell Fish</button></div><h3 style="margin-top:12px">Hourly Stock · ${new Date(shopStock.hour*3600000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</h3><div class="quest-list">${stockRows.join('')||'<div class="quest-card"><p>No special stock this hour.</p></div>'}</div><h3 style="margin-top:12px">Caller Enchanter</h3><div class="quest-list">${enchantRows}</div><h3 style="margin-top:12px">Bait Box${equippedBait?' · Equipped: '+equippedBait.name:''}</h3><div class="quest-list">${baitRows}</div>`;
   document.querySelector('[data-npc-action="buy"]').onclick=()=>{npcDialogue='buy';renderShop();};
   document.querySelector('[data-npc-action="sell"]').onclick=()=>{npcDialogue='sell';renderShop();};
-  document.querySelectorAll('[data-bait-buy]').forEach(button=>button.onclick=()=>{
-    const b=baitTypes.find(x=>x.name===button.dataset.baitBuy);if(!b||coins<b.price)return;
-    coins-=b.price;baitInventory[b.name]++;updateHud();renderShopChoices();toast(`${b.name} added to your bait box`);
+  document.querySelectorAll('[data-bait-buy]').forEach(button=>button.onclick=()=>{const b=baitTypes.find(x=>x.name===button.dataset.baitBuy);if(!b||coins<b.price)return;coins-=b.price;baitInventory[b.name]++;updateHud();renderShopChoices();toast(`${b.name} added to your bait box`);});
+  document.querySelectorAll('[data-bait-equip]').forEach(button=>button.onclick=()=>{const b=baitTypes.find(x=>x.name===button.dataset.baitEquip);if(!b||baitInventory[b.name]<=0)return;equippedBait=equippedBait?.name===b.name?null:b;renderShopChoices();toast(equippedBait?`${b.name} equipped`:'Bait unequipped');});
+  document.querySelectorAll('[data-stock-buy]').forEach(button=>button.onclick=()=>{
+    const kind=button.dataset.stockBuy;
+    if(kind==='enchantRelic'&&coins>=1500&&!callerEnchanterUnlocked){coins-=1500;callerEnchanterUnlocked=true;shopStock.enchantRelic=false;toast('🔮 Caller Enchanter unlocked!');}
+    if(kind==='randomRod'&&coins>=5000&&!ownedRods.has(13)){coins-=5000;ownedRods.add(13);randomRodStats=rollRandomRodStats();shopStock.randomRod=false;toast('🎲 Random Rod purchased!');}
+    if(kind==='ownerRelic'&&coins>=9999&&!ownerRelic){coins-=9999;ownerRelic=true;rollShopOwnerRelic();shopStock.ownerRelic=false;toast('👑 Owner Relic purchased!');}
+    updateHud();renderShopChoices();
   });
-  document.querySelectorAll('[data-bait-equip]').forEach(button=>button.onclick=()=>{
-    const b=baitTypes.find(x=>x.name===button.dataset.baitEquip);if(!b||baitInventory[b.name]<=0)return;
-    equippedBait=equippedBait?.name===b.name?null:b;renderShopChoices();toast(equippedBait?`${b.name} equipped`:'Bait unequipped');
+  document.querySelectorAll('[data-enchant-buy]').forEach(button=>button.onclick=()=>{
+    const e=enchantCatalog.find(x=>x.name===button.dataset.enchantBuy);if(!e||!callerEnchanterUnlocked||coins<e.price)return;
+    rodEnchants[rod] ||= {};
+    const stacks=rodEnchants[rod][e.name]||0;if(stacks>=e.max)return;
+    coins-=e.price;rodEnchants[rod][e.name]=stacks+1;updateHud();renderShopChoices();toast(`${e.name} enchant applied · stack ${stacks+1}/${e.max}`);
   });
 }
 function renderSellFish(){
@@ -2029,11 +2053,15 @@ $('noiseBtn').onclick=()=>{
 };
 function getSaveSnapshot(){
   return {
-    version:2,savedAt:new Date().toISOString(),coins,level,xp,rod,
+    version:3,savedAt:new Date().toISOString(),coins,level,xp,rod,
     ownedRods:[...ownedRods],traps,trapTimer,bossWhistles,totalCatches,currentLocation,
     bossEvent:{bossName:bossEvent.boss?.name||null,active:bossEvent.active,timeLeft:bossEvent.timeLeft,nextEventIn:bossEvent.nextEventIn,previousLocation:bossEvent.previousLocation},
     caught,caughtFish,activeQuest,completedQuestIds:[...completedQuestIds],
     inventory,baitInventory,equippedBait:equippedBait?.name||null,
+    relicInventory:{...relicInventory},ownerRelic,callerEnchanterUnlocked,
+    randomRodStats:randomRodStats?{...randomRodStats}:null,
+    rodEnchants:Object.fromEntries(Object.entries(rodEnchants).map(([id,enchant])=>[id,{...(enchant||{})}])),
+    shopStock:{...shopStock},gooseTownStockRotation,
     faizSlasherUnlocked,darkTheme,noiseEnabled
   };
 }
@@ -2076,7 +2104,23 @@ function restoreSnapshot(snapshot){
   inventory=snapshot.inventory&&typeof snapshot.inventory==='object'?Object.fromEntries(Object.entries(snapshot.inventory).map(([name,count])=>[name,Math.max(0,Number(count)||0)])):{};
   baitInventory=snapshot.baitInventory&&typeof snapshot.baitInventory==='object'?Object.fromEntries(baitTypes.map(b=>[b.name,Math.max(0,Number(snapshot.baitInventory[b.name])||0)])):Object.fromEntries(baitTypes.map(b=>[b.name,0]));
   equippedBait=baitTypes.find(b=>b.name===snapshot.equippedBait)||null;
+  if(snapshot.relicInventory&&typeof snapshot.relicInventory==='object'){
+    Object.keys(relicInventory).forEach(name=>delete relicInventory[name]);
+    Object.entries(snapshot.relicInventory).forEach(([name,count])=>{relicInventory[name]=Math.max(0,Number(count)||0);});
+  }
+  ownerRelic=!!snapshot.ownerRelic;
+  callerEnchanterUnlocked=!!snapshot.callerEnchanterUnlocked;
+  randomRodStats=snapshot.randomRodStats&&typeof snapshot.randomRodStats==='object'?{...snapshot.randomRodStats}:null;
+  Object.keys(rodEnchants).forEach(id=>delete rodEnchants[id]);
+  if(snapshot.rodEnchants&&typeof snapshot.rodEnchants==='object'){
+    Object.entries(snapshot.rodEnchants).forEach(([id,enchant])=>{rodEnchants[Number(id)||id]={...(enchant||{})};});
+  }
+  if(snapshot.shopStock&&typeof snapshot.shopStock==='object')Object.assign(shopStock,snapshot.shopStock);
+  gooseTownStockRotation=Number(snapshot.gooseTownStockRotation)||shopStock.hour||0;
+  refreshGooseTownStock();
+  if(callerEnchanterUnlocked){}
   faizSlasherUnlocked=!!snapshot.faizSlasherUnlocked;if(faizSlasherUnlocked)ownedRods.add(9);
+  if(randomRodStats&&ownedRods.has(13)){}
   darkTheme=!!snapshot.darkTheme;noiseEnabled=snapshot.noiseEnabled!==false;
   document.body.classList.toggle('dark-theme',darkTheme);
   applyRodMinigameTheme();
