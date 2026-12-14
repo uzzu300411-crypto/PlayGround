@@ -610,6 +610,11 @@ const shopItems=[
   {name:'Fish Trap',emoji:'🪤',price:180,trap:true,note:'Catches tiny fish every 18 sec'},
 ];
 let caught=[];
+let caughtFish={};
+function recordCatch(fish){
+  caught.push(fish);
+  caughtFish[fish.name]=(caughtFish[fish.name]||0)+1;
+}
 
 const baitTypes=[
   {name:'Earthworm',emoji:'🪱',price:25,luck:.04,note:'Favored by trout and tidepool creatures'},
@@ -914,7 +919,7 @@ function catchTinyFish(source='Net'){
   const base=pickTinyFish(), mutation=rollMutation();
   const value=Math.round(base.value*(mutation?.multiplier||1));
   const fish={...base,value,weight:Math.round(rand(base.weight[0],base.weight[1])*100)/100,quality:1,source,mutation};
-  caught.push(fish);
+  recordCatch(fish);
   xp+=3;
   const questMsg=advanceTownQuest(fish,source);
   presentCatch(fish,false);
@@ -1010,7 +1015,7 @@ function finishCatch(){
   const value=Math.round(catchFish.value*mult*(mutation?.multiplier||1));
   const weight=Math.round(rand(catchFish.weight[0],catchFish.weight[1])*10)/10;
   const fish={...catchFish,value,weight,quality,mutation};
-  caught.push(fish);
+  recordCatch(fish);
   xp+=({Common:10,Uncommon:14,Rare:20,Epic:30,Legendary:45,Mythical:65,Exotic:85,Rainbow:110,Secret:150}[catchFish.rarity]||10)+(quality===3?12:0);
   let leveled=false;
   if(xp>=100){ level++; xp-=100; coins+=100; leveled=true; }
@@ -1971,7 +1976,7 @@ function restoreSnapshot(snapshot){
     bossEvent={boss:null,active:false,timeLeft:0,nextEventIn:75,previousLocation:null};
   }
   caught=Array.isArray(snapshot.caught)?snapshot.caught.map(fish=>({...fish})):[];
-  caughtFish=snapshot.caughtFish&&typeof snapshot.caughtFish==='object'?Object.fromEntries(Object.entries(snapshot.caughtFish).map(([name,count])=>[name,Math.max(0,Number(count)||0)])):{};
+  caughtFish=snapshot.caughtFish&&typeof snapshot.caughtFish==='object'?Object.fromEntries(Object.entries(snapshot.caughtFish).map(([name,count])=>[name,Math.max(0,Number(count)||0)])):caught.reduce((counts,fish)=>{counts[fish.name]=(counts[fish.name]||0)+1;return counts;},{});
   activeQuest=snapshot.activeQuest&&typeof snapshot.activeQuest==='object'?{...snapshot.activeQuest}:null;
   completedQuestIds=new Set(Array.isArray(snapshot.completedQuestIds)?snapshot.completedQuestIds.filter(id=>typeof id==='string'):[]);
   inventory=snapshot.inventory&&typeof snapshot.inventory==='object'?Object.fromEntries(Object.entries(snapshot.inventory).map(([name,count])=>[name,Math.max(0,Number(count)||0)])):{};
