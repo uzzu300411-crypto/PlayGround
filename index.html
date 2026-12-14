@@ -502,10 +502,10 @@ const rodStats={
   6:{name:'Carbon',control:.50,resilience:1.0,weightLimit:350,luck:1.0,lure:6.25},
   7:{name:'Steel',control:.60,resilience:1.2,weightLimit:550,luck:1.2,lure:6.75},
   8:{name:'Golden',control:.70,resilience:1.5,weightLimit:850,luck:1.6,lure:7.5},
-  9:{name:'Faiz Slasher',control:1.6,resilience:3.0,weightLimit:1500,luck:3.0,slash:true,lure:100},
+  9:{name:'Faiz Slasher',control:1.0,resilience:3.0,weightLimit:1500,luck:3.0,slash:true,lure:100},
   10:{name:'Tidecaller',control:.90,resilience:1.6,weightLimit:320,luck:2.0,lure:8},
-  11:{name:'Wraithline',control:1.2,resilience:2.2,weightLimit:650,luck:2.4,lure:9},
-  12:{name:'Leviathan Bane',control:1.4,resilience:2.6,weightLimit:1100,luck:2.8,lure:10},
+  11:{name:'Wraithline',control:1.0,resilience:2.2,weightLimit:650,luck:2.4,lure:9},
+  12:{name:'Leviathan Bane',control:1.0,resilience:2.6,weightLimit:1100,luck:2.8,lure:10},
 };
 
 // Exclusive palettes and detail patterns for every rod tier.
@@ -634,12 +634,16 @@ function formatStatPercent(value){
   return percent+'%';
 }
 function formatControlStat(value){
-  const decimal=(value||0).toFixed(1);
-  if(decimal==='0.0')return '0';
+  const control=Number(value||0);
+  const normalized=control>1?1:control;
+  const decimal=normalized.toFixed(1);
+  if(decimal==='0.0'||decimal==='-0.0')return '0';
   return decimal;
 }
 function controlStatWidth(value){
-  return Math.min(100,Math.max(0,Math.abs((value||0)*100)));
+  const control=Number(value||0);
+  if(control<0)return 0;
+  return Math.min(100,Math.max(0,control*100));
 }
 function statPercentWidth(value){
   return Math.min(100,Math.max(0,Math.abs(Math.round((value||0)*100))));
