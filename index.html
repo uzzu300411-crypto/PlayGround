@@ -33,7 +33,7 @@
     .btn:active { transform:translateY(2px); }
     .cast { width:56px; background:linear-gradient(145deg,#ffb94b,#ff7b48); border-color:#ffe8a3; font-size:21px; }
     .right-controls { position:absolute; right:22px; bottom:22px; display:flex; gap:10px; pointer-events:auto; }
-    .settings-panel { width:min(420px,calc(100% - 28px)); }
+    .settings-panel { width:min(420px,calc(100% - 28px)); max-height:calc(100% - 70px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y; }
     .settings-section { border-top:1px solid #d7e5df; padding:12px 0 2px; }
     .settings-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:8px 0; }
     .settings-row strong { font-size:14px; }
@@ -369,7 +369,7 @@
     <div id="shop" class="panel shop-panel npc-panel"><button class="close" aria-label="Close NPC dialogue">×</button><h2>Shop Stall</h2><div id="shopGrid"></div></div>
     <div id="inventory" class="panel inventory-panel"><button class="close" aria-label="Close inventory">×</button><h2 id="collectionTitle">Player Inventory</h2><div id="playerOverview"></div><div class="collection-tabs"><button id="inventoryTab" class="collection-tab active">🐟 Catches</button><button id="bestiaryTab" class="collection-tab">📖 Bestiary</button></div><div id="inventoryGrid" class="inventory-grid"></div></div>
     <div id="map" class="panel map-panel"><button class="close" aria-label="Close map">×</button><h2>Travel Map</h2><p class="panel-intro">Choose a destination.</p><div class="map-locations"><section><h3>🌊 Open Sea</h3><button class="map-location" data-location="ocean"><span class="map-icon">🌊</span><strong>Ocean</strong><small>Cast for pelagic fish.</small></button><button class="map-location" data-location="tidepool"><span class="map-icon">🪸</span><strong>Sunlit Tidepools</strong><small>Catch crabs, snails, and oysters.</small></button></section><section><h3>⚓ Abyssal Reach</h3><button class="map-location" data-location="graveyard"><span class="map-icon">⚓</span><strong>Shipwreck Graveyard</strong><small>Haunted waters; Ghostfish hide here.</small></button></section><section><h3>🪿 Ocean Coast</h3><button class="map-location" data-location="town"><span class="map-icon">🪿</span><strong>Goose Town</strong><small>Shop and quests. No fishing here.</small></button></section></div></div>
-    <div id="settings" class="panel settings-panel"><button class="close" aria-label="Close settings">×</button><h2>Settings</h2><div class="settings-section"><div class="settings-row"><strong>Theme</strong><button id="themeBtn" class="toggle-btn" type="button">🌙 Dark</button></div><div class="settings-row"><strong>Noise</strong><button id="noiseBtn" class="toggle-btn" type="button">🔊 Enabled</button></div></div><div class="settings-section"><strong>Redeem code</strong><div class="redeem-row" style="margin-top:8px"><input id="redeemInput" type="text" maxlength="30" placeholder="Enter code" autocomplete="off"><button id="redeemBtn" type="button">Redeem</button></div><p id="redeemStatus" class="panel-intro" style="margin-top:8px">Unlock special rewards.</p></div></div>
+    <div id="settings" class="panel settings-panel"><button class="close" aria-label="Close settings">×</button><h2>Settings</h2><div class="settings-section"><div class="settings-row"><strong>Theme</strong><button id="themeBtn" class="toggle-btn" type="button">🌙 Dark</button></div><div class="settings-row"><strong>Noise</strong><button id="noiseBtn" class="toggle-btn" type="button">🔊 Enabled</button></div></div><div class="settings-section"><strong>Cloud Save</strong><p class="panel-intro" style="margin:6px 0 8px">Save progress in this browser, or copy and restore it between devices.</p><div class="redeem-row"><button id="saveCloudBtn" type="button">☁️ Save</button><button id="loadCloudBtn" type="button">📥 Load</button></div><div class="redeem-row" style="margin-top:8px"><button id="exportSaveBtn" type="button">Export</button><button id="importSaveBtn" type="button">Import</button></div><textarea id="cloudSaveData" rows="4" style="width:100%;margin-top:8px;resize:vertical;border:2px solid #b9d3cd;border-radius:10px;padding:9px;display:none" placeholder="Paste exported save here"></textarea><p id="cloudStatus" class="panel-intro" style="margin-top:8px">Not saved yet.</p></div><div class="settings-section"><strong>Redeem code</strong><div class="redeem-row" style="margin-top:8px"><input id="redeemInput" type="text" maxlength="30" placeholder="Enter code" autocomplete="off"><button id="redeemBtn" type="button">Redeem</button></div><p id="redeemStatus" class="panel-intro" style="margin-top:8px">Unlock special rewards.</p></div></div>
   </div>
 <script>
 "use strict";
@@ -378,6 +378,7 @@ let W,H,dpr;
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
 addEventListener('resize',resize);resize();
 const $=id=>document.getElementById(id);
+const SAVE_KEY='fishAndFortune.save.v1';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -1809,6 +1810,68 @@ $('noiseBtn').onclick=()=>{
   $('soundBtn').textContent=noiseEnabled?'🔊':'🔇';
   if(noiseEnabled) tone(880,.12,'sine',.06);
 };
+function getSaveSnapshot(){
+  return {
+    version:1,savedAt:new Date().toISOString(),coins,level,xp,rod,
+    ownedRods:[...ownedRods],traps,bossWhistles,totalCatches,currentLocation,
+    caught,caughtFish,activeQuest,completedQuestIds:[...completedQuestIds],
+    inventory,baitInventory,faizSlasherUnlocked,darkTheme,noiseEnabled
+  };
+}
+function saveToCloud(){
+  try{
+    const snapshot=getSaveSnapshot();
+    localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot));
+    $('cloudStatus').textContent='✅ Saved in this browser';
+    toast('Progress saved');
+  }catch(error){ $('cloudStatus').textContent='❌ Could not save: '+error.message; }
+}
+function restoreSnapshot(snapshot){
+  if(!snapshot||typeof snapshot!=='object') throw new Error('Invalid save data');
+  coins=Number(snapshot.coins)||0;level=Number(snapshot.level)||1;xp=Number(snapshot.xp)||0;
+  rod=Number(snapshot.rod)||4;if(!ownedRods) return;
+  ownedRods.clear();(snapshot.ownedRods||[4]).forEach(id=>ownedRods.add(Number(id)));
+  if(!ownedRods.has(rod)) rod=[...ownedRods][0]||4;
+  traps=Number(snapshot.traps)||0;bossWhistles=Number(snapshot.bossWhistles)||0;totalCatches=Number(snapshot.totalCatches)||0;
+  caught=Array.isArray(snapshot.caught)?snapshot.caught:[];
+  caughtFish=snapshot.caughtFish&&typeof snapshot.caughtFish==='object'?snapshot.caughtFish:{};
+  activeQuest=snapshot.activeQuest&&typeof snapshot.activeQuest==='object'?snapshot.activeQuest:null;
+  completedQuestIds=new Set(Array.isArray(snapshot.completedQuestIds)?snapshot.completedQuestIds:[]);
+  inventory=snapshot.inventory&&typeof snapshot.inventory==='object'?snapshot.inventory:{};
+  baitInventory=snapshot.baitInventory&&typeof snapshot.baitInventory==='object'?snapshot.baitInventory:{};
+  faizSlasherUnlocked=!!snapshot.faizSlasherUnlocked;if(faizSlasherUnlocked)ownedRods.add(9);
+  darkTheme=!!snapshot.darkTheme;noiseEnabled=snapshot.noiseEnabled!==false;
+  document.body.classList.toggle('dark-theme',darkTheme);
+  $('themeBtn').textContent=darkTheme?'☀️ Light':'🌙 Dark';
+  $('noiseBtn').textContent=noiseEnabled?'🔊 Enabled':'🔇 Disabled';
+  $('soundBtn').textContent=noiseEnabled?'🔊':'🔇';muted=!noiseEnabled;
+  if(locations[snapshot.currentLocation]) currentLocation=snapshot.currentLocation;
+  updateLocationUi();updateHud();updateJigLabel();renderCollection();renderShop();renderPlayerOverview();
+}
+function loadFromCloud(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);if(!raw)throw new Error('No saved progress found');
+    restoreSnapshot(JSON.parse(raw));$('cloudStatus').textContent='✅ Loaded saved progress';toast('Progress loaded');
+  }catch(error){ $('cloudStatus').textContent='❌ '+error.message; }
+}
+
+$('saveCloudBtn').onclick=saveToCloud;
+$('loadCloudBtn').onclick=loadFromCloud;
+$('exportSaveBtn').onclick=()=>{
+  const data=JSON.stringify(getSaveSnapshot());const area=$('cloudSaveData');area.style.display='block';area.value=data;area.focus();area.select();
+  if(navigator.clipboard)navigator.clipboard.writeText(data).catch(()=>{});
+  $('cloudStatus').textContent='✅ Save exported and copied when supported';
+};
+$('importSaveBtn').onclick=()=>{
+  const area=$('cloudSaveData');area.style.display='block';
+  const raw=area.value.trim();if(!raw){area.focus();$('cloudStatus').textContent='Paste exported save data, then click Import again';return;}
+  try{restoreSnapshot(JSON.parse(raw));$('cloudStatus').textContent='✅ Save imported';toast('Save imported');}
+  catch(error){$('cloudStatus').textContent='❌ '+error.message;}
+};
+
+addEventListener('beforeunload',()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(getSaveSnapshot()));}catch{}});
+try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const saved=JSON.parse(raw);if(saved?.savedAt)$('cloudStatus').textContent='☁️ Cloud save available · '+new Date(saved.savedAt).toLocaleString();}}catch{}
+
 $('redeemBtn').onclick=()=>{
   const code=$('redeemInput').value.trim().toUpperCase();
   if(code==='FAIZOWNERCOOL'){
