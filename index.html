@@ -92,6 +92,8 @@
     .fish-sell-card strong,.fish-sell-card small { display:block; }
     .fish-sell-card button { border:0; border-radius:9px; background:#f5b74d; color:#173d55; min-height:38px; padding:0 10px; font-weight:900; cursor:pointer; }
     .map-panel { width:min(620px,calc(100% - 28px)); }
+    #worldMap { width:100%; height:auto; aspect-ratio:1.55; border-radius:16px; background:#77bdd0; border:2px solid #d4e7df; touch-action:none; }
+    .map-caption { display:flex; justify-content:space-between; gap:8px; color:#58727c; font-size:12px; font-weight:800; margin-top:8px; }
     .map-locations { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
     .map-location { min-height:180px; border:1px solid #d4e7df; border-radius:18px; background:linear-gradient(145deg,#fff,#edf8f4); color:#174c76; padding:16px; text-align:left; cursor:pointer; box-shadow:0 7px 16px #55736a12,inset 0 1px 0 #fff; transition:.14s; }
     .map-location:hover { transform:translateY(-3px); border-color:#67b8aa; box-shadow:0 12px 22px #55736a22; }
@@ -434,7 +436,7 @@
 
     <div id="shop" class="panel shop-panel npc-panel"><button class="close" aria-label="Close NPC dialogue">×</button><h2>Shop Stall</h2><div id="shopGrid"></div></div>
     <div id="inventory" class="panel inventory-panel"><button class="close" aria-label="Close inventory">×</button><h2 id="collectionTitle">Player Inventory</h2><div id="playerOverview"></div><div class="collection-tabs"><button id="inventoryTab" class="collection-tab active">🐟 Catches</button><button id="bestiaryTab" class="collection-tab">📖 Bestiary</button></div><div id="inventoryGrid" class="inventory-grid"></div></div>
-    <div id="map" class="panel map-panel"><button class="close" aria-label="Close map">×</button><h2>Travel Map</h2><p class="panel-intro">Choose a destination.</p><div class="map-locations"><section><h3>🌊 Open Sea</h3><button class="map-location" data-location="ocean"><span class="map-icon">🌊</span><strong>Ocean</strong><small>Cast for pelagic fish.</small></button><button class="map-location" data-location="tidepool"><span class="map-icon">🪸</span><strong>Sunlit Tidepools</strong><small>Catch crabs, snails, and oysters.</small></button></section><section><h3>⚓ Abyssal Reach</h3><button class="map-location" data-location="graveyard"><span class="map-icon">⚓</span><strong>Shipwreck Graveyard</strong><small>Haunted waters; Ghostfish hide here.</small></button></section><section><h3>🪿 Ocean Coast</h3><button class="map-location" data-location="town"><span class="map-icon">🪿</span><strong>Goose Town</strong><small>Shop and quests. No fishing here.</small></button></section></div></div>
+    <div id="map" class="panel map-panel"><button class="close" aria-label="Close map">×</button><h2>Travel Map</h2><p class="panel-intro">Tap a coast location to travel.</p><canvas id="worldMap" width="620" height="400"></canvas><div class="map-caption"><span id="mapBoatInfo">Boat: Paddle Skiff · 1× speed</span><span id="mapLocationInfo">Current: Ocean</span></div></div>
     <div id="settings" class="panel settings-panel"><button class="close" aria-label="Close settings">×</button><h2>Settings</h2><div class="settings-section"><div class="settings-row"><strong>Theme</strong><button id="themeBtn" class="toggle-btn" type="button">🌙 Dark</button></div><div class="settings-row"><strong>Noise</strong><button id="noiseBtn" class="toggle-btn" type="button">🔊 Enabled</button></div></div><div class="settings-section"><strong>Browser-local save</strong><p class="panel-intro" style="margin:6px 0 8px">Progress is saved only in this browser. Export a copy to move it to another device.</p><div class="redeem-row"><button id="saveCloudBtn" type="button">💾 Save here</button><button id="loadCloudBtn" type="button">📥 Load here</button></div><div class="redeem-row" style="margin-top:8px"><button id="exportSaveBtn" type="button">Export</button><button id="importSaveBtn" type="button">Import</button></div><textarea id="cloudSaveData" rows="4" style="width:100%;margin-top:8px;resize:vertical;border:2px solid #b9d3cd;border-radius:10px;padding:9px;display:none" placeholder="Paste exported save here"></textarea><p id="cloudStatus" class="panel-intro" style="margin-top:8px">Not saved yet.</p></div><div class="settings-section"><strong>Redeem code</strong><div class="redeem-row" style="margin-top:8px"><input id="redeemInput" type="text" maxlength="30" placeholder="Enter code" autocomplete="off"><button id="redeemBtn" type="button">Redeem</button></div><p id="redeemStatus" class="panel-intro" style="margin-top:8px">Unlock special rewards.</p></div></div>
   </div>
 <script>
@@ -776,6 +778,15 @@ const sfxSplash=()=>tone(220,.18,'sine',.06,0,80);
 // idle → casting → waiting → bite → reel → caught → idle   (bite miss / reel fail → escaped → idle)
 let gameState='idle', stateT=0;
 let currentLocation='ocean';
+const worldPlayer={x:.50,y:.72,moving:false};
+const boats=[
+  {id:'skiff',name:'Paddle Skiff',price:0,speed:1},
+  {id:'rowboat',name:'Rowboat',price:180,speed:1.35},
+  {id:'speedboat',name:'Speedboat',price:650,speed:1.8},
+  {id:'hydro',name:'Hydro Cruiser',price:1600,speed:2.35}
+];
+let ownedBoats=['skiff'], activeBoat='skiff';
+const mapLocations={ocean:{x:.50,y:.58},tidepool:{x:.22,y:.68},graveyard:{x:.78,y:.76},town:{x:.50,y:.82}};
 let activeQuest=null;
 let completedQuestIds=new Set();
 const townQuests=[
@@ -884,7 +895,7 @@ function teleportJig(){
   button.style.transform='none';
 }
 function startCast(){
-  if(gameState!=='idle'||currentLocation==='town') return;
+  if(gameState!=='idle'||!isFishingLocation()){toast('Cast only over water!');return;}
   if(document.querySelector('.panel.open')) return;
   rerollRandomRodStats();
   lureSpeed=0; lureTimer=0; updateLureUI(); updateJigLabel();
@@ -1377,6 +1388,18 @@ function drawTownScene(t){
   drawNPC(ctx,W*.50,H*.78,Math.max(.72,Math.min(1.15,W/900)), 'hourly',t);
   drawNPC(ctx,W*.72,H*.78,Math.max(.72,Math.min(1.15,W/900)), 'quest',t);
   ctx.fillStyle='#173f65';ctx.font='700 15px Fredoka, Nunito, Trebuchet MS';ctx.textAlign='center';ctx.fillText('GOOSE TOWN',W*.5,H*.22);
+  drawWorldPlayer(t);
+}
+
+function drawWorldPlayer(t){
+  if(currentLocation!=='town') return;
+  const px=worldPlayer.x*W, py=H*(.58+worldPlayer.y*.24);
+  ctx.save();ctx.translate(px,py);
+  ctx.fillStyle='#1c4967';ctx.beginPath();ctx.ellipse(0,20,18,7,0,0,7);ctx.fill();
+  ctx.fillStyle='#ffb84d';ctx.fillRect(-12,-25,24,38);
+  ctx.fillStyle='#f2b27a';ctx.beginPath();ctx.arc(0,-38,12,0,7);ctx.fill();
+  ctx.fillStyle='#4e7da0';ctx.fillRect(-14,10,9,18);ctx.fillRect(5,10,9,18);
+  ctx.restore();
 }
 
 function drawScene(t){
@@ -1921,17 +1944,66 @@ function updateLocationUi(){
   renderCollection();
 }
 
+function getBoat(){return boats.find(b=>b.id===activeBoat)||boats[0];}
+
 function travelTo(location){
   if(!locations[location]) return;
   if(gameState!=='idle'||netGameActive){toast('Finish fishing first! 🎣');return;}
   cancelFishingForLocation();
   if(gameState!=='idle') return;
   currentLocation=location;
+  if(location==='town') {worldPlayer.x=.50;worldPlayer.y=.70;}
   closeAllPanels();
   updateLocationUi();
   const loc=locations[location];
   toast(`${loc.icon} Welcome to ${loc.name}`);
 }
+
+let keys={};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+
+function updateWorldMovement(dt){
+  if(currentLocation!=='town'||gameState!=='idle'||document.querySelector('.panel.open')) return;
+  let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+  let dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+  if(dx||dy){const len=Math.hypot(dx,dy)||1;worldPlayer.x=clamp(worldPlayer.x+dx/len*dt*.22,.10,.90);worldPlayer.y=clamp(worldPlayer.y+dy/len*dt*.22,.20,.90);worldPlayer.moving=true;}else worldPlayer.moving=false;
+  updateNpcPrompt();
+}
+
+function nearbyNpc(){
+  if(currentLocation!=='town') return null;
+  const npcs=[
+    {x:.28,y:.70,npc:'shop',label:'Open Stallkeeper'},
+    {x:.50,y:.70,npc:'hourly',label:'Open Hourly Seller'},
+    {x:.72,y:.70,npc:'quest',label:'Talk to Quest Giver'},
+    {x:.82,y:.78,npc:'boat',label:'Talk to Boat Seller'}
+  ];
+  return npcs.find(n=>Math.hypot((n.x-worldPlayer.x)*1.2,n.y-worldPlayer.y)<.14)||null;
+}
+
+function updateNpcPrompt(){
+  const near=nearbyNpc();
+  const prompt=$('npcPrompt');
+  if(near){prompt.textContent=`💬 ${near.label}`;prompt.classList.add('show');prompt.dataset.npc=near.npc;}else{prompt.classList.remove('show');prompt.dataset.npc='';}
+}
+$('npcPrompt').onclick=()=>{const npc=$('npcPrompt').dataset.npc;if(npc==='boat')openBoatShop();else if(npc)openNpc(npc);};
+
+function openBoatShop(){
+  npcDialogue='boat';currentNpc='shop';
+  const grid=$('shopGrid');
+  $('shop').querySelector('h2').textContent='Boat Seller';
+  grid.innerHTML=`<div class="npc-choices">${boats.map(b=>`<button class="npc-choice" data-buy-boat="${b.id}"><strong>${b.name}</strong><br><small>${b.speed}× travel speed · ${b.price?b.price.toLocaleString()+' coins':'Free'}</small></button>`).join('')}</div>`;
+  grid.querySelectorAll('[data-buy-boat]').forEach(btn=>btn.onclick=()=>buyBoat(btn.dataset.buyBoat));
+  openPanel('shop');
+}
+function buyBoat(id){
+  const boat=boats.find(b=>b.id===id);if(!boat)return;
+  if(ownedBoats.includes(id)){activeBoat=id;toast(`${boat.name} equipped — ${boat.speed}× speed`);renderBoatShop();return;}
+  if(coins<boat.price){toast(`Need ${boat.price-coins} more coins`);return;}
+  coins-=boat.price;ownedBoats.push(id);activeBoat=id;toast(`${boat.name} purchased!`);renderBoatShop();renderCollection();
+}
+function renderBoatShop(){openBoatShop();}
 
 function closeAllPanels(){
   document.querySelectorAll('.panel.open').forEach(panel=>panel.classList.remove('open'));
@@ -2032,9 +2104,26 @@ function openPanel(id){
   $(id).classList.add('open');
 }
 
-$('mapBtn').onclick=()=>openPanel('map');
+$('mapBtn').onclick=()=>{openPanel('map');drawWorldMap();};
 $('inventoryBtn').onclick=()=>openPanel('inventory');
 document.querySelectorAll('[data-location]').forEach(button=>button.onclick=()=>travelTo(button.dataset.location));
+
+function drawWorldMap(){
+  const c=$('worldMap'),x=c.getContext('2d'),cw=c.width,ch=c.height;
+  x.clearRect(0,0,cw,ch);
+  x.fillStyle='#67b9d1';x.fillRect(0,0,cw,ch);
+  x.fillStyle='#86c995';x.beginPath();x.moveTo(0,255);x.quadraticCurveTo(120,210,245,260);x.quadraticCurveTo(350,300,620,210);x.lineTo(620,400);x.lineTo(0,400);x.fill();
+  x.fillStyle='#66a67d';x.beginPath();x.arc(310,330,76,0,7);x.fill();
+  const points={ocean:[310,232],tidepool:[136,272],graveyard:[482,304],town:[310,328]};
+  x.strokeStyle='#f0e0a0';x.lineWidth=4;x.setLineDash([8,7]);x.beginPath();for(const [i,p] of Object.entries(points)){if(i==='ocean')continue;x.moveTo(points.ocean[0],points.ocean[1]);x.lineTo(p[0],p[1]);}x.stroke();x.setLineDash([]);
+  for(const [id,[px,py]] of Object.entries(points)){x.fillStyle=id===currentLocation?'#ffcf4a':'#fff';x.strokeStyle='#173f65';x.lineWidth=3;x.beginPath();x.arc(px,py,18,0,7);x.fill();x.stroke();x.fillStyle='#173f65';x.font='900 20px Fredoka, Nunito, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(locations[id].icon,px,py+1);}
+  const boat=getBoat();$('mapBoatInfo').textContent=`Boat: ${boat.name} · ${boat.speed}× speed`;$('mapLocationInfo').textContent=`Current: ${locations[currentLocation].name}`;
+}
+$('worldMap').addEventListener('pointerdown',event=>{
+  const rect=$('worldMap').getBoundingClientRect(),px=(event.clientX-rect.left)/rect.width*620,py=(event.clientY-rect.top)/rect.height*400;
+  const points={ocean:[310,232],tidepool:[136,272],graveyard:[482,304],town:[310,328]};
+  for(const [id,p] of Object.entries(points))if(Math.hypot(px-p[0],py-p[1])<35){travelTo(id);break;}
+});
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.parentElement.classList.remove('open'));
 $('soundBtn').onclick=()=>{muted=!muted;$('soundBtn').textContent=muted?'🔇':'🔊';if(!muted)tone(880,.12,'sine',.06);};
 $('settingsBtn').onclick=()=>openPanel('settings');
@@ -2063,7 +2152,7 @@ function getSaveSnapshot(){
     relicInventory:{...relicInventory},ownerRelic,callerEnchanterUnlocked,
     randomRodStats:randomRodStats?{...randomRodStats}:null,
     rodEnchants:Object.fromEntries(Object.entries(rodEnchants).map(([id,enchant])=>[id,{...(enchant||{})}])),
-    shopStock:{...shopStock},gooseTownStockRotation,
+    shopStock:{...shopStock},gooseTownStockRotation,ownedBoats:[...ownedBoats],activeBoat,worldPlayer:{...worldPlayer},
     faizSlasherUnlocked,darkTheme,noiseEnabled
   };
 }
@@ -2119,6 +2208,8 @@ function restoreSnapshot(snapshot){
   }
   if(snapshot.shopStock&&typeof snapshot.shopStock==='object')Object.assign(shopStock,snapshot.shopStock);
   gooseTownStockRotation=Number(snapshot.gooseTownStockRotation)||shopStock.hour||0;
+  ownedBoats=Array.isArray(snapshot.ownedBoats)?snapshot.ownedBoats.filter(id=>boats.some(b=>b.id===id)):['skiff'];if(!ownedBoats.includes('skiff'))ownedBoats.unshift('skiff');activeBoat=ownedBoats.includes(snapshot.activeBoat)?snapshot.activeBoat:'skiff';
+  if(snapshot.worldPlayer&&typeof snapshot.worldPlayer==='object'){worldPlayer.x=clamp(Number(snapshot.worldPlayer.x)||.5,.1,.9);worldPlayer.y=clamp(Number(snapshot.worldPlayer.y)||.7,.2,.9);} 
   refreshGooseTownStock();
   if(callerEnchanterUnlocked){}
   faizSlasherUnlocked=!!snapshot.faizSlasherUnlocked;if(faizSlasherUnlocked)ownedRods.add(9);
@@ -2225,6 +2316,7 @@ function frame(now){
   const dt=clamp((now-lastT)/1000,0,.033); lastT=now;
   const t=now/1000;
   update(dt,t);
+  updateWorldMovement(dt);
   drawScene(t);
   requestAnimationFrame(frame);
 }
