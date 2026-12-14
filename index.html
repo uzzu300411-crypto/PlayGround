@@ -271,7 +271,11 @@
     #perfectTag.show { opacity:1; transform:translate(-50%,-100%) scale(1); }
     #reelHint { margin-top:9px; text-align:center; font-size:11px; font-weight:900; line-height:1.45; background:#123a5ec9; border-radius:10px; padding:6px 4px; }
 
-    /* Faiz Slasher: rod-specific red demon/control-bar minigame style */
+    /* Faiz Slasher: rod-specific red Devil / Geometry Dash UI */
+    .controls.faiz-slasher-theme,.right-controls.faiz-slasher-theme { gap:8px; filter:drop-shadow(0 5px 14px #ff173e88); }
+    .controls.faiz-slasher-theme .btn,.right-controls.faiz-slasher-theme .btn { border:3px solid #ffd0d6; border-radius:8px; background:linear-gradient(135deg,#ff6477 0%,#b20d2d 52%,#520817 100%); color:#fff5f5; box-shadow:inset 0 3px 0 #ffb2bb,0 5px 0 #30040b,0 8px 18px #31030b99; text-shadow:0 2px 2px #32040a; clip-path:polygon(8% 0,92% 0,100% 18%,100% 82%,92% 100%,8% 100%,0 82%,0 18%); }
+    .controls.faiz-slasher-theme .btn:hover,.right-controls.faiz-slasher-theme .btn:hover { filter:brightness(1.18) drop-shadow(0 0 8px #ff1744); }
+    .controls.faiz-slasher-theme .cast { background:linear-gradient(135deg,#ffcf4a 0%,#ff5a38 48%,#be0c31 100%); border-color:#fff0a8; }
     #reelGame.faiz-slasher-theme #track { border-color:#ff7b89; background:linear-gradient(135deg,#46101b 0%,#b51e38 48%,#22070d 100%); box-shadow:inset 0 0 24px #120207cc,0 8px 24px #0008,0 0 18px #ff173e66; }
     #reelGame.faiz-slasher-theme #track::before { background-image:linear-gradient(45deg,#ff48655c 25%,transparent 25%,transparent 75%,#ff48655c 75%),linear-gradient(45deg,#ff48655c 25%,transparent 25%,transparent 75%,#ff48655c 75%); background-size:24px 24px; background-position:0 0,12px 12px; }
     #reelGame.faiz-slasher-theme #track::after { width:22px; background:linear-gradient(90deg,#ffb4bdcc,#ff173e22,transparent); }
@@ -588,9 +592,12 @@ function rodBlankPalette(id){
 }
 const ownedRods=new Set([4]);
 function applyRodMinigameTheme(){
+  const active=rod===9;
   const reel=$('reelGame');
-  if(!reel)return;
-  reel.classList.toggle('faiz-slasher-theme',rod===9);
+  reel?.classList.toggle('faiz-slasher-theme',active);
+  document.querySelector('.controls')?.classList.toggle('faiz-slasher-theme',active);
+  document.querySelector('.right-controls')?.classList.toggle('faiz-slasher-theme',active);
+  document.body.classList.toggle('faiz-slasher-active',active);
 }
 const shopItems=[
   {name:'Training Rod',emoji:'🪄',price:90,level:1,note:'Lightweight practice rod: forgiving, but only for tiny catches'},
