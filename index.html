@@ -115,7 +115,6 @@
     .shop-slot { position:relative; display:grid; grid-template-columns:82px 1fr auto; align-items:center; min-height:64px; gap:8px; width:100%; border:2px solid #d8e9df; border-radius:12px; background:#fff; padding:7px; color:var(--ink); text-align:left; cursor:pointer; }
     .shop-slot:hover,.shop-slot.selected { border-color:#68aaa5; background:#f3fbf8; }
     .shop-slot.equipped { border-color:#e3b74b; background:#fff8dc; }
-    .shop-slot[data-faiz-slasher="true"],.detail-preview[data-faiz-slasher="true"],.equipped-summary[data-faiz-slasher="true"],.avatar-rod-rack[data-faiz-slasher="true"] { border-color:#a9142b; background:linear-gradient(135deg,#fff7f8,#ffdbe2); box-shadow:inset 0 0 18px #ff173e22; }
     .shop-slot canvas,.shop-slot .slot-emoji { width:82px;height:46px; }
     .shop-slot canvas { display:block;border-radius:0;background:transparent; }
     .shop-slot .slot-emoji { display:grid;place-items:center;font-size:27px; }
@@ -271,7 +270,11 @@
     #perfectTag.show { opacity:1; transform:translate(-50%,-100%) scale(1); }
     #reelHint { margin-top:9px; text-align:center; font-size:11px; font-weight:900; line-height:1.45; background:#123a5ec9; border-radius:10px; padding:6px 4px; }
 
-    /* Faiz Slasher: rod-specific red demon/control-bar minigame style */
+    /* Faiz Slasher: rod-specific red Devil / Geometry Dash UI */
+    .controls.faiz-slasher-theme,.right-controls.faiz-slasher-theme { gap:8px; filter:drop-shadow(0 5px 14px #ff173e88); }
+    .controls.faiz-slasher-theme .btn,.right-controls.faiz-slasher-theme .btn { border:3px solid #ffd0d6; border-radius:8px; background:linear-gradient(135deg,#ff6477 0%,#b20d2d 52%,#520817 100%); color:#fff5f5; box-shadow:inset 0 3px 0 #ffb2bb,0 5px 0 #30040b,0 8px 18px #31030b99; text-shadow:0 2px 2px #32040a; clip-path:polygon(8% 0,92% 0,100% 18%,100% 82%,92% 100%,8% 100%,0 82%,0 18%); }
+    .controls.faiz-slasher-theme .btn:hover,.right-controls.faiz-slasher-theme .btn:hover { filter:brightness(1.18) drop-shadow(0 0 8px #ff1744); }
+    .controls.faiz-slasher-theme .cast { background:linear-gradient(135deg,#ffcf4a 0%,#ff5a38 48%,#be0c31 100%); border-color:#fff0a8; }
     #reelGame.faiz-slasher-theme #track { border-color:#ff7b89; background:linear-gradient(135deg,#46101b 0%,#b51e38 48%,#22070d 100%); box-shadow:inset 0 0 24px #120207cc,0 8px 24px #0008,0 0 18px #ff173e66; }
     #reelGame.faiz-slasher-theme #track::before { background-image:linear-gradient(45deg,#ff48655c 25%,transparent 25%,transparent 75%,#ff48655c 75%),linear-gradient(45deg,#ff48655c 25%,transparent 25%,transparent 75%,#ff48655c 75%); background-size:24px 24px; background-position:0 0,12px 12px; }
     #reelGame.faiz-slasher-theme #track::after { width:22px; background:linear-gradient(90deg,#ffb4bdcc,#ff173e22,transparent); }
@@ -588,9 +591,11 @@ function rodBlankPalette(id){
 }
 const ownedRods=new Set([4]);
 function applyRodMinigameTheme(){
+  const active=rod===9;
   const reel=$('reelGame');
-  if(!reel)return;
-  reel.classList.toggle('faiz-slasher-theme',rod===9);
+  reel?.classList.toggle('faiz-slasher-theme',active);
+  document.querySelector('.controls')?.classList.toggle('faiz-slasher-theme',active);
+  document.querySelector('.right-controls')?.classList.toggle('faiz-slasher-theme',active);
 }
 const shopItems=[
   {name:'Training Rod',emoji:'🪄',price:90,level:1,note:'Lightweight practice rod: forgiving, but only for tiny catches'},
@@ -605,6 +610,11 @@ const shopItems=[
   {name:'Fish Trap',emoji:'🪤',price:180,trap:true,note:'Catches tiny fish every 18 sec'},
 ];
 let caught=[];
+let caughtFish={};
+function recordCatch(fish){
+  caught.push(fish);
+  caughtFish[fish.name]=(caughtFish[fish.name]||0)+1;
+}
 
 const baitTypes=[
   {name:'Earthworm',emoji:'🪱',price:25,luck:.04,note:'Favored by trout and tidepool creatures'},
@@ -858,7 +868,8 @@ function hookFish(){
   fishIcon.classList.remove('slash-hit');
   fishIcon.classList.toggle('creature-icon',catchFish.kind==='creature');
   clearTimeout(fishIcon.slashAnimationTimer);
-  if(catchFish.kind==='creature')fishIcon.textContent=catchFish.emoji;
+  if(catchFish.boss)fishIcon.innerHTML=bossShadowSVG();
+  else if(catchFish.kind==='creature')fishIcon.textContent=catchFish.emoji;
   else fishIcon.innerHTML=fishSVG('#9ca5a8',catchFish.name);
   applyRodMinigameTheme();
   $('reelGame').classList.remove('playing');
@@ -867,6 +878,9 @@ function hookFish(){
   $('castBtn').style.display='none';
   setHint('🎣 Keep the fish in the green zone!');
   if(hookReaction<.3) toast('⚡ Perfect hook!');
+}
+function bossShadowSVG(){
+  return '<svg viewBox="0 0 64 36" aria-hidden="true"><path fill="#0d4a63" d="M13 18 2 7l3 11-3 11 11-10Q31 34 56 25l6-7-6-7Q31 2 13 18Z"/></svg>';
 }
 function fishSVG(color,name=''){
   const patterns={
@@ -905,7 +919,7 @@ function catchTinyFish(source='Net'){
   const base=pickTinyFish(), mutation=rollMutation();
   const value=Math.round(base.value*(mutation?.multiplier||1));
   const fish={...base,value,weight:Math.round(rand(base.weight[0],base.weight[1])*100)/100,quality:1,source,mutation};
-  caught.push(fish);
+  recordCatch(fish);
   xp+=3;
   const questMsg=advanceTownQuest(fish,source);
   presentCatch(fish,false);
@@ -1001,7 +1015,7 @@ function finishCatch(){
   const value=Math.round(catchFish.value*mult*(mutation?.multiplier||1));
   const weight=Math.round(rand(catchFish.weight[0],catchFish.weight[1])*10)/10;
   const fish={...catchFish,value,weight,quality,mutation};
-  caught.push(fish);
+  recordCatch(fish);
   xp+=({Common:10,Uncommon:14,Rare:20,Epic:30,Legendary:45,Mythical:65,Exotic:85,Rainbow:110,Secret:150}[catchFish.rarity]||10)+(quality===3?12:0);
   let leveled=false;
   if(xp>=100){ level++; xp-=100; coins+=100; leveled=true; }
@@ -1465,7 +1479,7 @@ function drawBobber(x,y,t){
   if(gameState==='waiting'||gameState==='bite'||gameState==='reel'){
     const a=t*(gameState==='reel'?2.2:.8), rr=gameState==='reel'?30:20;
     const fx=x+Math.cos(a)*rr, fy=y+9+Math.sin(a)*6;
-    ctx.globalAlpha=.33;ctx.fillStyle=(catchFish&&gameState==='reel')?catchFish.color:'#0d4a63';
+    ctx.globalAlpha=.33;ctx.fillStyle=(catchFish&&gameState==='reel'&&!catchFish.boss)?catchFish.color:'#0d4a63';
     ctx.save();ctx.translate(fx,fy);ctx.rotate(Math.sin(a)*.5+(Math.cos(a)>0?0:Math.PI));
     ctx.beginPath();ctx.ellipse(0,0,16,7,0,0,7);
     ctx.moveTo(-14,0);ctx.lineTo(-25,-8);ctx.lineTo(-25,8);ctx.fill();ctx.restore();ctx.globalAlpha=1;
@@ -1590,7 +1604,7 @@ function renderShop(){
     const owned=itemStats&&ownedRods.has(item.level),equipped=itemStats&&rod===item.level;
     const preview=item.trap?'<div class="slot-emoji" aria-hidden="true">🪤</div>':`<canvas width="82" height="46" data-rod-preview="${item.level}" aria-label="${item.name} preview"></canvas>`;
     const bonusSummary=itemStats?`<div class="rod-bonus-summary">Luck ${formatStatPercent(itemStats.luck)} · Control ${formatControlStat(itemStats.control)} · Resilience ${formatStatPercent(itemStats.resilience)}</div>`:'';
-    return `<button type="button" class="shop-slot${i===selectedIndex?' selected':''}${equipped?' equipped':''}" ${item.level===9?'data-faiz-slasher="true"':''} data-shop-index="${i}" aria-label="View ${item.name}">${preview}<span><strong>${item.name}</strong><small>${equipped?'Equipped':owned?'Owned':item.trap?'Fish trap':'Rod'}</small>${bonusSummary}</span><span class="slot-price">${equipped?'✓':owned?'Owned':'🪙 '+item.price}</span></button>`;
+    return `<button type="button" class="shop-slot${i===selectedIndex?' selected':''}${equipped?' equipped':''}" data-shop-index="${i}" aria-label="View ${item.name}">${preview}<span><strong>${item.name}</strong><small>${equipped?'Equipped':owned?'Owned':item.trap?'Fish trap':'Rod'}</small>${bonusSummary}</span><span class="slot-price">${equipped?'✓':owned?'Owned':'🪙 '+item.price}</span></button>`;
   }).join('')}</div><div class="shop-details" id="shopDetails"></div></div></div>`;
   const shopSlots=$('shopGrid').querySelector('.shop-slots');
   shopSlots.scrollTop=slotsScrollTop;
@@ -1605,7 +1619,7 @@ function renderShop(){
   }else{
     const canBuy=coins>=it.price;
     const action=equipped?'✓ Equipped':owned?'Equip rod':'🪙 '+it.price+' · Buy & equip';
-    $('shopDetails').innerHTML=`<div class="detail-preview" ${it.level===9?'data-faiz-slasher="true"':''}><canvas width="320" height="116" data-detail-rod="${it.level}" aria-label="${it.name} rod preview"></canvas></div><h3>${it.name}</h3><p class="detail-subtitle">${it.note}</p><div class="detail-stats">
+    $('shopDetails').innerHTML=`<div class="detail-preview"><canvas width="320" height="116" data-detail-rod="${it.level}" aria-label="${it.name} rod preview"></canvas></div><h3>${it.name}</h3><p class="detail-subtitle">${it.note}</p><div class="detail-stats">
       <div class="detail-stat"><span title="Luck">Luck</span><i><b style="width:${statPercentWidth(rs.luck)}%"></b></i><strong>${formatStatPercent(rs.luck)}</strong></div>
       <div class="detail-stat"><span class="compact-stat" title="Control">Ctl</span><i><b style="width:${controlStatWidth(rs.control)}%"></b></i><strong>${formatControlStat(rs.control)}</strong></div>
       <div class="detail-stat"><span class="compact-stat" title="Resilience">Res</span><i><b style="width:${statPercentWidth(rs.resilience)}%"></b></i><strong>${formatStatPercent(rs.resilience)}</strong></div>
@@ -1675,7 +1689,7 @@ function renderPlayerOverview(){
       <div class="overview-stat"><small>💰 Catch value</small><strong>${totalValue.toLocaleString()} coins</strong></div>
       <div class="overview-stat"><small>⚖️ Total weight</small><strong>${totalWeight.toFixed(1)} kg</strong></div>
     </div>
-    <div class="avatar-rod-rack" ${rod===9?'data-faiz-slasher="true"':''}>
+    <div class="avatar-rod-rack">
       <div class="inventory-avatar" aria-label="Player avatar holding ${rs.name} Rod"><div class="avatar-person"><div class="avatar-head"><div class="avatar-hair"></div></div><div class="avatar-arm left"></div><div class="avatar-arm right"></div><div class="avatar-leg left"></div><div class="avatar-leg right"></div></div><div class="avatar-rod"><canvas width="100" height="48" data-rod-preview="${rod}" aria-hidden="true"></canvas></div></div>
       <div class="avatar-name"><strong>${rs.name} Rod equipped</strong><div class="equipped-stat-list"><div class="equipped-stat"><span title="Weight limit">Wgh</span><b>${rs.weightLimit} kg</b></div><div class="equipped-stat"><span title="Control">Ctl</span><b>${formatControlStat(rs.control)}</b></div><div class="equipped-stat"><span title="Resilience">Res</span><b>${formatStatPercent(rs.resilience)}</b></div><div class="equipped-stat"><span title="Luck">Luck</span><b>${formatStatPercent(rs.luck)}</b></div></div></div>
     </div>
@@ -1962,7 +1976,7 @@ function restoreSnapshot(snapshot){
     bossEvent={boss:null,active:false,timeLeft:0,nextEventIn:75,previousLocation:null};
   }
   caught=Array.isArray(snapshot.caught)?snapshot.caught.map(fish=>({...fish})):[];
-  caughtFish=snapshot.caughtFish&&typeof snapshot.caughtFish==='object'?Object.fromEntries(Object.entries(snapshot.caughtFish).map(([name,count])=>[name,Math.max(0,Number(count)||0)])):{};
+  caughtFish=snapshot.caughtFish&&typeof snapshot.caughtFish==='object'?Object.fromEntries(Object.entries(snapshot.caughtFish).map(([name,count])=>[name,Math.max(0,Number(count)||0)])):caught.reduce((counts,fish)=>{counts[fish.name]=(counts[fish.name]||0)+1;return counts;},{});
   activeQuest=snapshot.activeQuest&&typeof snapshot.activeQuest==='object'?{...snapshot.activeQuest}:null;
   completedQuestIds=new Set(Array.isArray(snapshot.completedQuestIds)?snapshot.completedQuestIds.filter(id=>typeof id==='string'):[]);
   inventory=snapshot.inventory&&typeof snapshot.inventory==='object'?Object.fromEntries(Object.entries(snapshot.inventory).map(([name,count])=>[name,Math.max(0,Number(count)||0)])):{};
