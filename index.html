@@ -113,10 +113,10 @@
     .panel h2 { margin:0 0 14px; font-family:"Fredoka","Nunito","Trebuchet MS",sans-serif; font-size:24px; font-weight:700; letter-spacing:-.4px; }
     .close { position:absolute; right:13px; top:12px; width:38px; height:38px; border:1px solid #d3e7df; border-radius:12px; background:#f4faf7; color:#315d68; font-size:21px; cursor:pointer; box-shadow:0 4px 10px #55736a18; transition:.12s; }
     .close:hover { background:#e6f3ee; transform:rotate(3deg); }
-    .shop-panel { width:min(820px,calc(100% - 28px)); height:min(620px,calc(100% - 100px)); max-height:calc(100% - 100px); overflow:hidden; }
-    .shop-panel h2 { margin-bottom:5px; }
+    .shop-panel { display:flex; flex-direction:column; width:min(820px,calc(100% - 28px)); height:min(620px,calc(100% - 32px)); max-height:calc(100% - 32px); overflow:hidden; }
+    .shop-panel h2 { flex:0 0 auto; margin-bottom:5px; }
     .panel-intro { margin:0 0 10px; color:#66808c; font-size:13px; }
-    #shopGrid { height:calc(100% - 52px); min-height:0; }
+    #shopGrid { flex:1 1 auto; height:auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y; }
     .shop-view { display:flex; flex-direction:column; gap:8px; height:100%; min-height:0; }
     .shop-actions { display:flex; flex:0 0 auto; gap:8px; }
     .shop-actions .npc-choice { flex:1; min-height:38px; font-size:12px; }
@@ -335,7 +335,7 @@
     @keyframes continuePulse { from { opacity:.55; } to { opacity:1; } }
 
     @media(max-width:700px){
-      .panel{max-height:calc(100% - 70px);padding:14px}.shop-panel{width:calc(100% - 16px);height:calc(100% - 70px);max-height:none}.inventory-panel{width:calc(100% - 16px);height:calc(100% - 70px);max-height:none}
+      .panel{max-height:calc(100% - 24px);padding:14px}.shop-panel{width:calc(100% - 16px);height:calc(100% - 24px);max-height:calc(100% - 24px)}.inventory-panel{width:calc(100% - 16px);height:calc(100% - 24px);max-height:calc(100% - 24px)}
       .brand span{display:none}.brand small{display:none}
       .mission{top:118px;width:175px;font-size:12px}
       .stats{gap:5px}.stat{min-width:68px;height:36px;font-size:13px}
@@ -435,7 +435,7 @@
     <div id="shop" class="panel shop-panel npc-panel"><button class="close" aria-label="Close NPC dialogue">×</button><h2>Shop Stall</h2><div id="shopGrid"></div></div>
     <div id="inventory" class="panel inventory-panel"><button class="close" aria-label="Close inventory">×</button><h2 id="collectionTitle">Player Inventory</h2><div id="playerOverview"></div><div class="collection-tabs"><button id="inventoryTab" class="collection-tab active">🐟 Catches</button><button id="bestiaryTab" class="collection-tab">📖 Bestiary</button></div><div id="inventoryGrid" class="inventory-grid"></div></div>
     <div id="map" class="panel map-panel"><button class="close" aria-label="Close map">×</button><h2>Travel Map</h2><p class="panel-intro">Choose a destination.</p><div class="map-locations"><section><h3>🌊 Open Sea</h3><button class="map-location" data-location="ocean"><span class="map-icon">🌊</span><strong>Ocean</strong><small>Cast for pelagic fish.</small></button><button class="map-location" data-location="tidepool"><span class="map-icon">🪸</span><strong>Sunlit Tidepools</strong><small>Catch crabs, snails, and oysters.</small></button></section><section><h3>⚓ Abyssal Reach</h3><button class="map-location" data-location="graveyard"><span class="map-icon">⚓</span><strong>Shipwreck Graveyard</strong><small>Haunted waters; Ghostfish hide here.</small></button></section><section><h3>🪿 Ocean Coast</h3><button class="map-location" data-location="town"><span class="map-icon">🪿</span><strong>Goose Town</strong><small>Shop and quests. No fishing here.</small></button></section></div></div>
-    <div id="settings" class="panel settings-panel"><button class="close" aria-label="Close settings">×</button><h2>Settings</h2><div class="settings-section"><div class="settings-row"><strong>Theme</strong><button id="themeBtn" class="toggle-btn" type="button">🌙 Dark</button></div><div class="settings-row"><strong>Noise</strong><button id="noiseBtn" class="toggle-btn" type="button">🔊 Enabled</button></div></div><div class="settings-section"><strong>Cloud Save</strong><p class="panel-intro" style="margin:6px 0 8px">Save progress in this browser, or copy and restore it between devices.</p><div class="redeem-row"><button id="saveCloudBtn" type="button">☁️ Save</button><button id="loadCloudBtn" type="button">📥 Load</button></div><div class="redeem-row" style="margin-top:8px"><button id="exportSaveBtn" type="button">Export</button><button id="importSaveBtn" type="button">Import</button></div><textarea id="cloudSaveData" rows="4" style="width:100%;margin-top:8px;resize:vertical;border:2px solid #b9d3cd;border-radius:10px;padding:9px;display:none" placeholder="Paste exported save here"></textarea><p id="cloudStatus" class="panel-intro" style="margin-top:8px">Not saved yet.</p></div><div class="settings-section"><strong>Redeem code</strong><div class="redeem-row" style="margin-top:8px"><input id="redeemInput" type="text" maxlength="30" placeholder="Enter code" autocomplete="off"><button id="redeemBtn" type="button">Redeem</button></div><p id="redeemStatus" class="panel-intro" style="margin-top:8px">Unlock special rewards.</p></div></div>
+    <div id="settings" class="panel settings-panel"><button class="close" aria-label="Close settings">×</button><h2>Settings</h2><div class="settings-section"><div class="settings-row"><strong>Theme</strong><button id="themeBtn" class="toggle-btn" type="button">🌙 Dark</button></div><div class="settings-row"><strong>Noise</strong><button id="noiseBtn" class="toggle-btn" type="button">🔊 Enabled</button></div></div><div class="settings-section"><strong>Browser-local save</strong><p class="panel-intro" style="margin:6px 0 8px">Progress is saved only in this browser. Export a copy to move it to another device.</p><div class="redeem-row"><button id="saveCloudBtn" type="button">💾 Save here</button><button id="loadCloudBtn" type="button">📥 Load here</button></div><div class="redeem-row" style="margin-top:8px"><button id="exportSaveBtn" type="button">Export</button><button id="importSaveBtn" type="button">Import</button></div><textarea id="cloudSaveData" rows="4" style="width:100%;margin-top:8px;resize:vertical;border:2px solid #b9d3cd;border-radius:10px;padding:9px;display:none" placeholder="Paste exported save here"></textarea><p id="cloudStatus" class="panel-intro" style="margin-top:8px">Not saved yet.</p></div><div class="settings-section"><strong>Redeem code</strong><div class="redeem-row" style="margin-top:8px"><input id="redeemInput" type="text" maxlength="30" placeholder="Enter code" autocomplete="off"><button id="redeemBtn" type="button">Redeem</button></div><p id="redeemStatus" class="panel-intro" style="margin-top:8px">Unlock special rewards.</p></div></div>
   </div>
 <script>
 "use strict";
@@ -1348,13 +1348,13 @@ function quad(p,a,c,b){ const q=1-p; return {x:q*q*a.x+2*q*p*c.x+p*p*b.x, y:q*q*
 
 function drawNPC(ctx,x,y,scale,kind,t){
   ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
-  ctx.fillStyle=kind==='shop'?'#7b4b32':'#4d8069';ctx.beginPath();ctx.arc(0,-72,24,0,7);ctx.fill();
+  ctx.fillStyle=kind==='shop'?'#7b4b32':kind==='hourly'?'#7a5da7':'#4d8069';ctx.beginPath();ctx.arc(0,-72,24,0,7);ctx.fill();
   ctx.fillStyle='#f0b078';ctx.beginPath();ctx.arc(0,-98,20,0,7);ctx.fill();
   ctx.fillStyle='#ffffff';ctx.fillRect(-36,-62,72,68);
-  ctx.fillStyle=kind==='shop'?'#d98e42':'#6c9e66';ctx.fillRect(-40,-34,80,40);
+  ctx.fillStyle=kind==='shop'?'#d98e42':kind==='hourly'?'#9a79c6':'#6c9e66';ctx.fillRect(-40,-34,80,40);
   ctx.fillStyle='#233f58';ctx.fillRect(-29,6,18,36);ctx.fillRect(11,6,18,36);
-  ctx.fillStyle='#ffe18b';ctx.beginPath();ctx.arc(-7,-102,24,Math.PI,0);ctx.fill();
-  ctx.fillStyle='#173f65';ctx.font='700 12px Fredoka, Nunito, Trebuchet MS';ctx.textAlign='center';ctx.fillText(kind==='shop'?'STALLKEEPER':'QUEST GIVER',0,-132);
+  ctx.fillStyle=kind==='hourly'?'#ffc94a':'#ffe18b';ctx.beginPath();ctx.arc(-7,-102,24,Math.PI,0);ctx.fill();
+  ctx.fillStyle='#173f65';ctx.font='700 12px Fredoka, Nunito, Trebuchet MS';ctx.textAlign='center';ctx.fillText(kind==='shop'?'STALLKEEPER':kind==='hourly'?'HOURLY SELLER':'QUEST GIVER',0,-132);
   ctx.restore();
 }
 function drawTownScene(t){
@@ -1374,6 +1374,7 @@ function drawTownScene(t){
   ctx.fillStyle='#f6c76a';ctx.fillRect(W*.10,H*.70,W*.80,H*.12);
   ctx.fillStyle='#b86f43';ctx.fillRect(W*.10,H*.80,W*.80,H*.03);
   drawNPC(ctx,W*.28,H*.78,Math.max(.72,Math.min(1.15,W/900)), 'shop',t);
+  drawNPC(ctx,W*.50,H*.78,Math.max(.72,Math.min(1.15,W/900)), 'hourly',t);
   drawNPC(ctx,W*.72,H*.78,Math.max(.72,Math.min(1.15,W/900)), 'quest',t);
   ctx.fillStyle='#173f65';ctx.font='700 15px Fredoka, Nunito, Trebuchet MS';ctx.textAlign='center';ctx.fillText('GOOSE TOWN',W*.5,H*.22);
 }
@@ -1681,7 +1682,7 @@ function rodBonusLabel(value,type){
   return label;
 }
 function renderShop(){
-  $('shop').querySelector('h2').textContent=currentNpc==='quest'?'Quest Giver':'Stallkeeper';
+  $('shop').querySelector('h2').textContent=currentNpc==='quest'?'Quest Giver':currentNpc==='hourly'?'Hourly Seller':'Stallkeeper';
   if(currentNpc==='quest'){
     renderTownQuests();
     return;
@@ -1755,7 +1756,7 @@ function renderShopChoices(){
   if(shopStock.randomRod) stockRows.push(`<div class="quest-card"><h3>🎲 Random Rod</h3><p>Control 0 · Luck 500% · Resilience 100%. Rerolls every cast.</p><button type="button" data-stock-buy="randomRod" ${coins>=5000?'':'disabled'}>${ownedRods.has(13)?'Owned':'Buy · 🪙 5000'}</button></div>`);
   if(shopStock.ownerRelic) stockRows.push(`<div class="quest-card"><h3>👑 Owner Relic</h3><p>Hourly rare stock find.</p><button type="button" data-stock-buy="ownerRelic" ${coins>=9999?'':'disabled'}>Buy · 🪙 9999</button></div>`);
   const enchantRows=callerEnchanterUnlocked?enchantCatalog.map(e=>{const stacks=rodEnchants[rod]?.[e.name]||0;return `<div class="quest-card"><h3>${e.emoji} ${e.name}</h3><p>${e.note}</p><p>Stacks on equipped rod: ${stacks}/${e.max}</p><button type="button" data-enchant-buy="${e.name}" ${coins>=e.price&&stacks<e.max?'':'disabled'}>Enchant · 🪙 ${e.price}</button></div>`;}).join(''):'<div class="quest-card"><h3>🔮 Caller Enchanter</h3><p>Locked. Unlock through Ocean fishing or hourly stock.</p></div>';
-  $('shopGrid').innerHTML=`<p class="dialogue-name">Martha · Stallkeeper</p><p class="dialogue-text">Welcome to the Goose Town tackle stall! What can I get for you?</p><div class="npc-choices"><button type="button" class="npc-choice" data-npc-action="buy">🎣 Buy Rod / Trap</button><button type="button" class="npc-choice" data-npc-action="sell">🐟 Sell Fish</button></div><h3 style="margin-top:12px">Hourly Stock · ${new Date(shopStock.hour*3600000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</h3><div class="quest-list">${stockRows.join('')||'<div class="quest-card"><p>No special stock this hour.</p></div>'}</div><h3 style="margin-top:12px">Caller Enchanter</h3><div class="quest-list">${enchantRows}</div><h3 style="margin-top:12px">Bait Box${equippedBait?' · Equipped: '+equippedBait.name:''}</h3><div class="quest-list">${baitRows}</div>`;
+  $('shopGrid').innerHTML=`<p class="dialogue-name">${currentNpc==='hourly'?'Parker · Hourly Seller':'Martha · Stallkeeper'}</p><p class="dialogue-text">${currentNpc==='hourly'?'Special stock refreshes every hour.':'Welcome to the Goose Town tackle stall! What can I get for you?'}</p><div class="npc-choices"><button type="button" class="npc-choice" data-npc-action="buy">🎣 Buy Rod / Trap</button><button type="button" class="npc-choice" data-npc-action="sell">🐟 Sell Fish</button></div><h3 style="margin-top:12px">Hourly Stock · ${new Date(shopStock.hour*3600000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</h3><div class="quest-list">${stockRows.join('')||'<div class="quest-card"><p>No special stock this hour.</p></div>'}</div><h3 style="margin-top:12px">Caller Enchanter</h3><div class="quest-list">${enchantRows}</div><h3 style="margin-top:12px">Bait Box${equippedBait?' · Equipped: '+equippedBait.name:''}</h3><div class="quest-list">${baitRows}</div>`;
   document.querySelector('[data-npc-action="buy"]').onclick=()=>{npcDialogue='buy';renderShop();};
   document.querySelector('[data-npc-action="sell"]').onclick=()=>{npcDialogue='sell';renderShop();};
   document.querySelectorAll('[data-bait-buy]').forEach(button=>button.onclick=()=>{const b=baitTypes.find(x=>x.name===button.dataset.baitBuy);if(!b||coins<b.price)return;coins-=b.price;baitInventory[b.name]++;updateHud();renderShopChoices();toast(`${b.name} added to your bait box`);});
@@ -1984,11 +1985,12 @@ canvas.addEventListener('pointerdown',e=>{
     const y=(e.clientY-rect.top)*H/rect.height;
     const scale=Math.max(.72,Math.min(1.15,W/900));
     const shop={x:W*.28,y:H*.78};
+    const hourly={x:W*.50,y:H*.78};
     const quest={x:W*.72,y:H*.78};
     const hitNpc=(npc)=>Math.abs(x-npc.x)<90*scale&&Math.abs(y-npc.y)<150*scale;
-    if(hitNpc(shop)||hitNpc(quest)){
-      currentNpc=hitNpc(shop)?'shop':'quest';
-      npcDialogue=currentNpc==='shop'?'buy':'shop-main';
+    if(hitNpc(shop)||hitNpc(hourly)||hitNpc(quest)){
+      currentNpc=hitNpc(shop)?'shop':hitNpc(hourly)?'hourly':'quest';
+      npcDialogue=currentNpc==='quest'?'shop-main':currentNpc==='hourly'?'shop-main':'buy';
       if(currentNpc==='quest') renderTownQuests();
       else renderShop();
       openPanel('shop');
@@ -2143,7 +2145,7 @@ $('loadCloudBtn').onclick=loadFromCloud;
 $('exportSaveBtn').onclick=()=>{
   const data=JSON.stringify(getSaveSnapshot());const area=$('cloudSaveData');area.style.display='block';area.value=data;area.focus();area.select();
   if(navigator.clipboard)navigator.clipboard.writeText(data).catch(()=>{});
-  $('cloudStatus').textContent='✅ Save exported and copied when supported';
+  $('cloudStatus').textContent='✅ Export ready below (copied if permitted)';
 };
 $('importSaveBtn').onclick=()=>{
   const area=$('cloudSaveData');area.style.display='block';
