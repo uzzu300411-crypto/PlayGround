@@ -665,7 +665,14 @@ function pickFish(){
   for(let i=0;i<pool.length;i++){r-=weights[i];if(r<=0)return pool[i];}
   return pool[0];
 }
-const zoneSizeNow=()=>clamp(catchFish.zone+scaledRodStat('control')*.12,.14,.40);
+// 0 is the fish's normal control zone. 1 represents 100% reel-bar control.
+// Values above 1 remain capped at a full bar; the clamp also prevents
+// oversized/negative positioning while the bar is rendered.
+function zoneSizeNow(){
+  const baseSize=catchFish?.zone||.20;
+  const control=clamp(scaledRodStat('control'),0,1);
+  return clamp(baseSize+(1-baseSize)*control,.01,1);
+}
 const speedMulNow =()=>clamp(1-scaledRodStat('resilience')*.45,.55,1);
 
 /* ================= tiny synth sfx ================= */
