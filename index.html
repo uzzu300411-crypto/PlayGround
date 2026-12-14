@@ -96,12 +96,6 @@
     .quest-card p { margin:0 0 9px; color:#66808c; font-size:12px; }
     .quest-card button { border:0; border-radius:9px; background:#f5b74d; color:#173d55; min-height:38px; padding:0 12px; font-weight:900; cursor:pointer; }
     .iconbtn { width:56px; font-size:21px; }
-    .red-devil-btn { border-color:#ff8a98; background:linear-gradient(145deg,#ff4a63,#8e0a20); color:#fff4f5; box-shadow:0 9px 20px #5c061955,inset 0 1px 0 #ffb4bd; }
-    body.red-devil-theme { --ink:#fff0ef; --cream:#2a0910; --gold:#ffb84d; --sea:#801728; --coral:#ff4a63; background:#16050a; }
-    body.red-devil-theme .btn:not(.cast):not(.red-devil-btn),body.red-devil-theme .location-pill,body.red-devil-theme #jigBtn { border-color:#ff91a0; background:linear-gradient(145deg,#4d111c,#21070d); color:#fff0ef; }
-    body.red-devil-theme .red-devil-btn { filter:saturate(1.25) brightness(1.12); border-color:#fff1a8; box-shadow:0 0 18px #ff173e99,inset 0 1px 0 #ffd0d5; }
-    body.red-devil-theme .panel,body.red-devil-theme #catchCard { background:linear-gradient(145deg,#321016f5,#18070cf5); border-color:#8f2638; color:#fff0ef; }
-    body.red-devil-theme .topbar,body.red-devil-theme .mission { border-color:#ff91a0; }
     .toast { position:absolute; left:50%; top:94px; transform:translate(-50%,20px); opacity:0; background:#173f65ed; border:2px solid #bdefff; border-radius:12px; padding:10px 16px; font-weight:900; transition:.25s; white-space:nowrap; }
     .toast.show { opacity:1; transform:translate(-50%,0); }
     .panel { position:absolute; pointer-events:auto; left:50%; top:50%; transform:translate(-50%,-50%) scale(.96); width:min(520px,calc(100% - 28px)); max-height:calc(100% - 120px); overflow:auto; background:linear-gradient(145deg,#fffdf7fa,#edf7f2f5); color:var(--ink); border:1px solid #ffffffcc; border-radius:24px; box-shadow:0 24px 70px #123e6680, inset 0 1px 0 #fff; padding:20px; opacity:0; visibility:hidden; transition:.18s cubic-bezier(.2,.75,.25,1); z-index:40; }
@@ -277,6 +271,17 @@
     #perfectTag.show { opacity:1; transform:translate(-50%,-100%) scale(1); }
     #reelHint { margin-top:9px; text-align:center; font-size:11px; font-weight:900; line-height:1.45; background:#123a5ec9; border-radius:10px; padding:6px 4px; }
 
+    /* Faiz Slasher: rod-specific red demon/control-bar minigame style */
+    #reelGame.faiz-slasher-theme #track { border-color:#ff7b89; background:linear-gradient(135deg,#46101b 0%,#b51e38 48%,#22070d 100%); box-shadow:inset 0 0 24px #120207cc,0 8px 24px #0008,0 0 18px #ff173e66; }
+    #reelGame.faiz-slasher-theme #track::before { background-image:linear-gradient(45deg,#ff48655c 25%,transparent 25%,transparent 75%,#ff48655c 75%),linear-gradient(45deg,#ff48655c 25%,transparent 25%,transparent 75%,#ff48655c 75%); background-size:24px 24px; background-position:0 0,12px 12px; }
+    #reelGame.faiz-slasher-theme #track::after { width:22px; background:linear-gradient(90deg,#ffb4bdcc,#ff173e22,transparent); }
+    #reelGame.faiz-slasher-theme #zone { background:linear-gradient(90deg,#ffd45c,#ff7a22,#ff1744); border:3px solid #fff3ae; border-radius:3px; clip-path:polygon(8% 0,92% 0,100% 50%,92% 100%,8% 100%,0 50%); box-shadow:0 0 18px #ffb21a,0 0 8px #ff1744; }
+    #reelGame.faiz-slasher-theme #progressWrap { border-color:#ffb4bd; background:#26070f; box-shadow:0 3px 8px #0008,0 0 12px #ff173e55; }
+    #reelGame.faiz-slasher-theme #catchFill { background:linear-gradient(90deg,#ffcf4a,#ff5a38,#c60f32); }
+    #reelGame.faiz-slasher-theme #reelBang { border-radius:18% 18% 42% 42%; background:linear-gradient(135deg,#ff5a63,#8d0a22); border-color:#ffb4bd; box-shadow:0 4px 12px #0008,0 0 12px #ff173e88; }
+    #reelGame.faiz-slasher-theme #reelHint { background:#330811d9; border:1px solid #ff7b89; color:#fff0ef; }
+    #reelGame.faiz-slasher-theme #perfectTag { background:#ffcf4a; color:#6c1900; border-color:#fff1a8; box-shadow:0 0 14px #ff8a1f; }
+
     /* ---------- Net scooping minigame ---------- */
     #netGame { position:fixed; inset:0; z-index:35; display:grid; place-items:center; padding:18px; background:#09243dcc; opacity:0; visibility:hidden; pointer-events:none; transition:.18s; text-shadow:none; }
     #netGame.show { opacity:1; visibility:visible; pointer-events:auto; }
@@ -364,7 +369,7 @@
     <div class="controls"><button id="castBtn" class="btn cast" aria-label="Cast" title="Cast">🎣</button><button id="netBtn" class="btn" title="Catch a tiny fish with a net">🥅 Net</button></div>
     <div class="location-bar"><button id="mapBtn" class="location-pill" title="Open map">🗺️ Map</button><div id="locationName" class="location-pill">🌊 Ocean</div></div>
     <button id="npcPrompt" type="button"></button>
-    <div class="right-controls"><button id="trapBtn" class="btn iconbtn" title="Fish trap status">🪤</button><button id="inventoryBtn" class="btn iconbtn" title="Open inventory" aria-label="Open inventory">🎒</button><button id="redDevilBtn" class="btn iconbtn red-devil-btn" title="Toggle Red Devil theme" aria-label="Toggle Red Devil theme" aria-pressed="false">😈</button><button id="soundBtn" class="btn iconbtn" title="Sound">🔊</button><button id="settingsBtn" class="btn iconbtn" title="Settings" aria-label="Open settings">⚙️</button></div>
+    <div class="right-controls"><button id="trapBtn" class="btn iconbtn" title="Fish trap status">🪤</button><button id="inventoryBtn" class="btn iconbtn" title="Open inventory" aria-label="Open inventory">🎒</button><button id="soundBtn" class="btn iconbtn" title="Sound">🔊</button><button id="settingsBtn" class="btn iconbtn" title="Settings" aria-label="Open settings">⚙️</button></div>
     <div id="toast" class="toast"></div>
     <div id="hint">🎣 Press <b>CAST</b> — you're fishing in first person!</div>
     <div id="lureHud" role="group" aria-label="Lure charge">
@@ -582,6 +587,11 @@ function rodBlankPalette(id){
   return art;
 }
 const ownedRods=new Set([4]);
+function applyRodMinigameTheme(){
+  const reel=$('reelGame');
+  if(!reel)return;
+  reel.classList.toggle('faiz-slasher-theme',rod===9);
+}
 const shopItems=[
   {name:'Training Rod',emoji:'🪄',price:90,level:1,note:'Lightweight practice rod: forgiving, but only for tiny catches'},
   {name:'Flimsy Rod',emoji:'🎣',price:120,level:2,note:'A simple, light rod for small fish'},
@@ -650,7 +660,6 @@ const speedMulNow =()=>clamp(1-scaledRodStat('resilience')*.45,.55,1);
 /* ================= tiny synth sfx ================= */
 let audioCtx=null,muted=false,noiseEnabled=true;
 let darkTheme=false;
-let redDevilTheme=false;
 let faizSlasherUnlocked=false;
 function tone(freq,dur,type='sine',vol=.07,when=0,slideTo=null){
   if(muted) return;
@@ -851,6 +860,7 @@ function hookFish(){
   clearTimeout(fishIcon.slashAnimationTimer);
   if(catchFish.kind==='creature')fishIcon.textContent=catchFish.emoji;
   else fishIcon.innerHTML=fishSVG('#9ca5a8',catchFish.name);
+  applyRodMinigameTheme();
   $('reelGame').classList.remove('playing');
   $('reelGame').classList.add('show','intro');
   $('holdPad').classList.add('show');
@@ -1613,8 +1623,8 @@ function renderShop(){
       else toast('Not enough coins');
       return;
     }
-    if(ownedRods.has(chosen.level)){rod=chosen.level;updateJigLabel();renderShop();updateHud();toast(chosen.name+` equipped — ${rodStats[rod].weightLimit} kg limit!`);return;}
-    if(coins>=chosen.price){coins-=chosen.price;ownedRods.add(chosen.level);rod=chosen.level;updateJigLabel();renderShop();updateHud();toast(chosen.name+` equipped — ${rodStats[rod].weightLimit} kg limit!`);}
+    if(ownedRods.has(chosen.level)){rod=chosen.level;applyRodMinigameTheme();updateJigLabel();renderShop();updateHud();toast(chosen.name+` equipped — ${rodStats[rod].weightLimit} kg limit!`);return;}
+    if(coins>=chosen.price){coins-=chosen.price;ownedRods.add(chosen.level);rod=chosen.level;applyRodMinigameTheme();updateJigLabel();renderShop();updateHud();toast(chosen.name+` equipped — ${rodStats[rod].weightLimit} kg limit!`);}
     else toast('Not enough coins');
   });
 }
@@ -1680,7 +1690,7 @@ function renderPlayerOverview(){
   document.querySelectorAll('#playerOverview [data-equip-rod]').forEach(button=>button.onclick=()=>{
     const id=+button.dataset.equipRod;
     if(!ownedRods.has(id)) return;
-    rod=id;updateJigLabel();renderShop();renderCollection();renderPlayerOverview();toast(`${rodStats[rod].name} Rod equipped — ${rodStats[rod].weightLimit} kg limit!`);
+    rod=id;applyRodMinigameTheme();updateJigLabel();renderShop();renderCollection();renderPlayerOverview();toast(`${rodStats[rod].name} Rod equipped — ${rodStats[rod].weightLimit} kg limit!`);
   });
   $('summonBossBtn')?.addEventListener('click',()=>summonBossFromWhistle());
 }
@@ -1894,13 +1904,6 @@ document.querySelectorAll('[data-location]').forEach(button=>button.onclick=()=>
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.parentElement.classList.remove('open'));
 $('soundBtn').onclick=()=>{muted=!muted;$('soundBtn').textContent=muted?'🔇':'🔊';if(!muted)tone(880,.12,'sine',.06);};
 $('settingsBtn').onclick=()=>openPanel('settings');
-$('redDevilBtn').onclick=()=>{
-  redDevilTheme=!redDevilTheme;
-  document.body.classList.toggle('red-devil-theme',redDevilTheme);
-  $('redDevilBtn').setAttribute('aria-pressed',String(redDevilTheme));
-  $('redDevilBtn').title=redDevilTheme?'Disable Red Devil theme':'Enable Red Devil theme';
-  toast(redDevilTheme?'😈 Red Devil theme enabled':'Red Devil theme disabled');
-};
 $('themeBtn').onclick=()=>{
   darkTheme=!darkTheme;
   document.body.classList.toggle('dark-theme',darkTheme);
@@ -1923,7 +1926,7 @@ function getSaveSnapshot(){
     bossEvent:{bossName:bossEvent.boss?.name||null,active:bossEvent.active,timeLeft:bossEvent.timeLeft,nextEventIn:bossEvent.nextEventIn,previousLocation:bossEvent.previousLocation},
     caught,caughtFish,activeQuest,completedQuestIds:[...completedQuestIds],
     inventory,baitInventory,equippedBait:equippedBait?.name||null,
-    faizSlasherUnlocked,darkTheme,redDevilTheme,noiseEnabled
+    faizSlasherUnlocked,darkTheme,noiseEnabled
   };
 }
 function accountSaveKey(username){return `${SAVE_KEY}.${encodeURIComponent(username.toLowerCase())}`;}
@@ -1966,11 +1969,9 @@ function restoreSnapshot(snapshot){
   baitInventory=snapshot.baitInventory&&typeof snapshot.baitInventory==='object'?Object.fromEntries(baitTypes.map(b=>[b.name,Math.max(0,Number(snapshot.baitInventory[b.name])||0)])):Object.fromEntries(baitTypes.map(b=>[b.name,0]));
   equippedBait=baitTypes.find(b=>b.name===snapshot.equippedBait)||null;
   faizSlasherUnlocked=!!snapshot.faizSlasherUnlocked;if(faizSlasherUnlocked)ownedRods.add(9);
-  darkTheme=!!snapshot.darkTheme;redDevilTheme=!!snapshot.redDevilTheme;noiseEnabled=snapshot.noiseEnabled!==false;
+  darkTheme=!!snapshot.darkTheme;noiseEnabled=snapshot.noiseEnabled!==false;
   document.body.classList.toggle('dark-theme',darkTheme);
-  document.body.classList.toggle('red-devil-theme',redDevilTheme);
-  $('redDevilBtn').setAttribute('aria-pressed',String(redDevilTheme));
-  $('redDevilBtn').title=redDevilTheme?'Disable Red Devil theme':'Enable Red Devil theme';
+  applyRodMinigameTheme();
   $('themeBtn').textContent=darkTheme?'☀️ Light':'🌙 Dark';
   $('noiseBtn').textContent=noiseEnabled?'🔊 Enabled':'🔇 Disabled';
   $('soundBtn').textContent=noiseEnabled?'🔊':'🔇';muted=!noiseEnabled;
@@ -2051,6 +2052,7 @@ $('redeemBtn').onclick=()=>{
     faizSlasherUnlocked=true;
     ownedRods.add(9);
     rod=9;
+    applyRodMinigameTheme();
     updateJigLabel();
     $('redeemStatus').textContent='✅ Faiz Slasher unlocked and equipped!';
     selectedShopItem=shopItemIndex(9);
@@ -2072,6 +2074,7 @@ function frame(now){
   drawScene(t);
   requestAnimationFrame(frame);
 }
+applyRodMinigameTheme();
 renderShop(); updateHud(); updateLocationUi();
 requestAnimationFrame(frame);
 
