@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>Fish &amp; Fortune — POV Fishing</title>
+  <title>Poisson — POV Fishing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
       --ink:#08243d; --cream:#fffaf0; --gold:#ffc94a; --sea:#55c6cf; --coral:#ff745b;
@@ -11,27 +14,41 @@
       --muted:#66808c; --teal:#42b39f; --navy:#174c76;
     }
     * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-    html,body { width:100%; height:100%; margin:0; overflow:hidden; font-family:"Trebuchet MS",Arial,sans-serif; background:#5ed0d6; }
+    html,body { width:100%; height:100%; margin:0; overflow:hidden; font-family:"Nunito","Trebuchet MS",Arial,sans-serif; background:#5ed0d6; }
     #game { position:fixed; inset:0; width:100%; height:100%; touch-action:none; }
     #hud { position:fixed; inset:0; pointer-events:none; color:white; text-shadow:0 2px 3px #1238; }
+    #hud.auth-blocked { visibility:hidden; }
+    #authOverlay { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; padding:18px; background:linear-gradient(145deg,#09243def,#174c76eb); backdrop-filter:blur(8px); }
+    #authOverlay.hidden { display:none; }
+    .auth-card { width:min(420px,100%); max-height:calc(100% - 36px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y; background:linear-gradient(145deg,#fffdf7,#edf7f2); color:var(--ink); border:3px solid #fff; border-radius:24px; box-shadow:0 24px 70px #071a2f99; padding:24px; text-align:center; }
+    .auth-card .auth-logo { font-size:52px; margin-bottom:2px; }
+    .auth-card h2 { margin:4px 0 6px; font-family:"Fredoka","Nunito","Trebuchet MS",sans-serif; font-size:34px; font-weight:700; letter-spacing:-1px; }
+    .auth-card p { margin:0 0 16px; color:#66808c; font-size:14px; }
+    .auth-card label { display:block; margin:10px 0 5px; text-align:left; font-size:13px; font-weight:900; }
+    .auth-card input { width:100%; height:44px; border:2px solid #b9d3cd; border-radius:12px; padding:10px 12px; font:inherit; outline:none; }
+    .auth-card input:focus { border-color:#42b39f; }
+    .auth-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; }
+    .auth-actions button { min-height:44px; border:0; border-radius:12px; background:#174c76; color:white; font-weight:900; cursor:pointer; }
+    .auth-actions button.secondary { background:#42b39f; }
+    #authStatus { min-height:20px; margin:10px 0 0; color:#b44f45; font-size:13px; }
     .topbar { position:absolute; left:18px; right:18px; top:14px; display:flex; align-items:flex-start; justify-content:space-between; }
     .brand-badge,.stat,.mission,.location-pill,.btn,#hint,#jigBtn,.toast,.bitePrompt,.panel,.net-card,#catchCard { -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); }
-    .brand { display:flex; align-items:center; gap:9px; font-weight:900; letter-spacing:-1px; font-size:23px; }
+    .brand { display:flex; align-items:center; gap:9px; font-family:"Fredoka","Nunito","Trebuchet MS",sans-serif; font-weight:700; letter-spacing:-1px; font-size:24px; }
     .brand-badge { width:46px; height:46px; border-radius:15px; background:linear-gradient(145deg,#ffe76a,#ff9d37); border:3px solid #fff6c8; box-shadow:0 8px 20px #264d7355, inset 0 1px 0 #fff9; display:grid; place-items:center; font-size:25px; transform:rotate(-3deg); }
     .brand small { display:block; font-size:10px; letter-spacing:2px; color:#eafcff; text-shadow:0 1px 2px #0006; }
     .stats { display:flex; gap:8px; }
-    .stat { height:42px; min-width:96px; border:2px solid #dffbff88; border-radius:14px; background:linear-gradient(145deg,#1d5a88df,#123d64df); box-shadow:0 8px 18px #153f6466,inset 0 1px 0 #fff3; display:flex; align-items:center; justify-content:center; gap:7px; font-weight:900; backdrop-filter:blur(10px); }
+    .stat { height:42px; min-width:96px; border:2px solid #dffbff88; border-radius:14px; background:linear-gradient(145deg,#1d5a88df,#123d64df); box-shadow:0 8px 18px #153f6466,inset 0 1px 0 #fff3; display:flex; align-items:center; justify-content:center; gap:7px; font-family:"Fredoka","Nunito","Trebuchet MS",sans-serif; font-weight:700; backdrop-filter:blur(10px); }
     .stat .icon { font-size:18px; }
     .mission { position:absolute; left:18px; top:92px; width:230px; background:linear-gradient(145deg,#164c73ed,#123653ed); border:2px solid #b9eff488; border-radius:16px; padding:11px 13px; box-shadow:0 10px 24px #153f6444,inset 0 1px 0 #fff2; }
-    .mission h3 { margin:0 0 7px; font-size:12px; text-transform:uppercase; letter-spacing:1.2px; color:#bfeefa; }
+    .mission h3 { margin:0 0 7px; font-family:"Fredoka","Nunito","Trebuchet MS",sans-serif; font-size:13px; text-transform:uppercase; letter-spacing:1.2px; color:#bfeefa; }
     .mission-row { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:800; }
     .mission-progress { height:7px; flex:1; border-radius:99px; background:#092c49; overflow:hidden; }
     .mission-progress i { display:block; height:100%; width:0; background:linear-gradient(90deg,#7ef3dd,#ffe56a); transition:.25s; }
     .controls { position:absolute; left:22px; bottom:22px; display:flex; gap:10px; pointer-events:auto; }
-    .btn { border:2px solid #fff6; border-radius:16px; background:linear-gradient(145deg,#1d648fd9,#164b73dc); color:white; height:56px; min-width:56px; box-shadow:0 9px 20px #0d3d6555,inset 0 1px 0 #fff4; font-weight:900; cursor:pointer; backdrop-filter:blur(10px); touch-action:none; transition:transform .12s,filter .12s,box-shadow .12s; }
+    .btn { border:2px solid #fff; border-radius:16px; background:linear-gradient(145deg,#ffffff,#edf4f3); color:#174c76; height:56px; min-width:56px; box-shadow:0 9px 20px #0d3d6555,inset 0 1px 0 #fff; font-family:"Fredoka","Nunito","Trebuchet MS",sans-serif; font-weight:700; cursor:pointer; backdrop-filter:blur(10px); touch-action:none; transition:transform .12s,filter .12s,box-shadow .12s; }
     .btn:hover { filter:brightness(1.08); box-shadow:0 11px 24px #0d3d6566,inset 0 1px 0 #fff5; }
     .btn:active { transform:translateY(2px); }
-    .cast { width:56px; background:linear-gradient(145deg,#ffb94b,#ff7b48); border-color:#ffe8a3; font-size:21px; }
+    .cast { width:56px; background:linear-gradient(145deg,#ffb94b,#ff7b48); border-color:#ffe8a3; color:white; font-size:21px; }
     .right-controls { position:absolute; right:22px; bottom:22px; display:flex; gap:10px; pointer-events:auto; }
     .settings-panel { width:min(420px,calc(100% - 28px)); max-height:calc(100% - 70px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y; }
     .settings-section { border-top:1px solid #d7e5df; padding:12px 0 2px; }
@@ -57,6 +74,8 @@
     .npc-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
     .npc-choice { min-height:48px; border:2px solid #d8e9df; border-radius:12px; background:white; color:#174c76; font-weight:900; cursor:pointer; }
     .npc-choice:hover { border-color:#68aaa5; background:#f3fbf8; }
+    .auth-actions button,.location-pill,.npc-choice,.shop-slot,.quest-card button,.buy,.toggle-btn,.owned-rod,
+    #npcPrompt,#jigBtn,#bitePrompt,#reelSpecies,#catchContinue { font-family:"Fredoka","Nunito","Trebuchet MS",sans-serif; }
     .fish-sell-list { display:grid; gap:7px; max-height:260px; overflow:auto; }
     .fish-sell-card { display:grid; grid-template-columns:40px 1fr auto; align-items:center; gap:8px; border:2px solid #d8e9df; border-radius:12px; background:white; color:#174c76; padding:8px; text-align:left; }
     .fish-sell-card i { font-size:28px; font-style:normal; }
@@ -77,11 +96,17 @@
     .quest-card p { margin:0 0 9px; color:#66808c; font-size:12px; }
     .quest-card button { border:0; border-radius:9px; background:#f5b74d; color:#173d55; min-height:38px; padding:0 12px; font-weight:900; cursor:pointer; }
     .iconbtn { width:56px; font-size:21px; }
+    .red-devil-btn { border-color:#ff8a98; background:linear-gradient(145deg,#ff4a63,#8e0a20); color:#fff4f5; box-shadow:0 9px 20px #5c061955,inset 0 1px 0 #ffb4bd; }
+    body.red-devil-theme { --ink:#fff0ef; --cream:#2a0910; --gold:#ffb84d; --sea:#801728; --coral:#ff4a63; background:#16050a; }
+    body.red-devil-theme .btn:not(.cast):not(.red-devil-btn),body.red-devil-theme .location-pill,body.red-devil-theme #jigBtn { border-color:#ff91a0; background:linear-gradient(145deg,#4d111c,#21070d); color:#fff0ef; }
+    body.red-devil-theme .red-devil-btn { filter:saturate(1.25) brightness(1.12); border-color:#fff1a8; box-shadow:0 0 18px #ff173e99,inset 0 1px 0 #ffd0d5; }
+    body.red-devil-theme .panel,body.red-devil-theme #catchCard { background:linear-gradient(145deg,#321016f5,#18070cf5); border-color:#8f2638; color:#fff0ef; }
+    body.red-devil-theme .topbar,body.red-devil-theme .mission { border-color:#ff91a0; }
     .toast { position:absolute; left:50%; top:94px; transform:translate(-50%,20px); opacity:0; background:#173f65ed; border:2px solid #bdefff; border-radius:12px; padding:10px 16px; font-weight:900; transition:.25s; white-space:nowrap; }
     .toast.show { opacity:1; transform:translate(-50%,0); }
     .panel { position:absolute; pointer-events:auto; left:50%; top:50%; transform:translate(-50%,-50%) scale(.96); width:min(520px,calc(100% - 28px)); max-height:calc(100% - 120px); overflow:auto; background:linear-gradient(145deg,#fffdf7fa,#edf7f2f5); color:var(--ink); border:1px solid #ffffffcc; border-radius:24px; box-shadow:0 24px 70px #123e6680, inset 0 1px 0 #fff; padding:20px; opacity:0; visibility:hidden; transition:.18s cubic-bezier(.2,.75,.25,1); z-index:40; }
     .panel.open { opacity:1; visibility:visible; transform:translate(-50%,-50%) scale(1); }
-    .panel h2 { margin:0 0 14px; font-size:22px; }
+    .panel h2 { margin:0 0 14px; font-family:"Fredoka","Nunito","Trebuchet MS",sans-serif; font-size:24px; font-weight:700; letter-spacing:-.4px; }
     .close { position:absolute; right:13px; top:12px; width:38px; height:38px; border:1px solid #d3e7df; border-radius:12px; background:#f4faf7; color:#315d68; font-size:21px; cursor:pointer; box-shadow:0 4px 10px #55736a18; transition:.12s; }
     .close:hover { background:#e6f3ee; transform:rotate(3deg); }
     .shop-panel { width:min(820px,calc(100% - 28px)); height:min(620px,calc(100% - 100px)); max-height:calc(100% - 100px); overflow:hidden; }
@@ -96,6 +121,7 @@
     .shop-slot { position:relative; display:grid; grid-template-columns:82px 1fr auto; align-items:center; min-height:64px; gap:8px; width:100%; border:2px solid #d8e9df; border-radius:12px; background:#fff; padding:7px; color:var(--ink); text-align:left; cursor:pointer; }
     .shop-slot:hover,.shop-slot.selected { border-color:#68aaa5; background:#f3fbf8; }
     .shop-slot.equipped { border-color:#e3b74b; background:#fff8dc; }
+    .shop-slot[data-faiz-slasher="true"],.detail-preview[data-faiz-slasher="true"],.equipped-summary[data-faiz-slasher="true"],.avatar-rod-rack[data-faiz-slasher="true"] { border-color:#a9142b; background:linear-gradient(135deg,#fff7f8,#ffdbe2); box-shadow:inset 0 0 18px #ff173e22; }
     .shop-slot canvas,.shop-slot .slot-emoji { width:82px;height:46px; }
     .shop-slot canvas { display:block;border-radius:0;background:transparent; }
     .shop-slot .slot-emoji { display:grid;place-items:center;font-size:27px; }
@@ -312,17 +338,33 @@
   </style>
 </head>
 <body>
+  <div id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="auth-card">
+      <div class="auth-logo">🐟</div>
+      <h2 id="authTitle">Poisson</h2>
+      <p>Sign in or create a local player account to join.</p>
+      <label for="authUsername">Username</label>
+      <input id="authUsername" type="text" maxlength="24" autocomplete="username" placeholder="Angler name">
+      <label for="authPassword">Password</label>
+      <input id="authPassword" type="password" maxlength="64" autocomplete="current-password" placeholder="Password">
+      <div class="auth-actions">
+        <button id="loginBtn" type="button">Sign in</button>
+        <button id="registerBtn" class="secondary" type="button">Create account</button>
+      </div>
+      <p id="authStatus" aria-live="polite"></p>
+    </div>
+  </div>
   <canvas id="game"></canvas>
   <div id="hud">
     <div class="topbar">
-      <div class="brand"><div class="brand-badge">🐟</div><span>Fish &amp; Fortune<small>FIRST-PERSON FISHING</small></span></div>
+      <div class="brand"><div class="brand-badge">🐟</div><span>Poisson<small>FIRST-PERSON FISHING</small></span></div>
       <div class="stats"><div class="stat"><span class="icon">🪙</span><span id="coins">240</span></div><div class="stat"><span class="icon">🌟</span><span id="level">1</span></div></div>
     </div>
     <div class="mission"><h3>Today's Quest</h3><div class="mission-row"><span id="questText">Catch 3 fish</span><div class="mission-progress"><i id="questFill"></i></div><b id="questNum">0/3</b></div></div>
     <div class="controls"><button id="castBtn" class="btn cast" aria-label="Cast" title="Cast">🎣</button><button id="netBtn" class="btn" title="Catch a tiny fish with a net">🥅 Net</button></div>
     <div class="location-bar"><button id="mapBtn" class="location-pill" title="Open map">🗺️ Map</button><div id="locationName" class="location-pill">🌊 Ocean</div></div>
     <button id="npcPrompt" type="button"></button>
-    <div class="right-controls"><button id="trapBtn" class="btn iconbtn" title="Fish trap status">🪤</button><button id="inventoryBtn" class="btn iconbtn" title="Open inventory" aria-label="Open inventory">🎒</button><button id="soundBtn" class="btn iconbtn" title="Sound">🔊</button><button id="settingsBtn" class="btn iconbtn" title="Settings" aria-label="Open settings">⚙️</button></div>
+    <div class="right-controls"><button id="trapBtn" class="btn iconbtn" title="Fish trap status">🪤</button><button id="inventoryBtn" class="btn iconbtn" title="Open inventory" aria-label="Open inventory">🎒</button><button id="redDevilBtn" class="btn iconbtn red-devil-btn" title="Toggle Red Devil theme" aria-label="Toggle Red Devil theme" aria-pressed="false">😈</button><button id="soundBtn" class="btn iconbtn" title="Sound">🔊</button><button id="settingsBtn" class="btn iconbtn" title="Settings" aria-label="Open settings">⚙️</button></div>
     <div id="toast" class="toast"></div>
     <div id="hint">🎣 Press <b>CAST</b> — you're fishing in first person!</div>
     <div id="lureHud" role="group" aria-label="Lure charge">
@@ -385,6 +427,8 @@ function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight
 addEventListener('resize',resize);resize();
 const $=id=>document.getElementById(id);
 const SAVE_KEY='fishAndFortune.save.v1';
+const ACCOUNT_KEY='fishAndFortune.accounts.v1';
+let activeUsername=null;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -466,7 +510,7 @@ const rodArt={
   6:{blank:'#6f8798',shade:'#263c4c',handle:'#9eafb6',grip:'#d6e1e4',reel:'#1e2f3c',accent:'#79d7d1'},
   7:{blank:'#9daab0',shade:'#505c64',handle:'#5d6970',grip:'#cfd6d7',reel:'#3d474c',accent:'#dfe85a'},
   8:{blank:'#f2c84f',shade:'#a86f27',handle:'#d79a38',grip:'#ffe98a',reel:'#fff1a2',accent:'#fffbe1'},
-  9:{blank:'#67f5ff',shade:'#a728ff',handle:'#121a3a',grip:'#ff4df8',reel:'#f8ff84',accent:'#ffffff'}
+  9:{blank:'#f20d35',shade:'#9d071f',handle:'#26030a',grip:'#ff5a73',reel:'#6b0717',accent:'#fff1f2'}
 };
 
 function drawSmoothRodPreview(canvas,rodId){
@@ -492,16 +536,44 @@ function drawSmoothRodPreview(canvas,rodId){
   }else if(rodId===6||rodId===7||rodId===8){
     c.strokeStyle=rodId===8?'#fff8c3':art.accent;c.lineWidth=1.5;c.setLineDash([5,4]);
     c.beginPath();c.moveTo(36,40);c.lineTo(62,32);c.stroke();c.setLineDash([]);
+  }else if(rodId===9){
+    c.save();
+    c.strokeStyle='#ff1b45';c.lineWidth=2;c.setLineDash([3,2]);
+    c.beginPath();c.moveTo(34,41);c.lineTo(61,33);c.stroke();c.setLineDash([]);
+    c.fillStyle='#26030a';
+    c.beginPath();c.moveTo(28,43);c.lineTo(36,35);c.lineTo(43,38);c.lineTo(40,44);c.closePath();c.fill();
+    c.fillStyle='#ff4b63';
+    c.beginPath();c.moveTo(25,43);c.lineTo(19,38);c.lineTo(28,35);c.lineTo(32,39);c.closePath();c.fill();
+    c.restore();
   }
 
   c.strokeStyle=art.blank;c.lineWidth=5;c.beginPath();c.moveTo(61,34);c.quadraticCurveTo(98,25,145,9);c.stroke();
   c.strokeStyle=art.shade;c.globalAlpha=.8;c.lineWidth=1.6;c.beginPath();c.moveTo(63,36);c.quadraticCurveTo(100,27,145,10);c.stroke();
   c.globalAlpha=1;c.strokeStyle=art.accent;c.lineWidth=1.2;c.beginPath();c.moveTo(65,32);c.quadraticCurveTo(101,23,143,8);c.stroke();
 
+  if(rodId===9){
+    c.save();
+    c.shadowColor='#ff173e';c.shadowBlur=10;
+    c.strokeStyle='#ff3558';c.lineWidth=2.4;c.beginPath();
+    c.moveTo(72,31);c.lineTo(78,27);c.lineTo(84,29);c.lineTo(90,25);c.lineTo(96,27);c.lineTo(103,22);c.lineTo(110,24);c.lineTo(118,17);c.stroke();
+    c.shadowBlur=0;
+    c.fillStyle='#7a0719';
+    c.beginPath();c.moveTo(116,20);c.lineTo(145,9);c.lineTo(137,13);c.lineTo(130,12);c.closePath();c.fill();
+    c.fillStyle='#fff1f2';
+    c.beginPath();c.moveTo(140,10);c.lineTo(151,5);c.lineTo(145,14);c.closePath();c.fill();
+    c.restore();
+  }
+
   c.fillStyle=art.reel;c.beginPath();c.ellipse(58,40,11,9,0,0,Math.PI*2);c.fill();
   c.strokeStyle=art.accent;c.lineWidth=2;c.beginPath();c.ellipse(58,40,9,7,0,0,Math.PI*2);c.stroke();
   c.fillStyle=art.shade;c.beginPath();c.arc(58,40,4,0,Math.PI*2);c.fill();
-  c.strokeStyle='#263d48';c.lineWidth=2;c.beginPath();c.moveTo(58,40);c.lineTo(67,46);c.stroke();
+  if(rodId===9){
+    c.fillStyle='#ff6680';
+    c.beginPath();c.moveTo(54,37);c.lineTo(58,34);c.lineTo(62,37);c.lineTo(60,41);c.lineTo(56,41);c.closePath();c.fill();
+    c.strokeStyle='#26030a';c.lineWidth=2;c.beginPath();c.moveTo(51,43);c.lineTo(65,43);c.lineTo(62,47);c.stroke();
+  }else{
+    c.strokeStyle='#263d48';c.lineWidth=2;c.beginPath();c.moveTo(58,40);c.lineTo(67,46);c.stroke();
+  }
   c.restore();
 }
 
@@ -531,7 +603,7 @@ const baitTypes=[
   {name:'Premium Lure',emoji:'🎣',price:80,luck:.10,note:'High universal and preference luck'},
   {name:'Spectral Bait',emoji:'👻',price:120,luck:.14,note:'Best bait for the Graveyard'}
 ];
-const baitInventory=Object.fromEntries(baitTypes.map(b=>[b.name,0]));
+let baitInventory=Object.fromEntries(baitTypes.map(b=>[b.name,0]));
 let equippedBait=null;
 // Positive stats use plain positive values: 10%, 30%, or 150%.
 // Control is decimal: 0.1, 0.3, or 1.5. Negative values keep the minus sign.
@@ -578,6 +650,7 @@ const speedMulNow =()=>clamp(1-scaledRodStat('resilience')*.45,.55,1);
 /* ================= tiny synth sfx ================= */
 let audioCtx=null,muted=false,noiseEnabled=true;
 let darkTheme=false;
+let redDevilTheme=false;
 let faizSlasherUnlocked=false;
 function tone(freq,dur,type='sine',vol=.07,when=0,slideTo=null){
   if(muted) return;
@@ -1152,7 +1225,7 @@ function drawNPC(ctx,x,y,scale,kind,t){
   ctx.fillStyle=kind==='shop'?'#d98e42':'#6c9e66';ctx.fillRect(-40,-34,80,40);
   ctx.fillStyle='#233f58';ctx.fillRect(-29,6,18,36);ctx.fillRect(11,6,18,36);
   ctx.fillStyle='#ffe18b';ctx.beginPath();ctx.arc(-7,-102,24,Math.PI,0);ctx.fill();
-  ctx.fillStyle='#173f65';ctx.font='900 11px Trebuchet MS';ctx.textAlign='center';ctx.fillText(kind==='shop'?'STALLKEEPER':'QUEST GIVER',0,-132);
+  ctx.fillStyle='#173f65';ctx.font='700 12px Fredoka, Nunito, Trebuchet MS';ctx.textAlign='center';ctx.fillText(kind==='shop'?'STALLKEEPER':'QUEST GIVER',0,-132);
   ctx.restore();
 }
 function drawTownScene(t){
@@ -1173,7 +1246,7 @@ function drawTownScene(t){
   ctx.fillStyle='#b86f43';ctx.fillRect(W*.10,H*.80,W*.80,H*.03);
   drawNPC(ctx,W*.28,H*.78,Math.max(.72,Math.min(1.15,W/900)), 'shop',t);
   drawNPC(ctx,W*.72,H*.78,Math.max(.72,Math.min(1.15,W/900)), 'quest',t);
-  ctx.fillStyle='#173f65';ctx.font='900 14px Trebuchet MS';ctx.textAlign='center';ctx.fillText('GOOSE TOWN',W*.5,H*.22);
+  ctx.fillStyle='#173f65';ctx.font='700 15px Fredoka, Nunito, Trebuchet MS';ctx.textAlign='center';ctx.fillText('GOOSE TOWN',W*.5,H*.22);
 }
 
 function drawScene(t){
@@ -1283,7 +1356,7 @@ function drawDeck(t){
   ctx.fillStyle='#2b6ea6';ctx.beginPath();ctx.moveTo(bx-bw/2,by-44);ctx.lineTo(bx+bw/2,by-44);ctx.lineTo(bx+bw*.42,by);ctx.lineTo(bx-bw*.42,by);ctx.closePath();ctx.fill();
   ctx.fillStyle='#174c76';ctx.fillRect(bx-bw/2-3,by-50,bw+6,8);
   ctx.strokeStyle='#cfd8dc';ctx.lineWidth=3;ctx.beginPath();ctx.arc(bx,by-46,bw*.34,Math.PI,0);ctx.stroke();
-  ctx.fillStyle='#ffe76a';ctx.font='bold 13px Trebuchet MS';ctx.textAlign='center';ctx.fillText('🐟 BAIT',bx,by-16);
+  ctx.fillStyle='#ffe76a';ctx.font='700 14px Fredoka, Nunito, Trebuchet MS';ctx.textAlign='center';ctx.fillText('🐟 BAIT',bx,by-16);
 }
 
 function rodPoints(t){
@@ -1507,7 +1580,7 @@ function renderShop(){
     const owned=itemStats&&ownedRods.has(item.level),equipped=itemStats&&rod===item.level;
     const preview=item.trap?'<div class="slot-emoji" aria-hidden="true">🪤</div>':`<canvas width="82" height="46" data-rod-preview="${item.level}" aria-label="${item.name} preview"></canvas>`;
     const bonusSummary=itemStats?`<div class="rod-bonus-summary">Luck ${formatStatPercent(itemStats.luck)} · Control ${formatControlStat(itemStats.control)} · Resilience ${formatStatPercent(itemStats.resilience)}</div>`:'';
-    return `<button type="button" class="shop-slot${i===selectedIndex?' selected':''}${equipped?' equipped':''}" data-shop-index="${i}" aria-label="View ${item.name}">${preview}<span><strong>${item.name}</strong><small>${equipped?'Equipped':owned?'Owned':item.trap?'Fish trap':'Rod'}</small>${bonusSummary}</span><span class="slot-price">${equipped?'✓':owned?'Owned':'🪙 '+item.price}</span></button>`;
+    return `<button type="button" class="shop-slot${i===selectedIndex?' selected':''}${equipped?' equipped':''}" ${item.level===9?'data-faiz-slasher="true"':''} data-shop-index="${i}" aria-label="View ${item.name}">${preview}<span><strong>${item.name}</strong><small>${equipped?'Equipped':owned?'Owned':item.trap?'Fish trap':'Rod'}</small>${bonusSummary}</span><span class="slot-price">${equipped?'✓':owned?'Owned':'🪙 '+item.price}</span></button>`;
   }).join('')}</div><div class="shop-details" id="shopDetails"></div></div></div>`;
   const shopSlots=$('shopGrid').querySelector('.shop-slots');
   shopSlots.scrollTop=slotsScrollTop;
@@ -1522,7 +1595,7 @@ function renderShop(){
   }else{
     const canBuy=coins>=it.price;
     const action=equipped?'✓ Equipped':owned?'Equip rod':'🪙 '+it.price+' · Buy & equip';
-    $('shopDetails').innerHTML=`<div class="detail-preview"><canvas width="320" height="116" data-detail-rod="${it.level}" aria-label="${it.name} rod preview"></canvas></div><h3>${it.name}</h3><p class="detail-subtitle">${it.note}</p><div class="detail-stats">
+    $('shopDetails').innerHTML=`<div class="detail-preview" ${it.level===9?'data-faiz-slasher="true"':''}><canvas width="320" height="116" data-detail-rod="${it.level}" aria-label="${it.name} rod preview"></canvas></div><h3>${it.name}</h3><p class="detail-subtitle">${it.note}</p><div class="detail-stats">
       <div class="detail-stat"><span title="Luck">Luck</span><i><b style="width:${statPercentWidth(rs.luck)}%"></b></i><strong>${formatStatPercent(rs.luck)}</strong></div>
       <div class="detail-stat"><span class="compact-stat" title="Control">Ctl</span><i><b style="width:${controlStatWidth(rs.control)}%"></b></i><strong>${formatControlStat(rs.control)}</strong></div>
       <div class="detail-stat"><span class="compact-stat" title="Resilience">Res</span><i><b style="width:${statPercentWidth(rs.resilience)}%"></b></i><strong>${formatStatPercent(rs.resilience)}</strong></div>
@@ -1592,7 +1665,7 @@ function renderPlayerOverview(){
       <div class="overview-stat"><small>💰 Catch value</small><strong>${totalValue.toLocaleString()} coins</strong></div>
       <div class="overview-stat"><small>⚖️ Total weight</small><strong>${totalWeight.toFixed(1)} kg</strong></div>
     </div>
-    <div class="avatar-rod-rack">
+    <div class="avatar-rod-rack" ${rod===9?'data-faiz-slasher="true"':''}>
       <div class="inventory-avatar" aria-label="Player avatar holding ${rs.name} Rod"><div class="avatar-person"><div class="avatar-head"><div class="avatar-hair"></div></div><div class="avatar-arm left"></div><div class="avatar-arm right"></div><div class="avatar-leg left"></div><div class="avatar-leg right"></div></div><div class="avatar-rod"><canvas width="100" height="48" data-rod-preview="${rod}" aria-hidden="true"></canvas></div></div>
       <div class="avatar-name"><strong>${rs.name} Rod equipped</strong><div class="equipped-stat-list"><div class="equipped-stat"><span title="Weight limit">Wgh</span><b>${rs.weightLimit} kg</b></div><div class="equipped-stat"><span title="Control">Ctl</span><b>${formatControlStat(rs.control)}</b></div><div class="equipped-stat"><span title="Resilience">Res</span><b>${formatStatPercent(rs.resilience)}</b></div><div class="equipped-stat"><span title="Luck">Luck</span><b>${formatStatPercent(rs.luck)}</b></div></div></div>
     </div>
@@ -1821,6 +1894,13 @@ document.querySelectorAll('[data-location]').forEach(button=>button.onclick=()=>
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.parentElement.classList.remove('open'));
 $('soundBtn').onclick=()=>{muted=!muted;$('soundBtn').textContent=muted?'🔇':'🔊';if(!muted)tone(880,.12,'sine',.06);};
 $('settingsBtn').onclick=()=>openPanel('settings');
+$('redDevilBtn').onclick=()=>{
+  redDevilTheme=!redDevilTheme;
+  document.body.classList.toggle('red-devil-theme',redDevilTheme);
+  $('redDevilBtn').setAttribute('aria-pressed',String(redDevilTheme));
+  $('redDevilBtn').title=redDevilTheme?'Disable Red Devil theme':'Enable Red Devil theme';
+  toast(redDevilTheme?'😈 Red Devil theme enabled':'Red Devil theme disabled');
+};
 $('themeBtn').onclick=()=>{
   darkTheme=!darkTheme;
   document.body.classList.toggle('dark-theme',darkTheme);
@@ -1838,36 +1918,59 @@ $('noiseBtn').onclick=()=>{
 };
 function getSaveSnapshot(){
   return {
-    version:1,savedAt:new Date().toISOString(),coins,level,xp,rod,
-    ownedRods:[...ownedRods],traps,bossWhistles,totalCatches,currentLocation,
+    version:2,savedAt:new Date().toISOString(),coins,level,xp,rod,
+    ownedRods:[...ownedRods],traps,trapTimer,bossWhistles,totalCatches,currentLocation,
+    bossEvent:{bossName:bossEvent.boss?.name||null,active:bossEvent.active,timeLeft:bossEvent.timeLeft,nextEventIn:bossEvent.nextEventIn,previousLocation:bossEvent.previousLocation},
     caught,caughtFish,activeQuest,completedQuestIds:[...completedQuestIds],
-    inventory,baitInventory,faizSlasherUnlocked,darkTheme,noiseEnabled
+    inventory,baitInventory,equippedBait:equippedBait?.name||null,
+    faizSlasherUnlocked,darkTheme,redDevilTheme,noiseEnabled
   };
 }
+function accountSaveKey(username){return `${SAVE_KEY}.${encodeURIComponent(username.toLowerCase())}`;}
 function saveToCloud(){
+  if(!activeUsername){$('authStatus').textContent='Sign in before saving';return;}
   try{
-    const snapshot=getSaveSnapshot();
-    localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot));
+    const snapshot={...getSaveSnapshot(),account:activeUsername};
+    localStorage.setItem(accountSaveKey(activeUsername),JSON.stringify(snapshot));
     $('cloudStatus').textContent='✅ Saved in this browser';
     toast('Progress saved');
   }catch(error){ $('cloudStatus').textContent='❌ Could not save: '+error.message; }
 }
 function restoreSnapshot(snapshot){
   if(!snapshot||typeof snapshot!=='object') throw new Error('Invalid save data');
-  coins=Number(snapshot.coins)||0;level=Number(snapshot.level)||1;xp=Number(snapshot.xp)||0;
-  rod=Number(snapshot.rod)||4;if(!ownedRods) return;
-  ownedRods.clear();(snapshot.ownedRods||[4]).forEach(id=>ownedRods.add(Number(id)));
-  if(!ownedRods.has(rod)) rod=[...ownedRods][0]||4;
-  traps=Number(snapshot.traps)||0;bossWhistles=Number(snapshot.bossWhistles)||0;totalCatches=Number(snapshot.totalCatches)||0;
-  caught=Array.isArray(snapshot.caught)?snapshot.caught:[];
-  caughtFish=snapshot.caughtFish&&typeof snapshot.caughtFish==='object'?snapshot.caughtFish:{};
-  activeQuest=snapshot.activeQuest&&typeof snapshot.activeQuest==='object'?snapshot.activeQuest:null;
-  completedQuestIds=new Set(Array.isArray(snapshot.completedQuestIds)?snapshot.completedQuestIds:[]);
-  inventory=snapshot.inventory&&typeof snapshot.inventory==='object'?snapshot.inventory:{};
-  baitInventory=snapshot.baitInventory&&typeof snapshot.baitInventory==='object'?snapshot.baitInventory:{};
+  coins=Math.max(0,Number(snapshot.coins)||0);level=Math.max(1,Number(snapshot.level)||1);xp=Math.max(0,Number(snapshot.xp)||0);
+  rod=Number(snapshot.rod)||4;
+  ownedRods.clear();
+  const savedOwnedRods=Array.isArray(snapshot.ownedRods)?snapshot.ownedRods:[4];
+  savedOwnedRods.forEach(id=>{const numericId=Number(id);if(Number.isFinite(numericId)&&rodStats[numericId])ownedRods.add(numericId);});
+  ownedRods.add(4);
+  if(!ownedRods.has(rod)) rod=ownedRods.has(4)?4:[...ownedRods][0]||4;
+  traps=Math.max(0,Number(snapshot.traps)||0);trapTimer=Math.max(0,Number(snapshot.trapTimer)||18);
+  bossWhistles=Math.max(0,Number(snapshot.bossWhistles)||0);totalCatches=Math.max(0,Number(snapshot.totalCatches)||0);
+  const savedBoss=snapshot.bossEvent&&typeof snapshot.bossEvent==='object'?snapshot.bossEvent:null;
+  if(savedBoss){
+    const savedBossType=savedBoss.bossName?bossTypes.find(b=>b.name===savedBoss.bossName):null;
+    bossEvent.boss=savedBossType;
+    bossEvent.active=!!savedBoss.active&&!!savedBossType;
+    bossEvent.timeLeft=bossEvent.active?Math.max(0,Number(savedBoss.timeLeft)||0):0;
+    bossEvent.nextEventIn=bossEvent.active?bossEvent.nextEventIn:Math.max(0,Number(savedBoss.nextEventIn)||0);
+    bossEvent.previousLocation=bossEvent.active?(savedBoss.previousLocation||snapshot.currentLocation||currentLocation):null;
+  }else{
+    bossEvent={boss:null,active:false,timeLeft:0,nextEventIn:75,previousLocation:null};
+  }
+  caught=Array.isArray(snapshot.caught)?snapshot.caught.map(fish=>({...fish})):[];
+  caughtFish=snapshot.caughtFish&&typeof snapshot.caughtFish==='object'?Object.fromEntries(Object.entries(snapshot.caughtFish).map(([name,count])=>[name,Math.max(0,Number(count)||0)])):{};
+  activeQuest=snapshot.activeQuest&&typeof snapshot.activeQuest==='object'?{...snapshot.activeQuest}:null;
+  completedQuestIds=new Set(Array.isArray(snapshot.completedQuestIds)?snapshot.completedQuestIds.filter(id=>typeof id==='string'):[]);
+  inventory=snapshot.inventory&&typeof snapshot.inventory==='object'?Object.fromEntries(Object.entries(snapshot.inventory).map(([name,count])=>[name,Math.max(0,Number(count)||0)])):{};
+  baitInventory=snapshot.baitInventory&&typeof snapshot.baitInventory==='object'?Object.fromEntries(baitTypes.map(b=>[b.name,Math.max(0,Number(snapshot.baitInventory[b.name])||0)])):Object.fromEntries(baitTypes.map(b=>[b.name,0]));
+  equippedBait=baitTypes.find(b=>b.name===snapshot.equippedBait)||null;
   faizSlasherUnlocked=!!snapshot.faizSlasherUnlocked;if(faizSlasherUnlocked)ownedRods.add(9);
-  darkTheme=!!snapshot.darkTheme;noiseEnabled=snapshot.noiseEnabled!==false;
+  darkTheme=!!snapshot.darkTheme;redDevilTheme=!!snapshot.redDevilTheme;noiseEnabled=snapshot.noiseEnabled!==false;
   document.body.classList.toggle('dark-theme',darkTheme);
+  document.body.classList.toggle('red-devil-theme',redDevilTheme);
+  $('redDevilBtn').setAttribute('aria-pressed',String(redDevilTheme));
+  $('redDevilBtn').title=redDevilTheme?'Disable Red Devil theme':'Enable Red Devil theme';
   $('themeBtn').textContent=darkTheme?'☀️ Light':'🌙 Dark';
   $('noiseBtn').textContent=noiseEnabled?'🔊 Enabled':'🔇 Disabled';
   $('soundBtn').textContent=noiseEnabled?'🔊':'🔇';muted=!noiseEnabled;
@@ -1875,8 +1978,9 @@ function restoreSnapshot(snapshot){
   updateLocationUi();updateHud();updateJigLabel();renderCollection();renderShop();renderPlayerOverview();
 }
 function loadFromCloud(){
+  if(!activeUsername){throw new Error('Sign in before loading');}
   try{
-    const raw=localStorage.getItem(SAVE_KEY);if(!raw)throw new Error('No saved progress found');
+    const raw=localStorage.getItem(accountSaveKey(activeUsername));if(!raw)throw new Error('No saved progress found');
     restoreSnapshot(JSON.parse(raw));$('cloudStatus').textContent='✅ Loaded saved progress';toast('Progress loaded');
   }catch(error){ $('cloudStatus').textContent='❌ '+error.message; }
 }
@@ -1895,8 +1999,51 @@ $('importSaveBtn').onclick=()=>{
   catch(error){$('cloudStatus').textContent='❌ '+error.message;}
 };
 
-addEventListener('beforeunload',()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(getSaveSnapshot()));}catch{}});
-try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const saved=JSON.parse(raw);if(saved?.savedAt)$('cloudStatus').textContent='☁️ Cloud save available · '+new Date(saved.savedAt).toLocaleString();}}catch{}
+addEventListener('beforeunload',()=>{if(activeUsername)try{localStorage.setItem(accountSaveKey(activeUsername),JSON.stringify({...getSaveSnapshot(),account:activeUsername}));}catch{}});
+
+function getAccounts(){
+  try{const accounts=JSON.parse(localStorage.getItem(ACCOUNT_KEY)||'{}');return accounts&&typeof accounts==='object'?accounts:{}}catch{return {};}
+}
+function normalizeUsername(value){return value.trim().toLowerCase();}
+function setAuthenticated(username){
+  activeUsername=normalizeUsername(username);
+  $('authOverlay').classList.add('hidden');
+  $('hud').classList.remove('auth-blocked');
+  document.body.dataset.username=activeUsername;
+}
+function authenticate(register){
+  const username=normalizeUsername($('authUsername').value);
+  const password=$('authPassword').value;
+  if(username.length<2){$('authStatus').textContent='Use at least 2 characters for a username.';return;}
+  if(password.length<4){$('authStatus').textContent='Use at least 4 characters for a password.';return;}
+  const accounts=getAccounts();
+  if(register){
+    if(accounts[username]){$('authStatus').textContent='That username already exists.';return;}
+    accounts[username]={password:password,createdAt:new Date().toISOString()};
+    try{localStorage.setItem(ACCOUNT_KEY,JSON.stringify(accounts));}
+    catch(error){$('authStatus').textContent='Could not create account: '+error.message;return;}
+  }else{
+    if(!accounts[username]||accounts[username].password!==password){$('authStatus').textContent='Wrong username or password.';return;}
+  }
+  setAuthenticated(username);
+  try{
+    const saveKey=accountSaveKey(username);
+    const raw=localStorage.getItem(saveKey);
+    if(raw){restoreSnapshot(JSON.parse(raw));$('cloudStatus').textContent='✅ Account save restored';}
+    else if(register){
+      restoreSnapshot(getSaveSnapshot());
+      localStorage.setItem(saveKey,JSON.stringify({...getSaveSnapshot(),account:username}));
+      $('cloudStatus').textContent='✅ New account save created';
+    }else{$('cloudStatus').textContent='No saved progress found';}
+  }catch(error){$('cloudStatus').textContent='❌ '+error.message;}
+  toast(register?'Welcome, '+username+'!':'Welcome back, '+username+'!');
+}
+$('loginBtn').onclick=()=>authenticate(false);
+$('registerBtn').onclick=()=>authenticate(true);
+$('authPassword').addEventListener('keydown',event=>{if(event.key==='Enter')authenticate(false);});
+$('authUsername').addEventListener('keydown',event=>{if(event.key==='Enter')$('authPassword').focus();});
+$('hud').classList.add('auth-blocked');
+setInterval(()=>{if(activeUsername)saveToCloud();},15000);
 
 $('redeemBtn').onclick=()=>{
   const code=$('redeemInput').value.trim().toUpperCase();
