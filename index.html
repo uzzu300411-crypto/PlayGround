@@ -104,16 +104,18 @@
     .shop-slot small { margin-top:3px;color:#66808c;font-size:10px; }
     .shop-slot .rod-bonus-summary { margin-top:3px;color:#526f7a;font-size:9px;line-height:1.25; }
     .shop-slot .slot-price { color:#8a5a00;font-size:11px;font-weight:900;white-space:nowrap; }
-    .shop-details { min-width:0; overflow:auto; border:2px solid #d8e9df; border-radius:15px; background:linear-gradient(145deg,#fff,#f3faf6); padding:14px; }
+    .shop-details { min-width:0; max-width:100%; box-sizing:border-box; overflow:hidden; border:2px solid #d8e9df; border-radius:15px; background:linear-gradient(145deg,#fff,#f3faf6); padding:14px; }
     .detail-preview { height:116px;background:transparent;overflow:hidden;margin-bottom:10px; }
     .detail-preview canvas { width:100%;height:100%;display:block;background:transparent; }
     .shop-details h3 { margin:0;font-size:20px; }
     .detail-subtitle { margin:4px 0 10px;color:#66808c;font-size:12px; }
-    .detail-stats { display:grid;gap:7px;margin:10px 0; }
-    .detail-stat { display:grid;grid-template-columns:82px 1fr 58px;align-items:center;gap:8px;font-size:12px;color:#486979; }
-    .detail-stat i { display:block;height:8px;border-radius:99px;background:#ddebe6;overflow:hidden; }
+    .detail-stats { display:grid;gap:6px;margin:10px 0;min-width:0; }
+    .detail-stat { display:grid;grid-template-columns:minmax(78px,105px) minmax(42px,1fr) minmax(58px,72px);align-items:center;gap:9px;min-height:24px;width:100%;min-width:0;font-size:12px;color:#486979; }
+    .detail-stat > span { min-width:0;font-weight:800;overflow-wrap:anywhere; }
+    .detail-stat > span.compact-stat { text-transform:none; }
+    .detail-stat i { display:block;min-width:0;height:8px;border-radius:99px;background:#ddebe6;overflow:hidden; }
     .detail-stat i b { display:block;height:100%;background:linear-gradient(90deg,#58c7ab,#f3c64d); }
-    .detail-stat strong { text-align:right;color:#174c76; }
+    .detail-stat strong { min-width:58px;width:100%;max-width:72px;text-align:right;color:#174c76;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
     .shop-item { position:relative; border:2px solid #d8e9df; border-radius:15px; padding:12px 10px 10px; text-align:center; background:linear-gradient(160deg,#fff 55%,#f2faf6); overflow:hidden; }
     .shop-item.is-equipped { border-color:#f0bb48; box-shadow:inset 0 0 0 1px #f0bb4844; }
     .rod-preview { position:relative; height:62px; margin:-3px 0 7px; background:transparent; overflow:hidden; }
@@ -149,6 +151,10 @@
     .equipped-summary .rod-preview { flex:0 0 125px; width:125px; height:48px; margin:0; }
     .equipped-summary strong,.equipped-summary small { display:block; }
     .equipped-summary small { margin-top:3px; color:#66808c; font-size:11px; }
+    .equipped-stat-list { display:grid;gap:4px;width:100%;min-width:0;max-width:100%;box-sizing:border-box; }
+    .equipped-stat-list .equipped-stat { display:grid;grid-template-columns:minmax(32px,82px) minmax(48px,1fr);align-items:center;gap:8px;width:100%;min-width:0;margin:0;color:#486979;font-size:11px;font-weight:800; }
+    .equipped-stat-list .equipped-stat span { min-width:0;overflow:hidden;text-overflow:ellipsis; }
+    .equipped-stat-list .equipped-stat b { min-width:48px;text-align:right;color:#174c76;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
     .owned-rods { display:flex; flex-wrap:wrap; gap:6px; }
     .avatar-rod-rack { display:grid; grid-template-columns:150px 1fr; align-items:center; gap:12px; min-height:118px; margin:0 0 10px; border:2px solid #dcece3; border-radius:14px; background:linear-gradient(145deg,#eef8f4,#dff0ea); padding:8px 12px; }
     .inventory-avatar { position:relative; height:112px; width:150px; display:grid; place-items:center; overflow:hidden; perspective:260px; }
@@ -287,12 +293,12 @@
     @media(max-width:700px){
       .panel{max-height:calc(100% - 70px);padding:14px}.shop-panel{width:calc(100% - 16px);height:calc(100% - 70px);max-height:none}.inventory-panel{width:calc(100% - 16px);height:calc(100% - 70px);max-height:none}
       .brand span{display:none}.brand small{display:none}
-      .mission{top:68px;width:175px;font-size:12px}
+      .mission{top:118px;width:175px;font-size:12px}
       .stats{gap:5px}.stat{min-width:68px;height:36px;font-size:13px}
       .topbar{left:10px;right:10px}.controls{left:10px;bottom:10px;gap:6px}.right-controls{right:10px;bottom:10px;display:flex;flex-direction:row;gap:6px}
       .btn{min-width:44px}.cast{width:44px;height:44px;padding:0;font-size:18px}.controls .btn:not(.cast){width:44px;height:48px;padding:0}.iconbtn{width:44px;height:44px;padding:0;font-size:18px}
-      #shopGrid{height:calc(100% - 78px)}.shop-layout{grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:7px;min-height:0}.shop-slots{gap:5px}.shop-slot{grid-template-columns:1fr;gap:4px;padding:5px;min-height:58px}.shop-slot canvas,.shop-slot .slot-emoji{width:100%;height:38px}.shop-slot strong{font-size:11px;text-align:center}.shop-slot small{display:none}.shop-slot .rod-bonus-summary{font-size:8px;text-align:center}.shop-slot .slot-price{position:absolute;margin-left:7px;margin-top:-34px;color:#fff;background:#174c76cc;border-radius:99px;padding:2px 5px}.shop-details{padding:9px}.detail-preview{height:82px}.shop-details h3{font-size:15px}.detail-subtitle{font-size:10px}.detail-stat{grid-template-columns:1fr 38px;font-size:10px}.detail-stat i{display:none}.detail-stat strong{grid-column:2}.shop-details .buy{width:100%;max-width:none}.inventory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-      .overview-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.overview-stat{min-height:64px;padding:8px}.overview-stat strong{font-size:18px}.overview-details{gap:7px}.overview-block{padding:9px}.equipped-summary .rod-preview{flex-basis:90px;width:90px}.avatar-rod-rack{grid-template-columns:120px 1fr;padding:8px}.inventory-avatar{width:120px}.avatar-rod{width:82px}
+      #shopGrid{height:calc(100% - 78px)}.shop-layout{grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:7px;min-width:0;max-width:100%;min-height:0}.shop-slots{gap:5px}.shop-slot{grid-template-columns:1fr;gap:4px;padding:5px;min-height:58px}.shop-slot canvas,.shop-slot .slot-emoji{width:100%;height:38px}.shop-slot strong{font-size:11px;text-align:center}.shop-slot small{display:none}.shop-slot .rod-bonus-summary{font-size:8px;text-align:center}.shop-slot .slot-price{position:absolute;margin-left:7px;margin-top:-34px;color:#fff;background:#174c76cc;border-radius:99px;padding:2px 5px}.shop-details{padding:9px;min-width:0}.detail-preview{height:82px}.shop-details h3{font-size:15px}.detail-subtitle{font-size:10px}.detail-stat{grid-template-columns:minmax(28px,38px) minmax(24px,1fr) minmax(50px,58px);font-size:10px;gap:4px}.detail-stat i{display:none}.detail-stat strong{min-width:50px;max-width:58px}.shop-details .buy{width:100%;max-width:none}.inventory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .overview-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.overview-stat{min-height:64px;min-width:0;padding:8px}.overview-stat strong{font-size:18px}.overview-details{gap:7px}.overview-block{min-width:0;padding:9px;overflow:hidden}.equipped-summary{min-width:0;max-width:100%}.equipped-summary>div:last-child{min-width:0;max-width:100%}.equipped-summary .rod-preview{flex-basis:90px;width:90px}.equipped-summary strong{overflow-wrap:anywhere}.equipped-stat-list{max-width:100%;min-width:0}.equipped-stat-list .equipped-stat{grid-template-columns:minmax(28px,38px) minmax(48px,1fr);gap:4px}.avatar-rod-rack{grid-template-columns:120px minmax(0,1fr);min-width:0;padding:8px}.avatar-name{min-width:0;overflow:hidden}.inventory-avatar{width:120px}.avatar-rod{width:82px}
       #reelGame{width:calc(100% - 28px)} #track{height:78px;min-height:68px} #fishIcon{width:54px;height:32px}
       #bitePrompt{left:36%;font-size:16px;padding:8px 13px 8px 9px}
       #hint{display:none}
@@ -436,18 +442,18 @@ function rollMutation(){
   return {...mutations[roll<.055?0:roll<.082?1:2]};
 }
 const rodStats={
-  1:{name:'Training',control:.08,resilience:.22,weightLimit:8,luck:0,lure:5},
-  2:{name:'Flimsy',control:.005,resilience:.015,weightLimit:35,luck:.01,lure:5},
-  3:{name:'Toy',control:.01,resilience:.025,weightLimit:20,luck:.01,lure:5},
-  4:{name:'Bamboo',control:.02,resilience:.04,weightLimit:120,luck:.025,lure:5},
-  5:{name:'Fiberglass',control:.035,resilience:.07,weightLimit:220,luck:.05,lure:5.75},
-  6:{name:'Carbon',control:.05,resilience:.10,weightLimit:350,luck:.10,lure:6.25},
-  7:{name:'Steel',control:.06,resilience:.12,weightLimit:550,luck:.12,lure:6.75},
-  8:{name:'Golden',control:.07,resilience:.15,weightLimit:850,luck:.16,lure:7.5},
-  9:{name:'Faiz Slasher',control:.16,resilience:.30,weightLimit:1500,luck:.30,slash:true,lure:100},
-  10:{name:'Tidecaller',control:.09,resilience:.16,weightLimit:320,luck:.20,lure:8},
-  11:{name:'Wraithline',control:.12,resilience:.22,weightLimit:650,luck:.24,lure:9},
-  12:{name:'Leviathan Bane',control:.14,resilience:.26,weightLimit:1100,luck:.28,lure:10},
+  1:{name:'Training',control:.8,resilience:2.2,weightLimit:8,luck:0,lure:5},
+  2:{name:'Flimsy',control:.05,resilience:.15,weightLimit:35,luck:.10,lure:5},
+  3:{name:'Toy',control:.10,resilience:.25,weightLimit:20,luck:.10,lure:5},
+  4:{name:'Bamboo',control:.20,resilience:.40,weightLimit:120,luck:.25,lure:5},
+  5:{name:'Fiberglass',control:.35,resilience:.70,weightLimit:220,luck:.50,lure:5.75},
+  6:{name:'Carbon',control:.50,resilience:1.0,weightLimit:350,luck:1.0,lure:6.25},
+  7:{name:'Steel',control:.60,resilience:1.2,weightLimit:550,luck:1.2,lure:6.75},
+  8:{name:'Golden',control:.70,resilience:1.5,weightLimit:850,luck:1.6,lure:7.5},
+  9:{name:'Faiz Slasher',control:1.6,resilience:3.0,weightLimit:1500,luck:3.0,slash:true,lure:100},
+  10:{name:'Tidecaller',control:.90,resilience:1.6,weightLimit:320,luck:2.0,lure:8},
+  11:{name:'Wraithline',control:1.2,resilience:2.2,weightLimit:650,luck:2.4,lure:9},
+  12:{name:'Leviathan Bane',control:1.4,resilience:2.6,weightLimit:1100,luck:2.8,lure:10},
 };
 
 // Exclusive palettes and detail patterns for every rod tier.
@@ -514,9 +520,6 @@ const shopItems=[
   {name:'Steel Rod',emoji:'🎣',price:650,level:7,note:'Strong and steady for larger fish'},
   {name:'Golden Rod',emoji:'🌟',price:950,level:8,note:'A polished late-game upgrade'},
   {name:'Faiz Slasher',emoji:'⚔️',price:0,level:9,note:'Slashes fish each movement with chance to add +7% progress'},
-  {name:'Tidecaller Rod',emoji:'🪸',price:0,level:10,note:'Tidepool quest reward · favors rare coastal catches'},
-  {name:'Wraithline Rod',emoji:'👻',price:0,level:11,note:'Graveyard quest reward · steady against spectral fish'},
-  {name:'Leviathan Bane',emoji:'🐉',price:0,level:12,note:'Ocean boss reward · forged for legendary weights'},
   {name:'Fish Trap',emoji:'🪤',price:180,trap:true,note:'Catches tiny fish every 18 sec'},
 ];
 let caught=[];
@@ -530,7 +533,29 @@ const baitTypes=[
 ];
 const baitInventory=Object.fromEntries(baitTypes.map(b=>[b.name,0]));
 let equippedBait=null;
-function universalLuck(){return rodStats[rod].luck+(equippedBait?.luck||0);}
+// Positive stats use plain positive values: 10%, 30%, or 150%.
+// Control is decimal: 0.1, 0.3, or 1.5. Negative values keep the minus sign.
+function formatStatPercent(value){
+  const percent=Math.round((value||0)*100);
+  if(percent===0)return '0%';
+  return percent+'%';
+}
+function formatControlStat(value){
+  const decimal=(value||0).toFixed(1);
+  if(decimal==='0.0')return '0';
+  return decimal;
+}
+function controlStatWidth(value){
+  return Math.min(100,Math.max(0,Math.abs((value||0)*100)));
+}
+function statPercentWidth(value){
+  return Math.min(100,Math.max(0,Math.abs(Math.round((value||0)*100))));
+}
+function scaledRodStat(type){
+  const value=rodStats[rod]?.[type]||0;
+  return type==='resilience'?value/10:value/10;
+}
+function universalLuck(){return scaledRodStat('luck')+(equippedBait?.luck||0);}
 function preferenceLuck(fish){return fish.preferences?.includes(equippedBait?.name)?.12:0;}
 function pickFish(){
   const catalog=fishTypes.filter(f=>f.locations?.includes(currentLocation));
@@ -547,8 +572,8 @@ function pickFish(){
   for(let i=0;i<pool.length;i++){r-=weights[i];if(r<=0)return pool[i];}
   return pool[0];
 }
-const zoneSizeNow=()=>clamp(catchFish.zone+rodStats[rod].control,.14,.40);
-const speedMulNow =()=>1-rodStats[rod].resilience;
+const zoneSizeNow=()=>clamp(catchFish.zone+scaledRodStat('control')*.12,.14,.40);
+const speedMulNow =()=>clamp(1-scaledRodStat('resilience')*.45,.55,1);
 
 /* ================= tiny synth sfx ================= */
 let audioCtx=null,muted=false,noiseEnabled=true;
@@ -1447,10 +1472,11 @@ function visibleShopItems(){ return shopItems.filter(it=>it.level!==9||faizSlash
 function shopItemIndex(level){ return visibleShopItems().findIndex(it=>it.level===level); }
 function rodBonusLabel(value,type){
   const percent=Math.round(value*100);
-  if(type==='control') return `+${percent}% bigger control zone`;
-  if(type==='resilience') return `+${percent}% extra resilience`;
-  if(type==='luck') return `+${percent}% extra luck`;
-  return `${percent}%`;
+  const label=formatStatPercent(value);
+  if(type==='control') return `${label} bigger control zone`;
+  if(type==='resilience') return `${label} extra resilience`;
+  if(type==='luck') return `${label} extra luck`;
+  return label;
 }
 function renderShop(){
   $('shop').querySelector('h2').textContent=currentNpc==='quest'?'Quest Giver':'Stallkeeper';
@@ -1480,7 +1506,7 @@ function renderShop(){
     const itemStats=item.trap?null:rodStats[item.level];
     const owned=itemStats&&ownedRods.has(item.level),equipped=itemStats&&rod===item.level;
     const preview=item.trap?'<div class="slot-emoji" aria-hidden="true">🪤</div>':`<canvas width="82" height="46" data-rod-preview="${item.level}" aria-label="${item.name} preview"></canvas>`;
-    const bonusSummary=itemStats?`<div class="rod-bonus-summary">Luck +${Math.round(itemStats.luck*100)}% · Control +${Math.round(itemStats.control*100)}% · Resilience +${Math.round(itemStats.resilience*100)}%</div>`:'';
+    const bonusSummary=itemStats?`<div class="rod-bonus-summary">Luck ${formatStatPercent(itemStats.luck)} · Control ${formatControlStat(itemStats.control)} · Resilience ${formatStatPercent(itemStats.resilience)}</div>`:'';
     return `<button type="button" class="shop-slot${i===selectedIndex?' selected':''}${equipped?' equipped':''}" data-shop-index="${i}" aria-label="View ${item.name}">${preview}<span><strong>${item.name}</strong><small>${equipped?'Equipped':owned?'Owned':item.trap?'Fish trap':'Rod'}</small>${bonusSummary}</span><span class="slot-price">${equipped?'✓':owned?'Owned':'🪙 '+item.price}</span></button>`;
   }).join('')}</div><div class="shop-details" id="shopDetails"></div></div></div>`;
   const shopSlots=$('shopGrid').querySelector('.shop-slots');
@@ -1497,10 +1523,10 @@ function renderShop(){
     const canBuy=coins>=it.price;
     const action=equipped?'✓ Equipped':owned?'Equip rod':'🪙 '+it.price+' · Buy & equip';
     $('shopDetails').innerHTML=`<div class="detail-preview"><canvas width="320" height="116" data-detail-rod="${it.level}" aria-label="${it.name} rod preview"></canvas></div><h3>${it.name}</h3><p class="detail-subtitle">${it.note}</p><div class="detail-stats">
-      <div class="detail-stat"><span>Luck</span><i><b style="width:${Math.min(100,rs.luck*100*5)}%"></b></i><strong>+${Math.round(rs.luck*100)}%</strong></div>
-      <div class="detail-stat"><span>Control</span><i><b style="width:${Math.min(100,rs.control*100*5)}%"></b></i><strong>+${Math.round(rs.control*100)}%</strong></div>
-      <div class="detail-stat"><span>Resilience</span><i><b style="width:${Math.min(100,rs.resilience*100*5)}%"></b></i><strong>+${Math.round(rs.resilience*100)}%</strong></div>
-      <div class="detail-stat"><span>Weight limit</span><i><b style="width:${Math.min(100,rs.weightLimit/8.5)}%"></b></i><strong>${rs.weightLimit} kg</strong></div>
+      <div class="detail-stat"><span title="Luck">Luck</span><i><b style="width:${statPercentWidth(rs.luck)}%"></b></i><strong>${formatStatPercent(rs.luck)}</strong></div>
+      <div class="detail-stat"><span class="compact-stat" title="Control">Ctl</span><i><b style="width:${controlStatWidth(rs.control)}%"></b></i><strong>${formatControlStat(rs.control)}</strong></div>
+      <div class="detail-stat"><span class="compact-stat" title="Resilience">Res</span><i><b style="width:${statPercentWidth(rs.resilience)}%"></b></i><strong>${formatStatPercent(rs.resilience)}</strong></div>
+      <div class="detail-stat"><span class="compact-stat" title="Weight limit">Wgh</span><i><b style="width:${Math.min(100,rs.weightLimit/8.5)}%"></b></i><strong>${rs.weightLimit} kg</strong></div>
     </div><div class="shop-buy-status">${equipped?'Currently equipped':owned?'Owned rod':'Your coins: 🪙 '+coins+(canBuy?'':' · Need '+(it.price-coins)+' more')}</div><button type="button" class="buy" data-i="${selectedIndex}" ${equipped?'disabled':!owned&&!canBuy?'aria-disabled="true"':''}>${action}</button>`;
   }
   document.querySelectorAll('[data-rod-preview]').forEach(canvas=>drawSmoothRodPreview(canvas,+canvas.dataset.rodPreview));
@@ -1520,7 +1546,7 @@ function renderShop(){
   });
 }
 function renderShopChoices(){
-  const baitRows=baitTypes.map(b=>`<div class="quest-card"><h3>${b.emoji} ${b.name}</h3><p>${b.note}</p><p>Luck +${Math.round(b.luck*100)}% · Owned: ${baitInventory[b.name]}</p><button type="button" data-bait-buy="${b.name}" ${coins>=b.price?'':'disabled'}>Buy · 🪙 ${b.price}</button><button type="button" data-bait-equip="${b.name}" ${baitInventory[b.name]?'':'disabled'}>${equippedBait?.name===b.name?'Equipped':'Equip'}</button></div>`).join('');
+  const baitRows=baitTypes.map(b=>`<div class="quest-card"><h3>${b.emoji} ${b.name}</h3><p>${b.note}</p><p>Luck ${formatStatPercent(b.luck)} · Owned: ${baitInventory[b.name]}</p><button type="button" data-bait-buy="${b.name}" ${coins>=b.price?'':'disabled'}>Buy · 🪙 ${b.price}</button><button type="button" data-bait-equip="${b.name}" ${baitInventory[b.name]?'':'disabled'}>${equippedBait?.name===b.name?'Equipped':'Equip'}</button></div>`).join('');
   $('shopGrid').innerHTML=`<p class="dialogue-name">Martha · Stallkeeper</p><p class="dialogue-text">Welcome to the Goose Town tackle stall! What can I get for you?</p><div class="npc-choices"><button type="button" class="npc-choice" data-npc-action="buy">🎣 Buy Rod / Trap</button><button type="button" class="npc-choice" data-npc-action="sell">🐟 Sell Fish</button></div><h3 style="margin-top:12px">Bait Box${equippedBait?' · Equipped: '+equippedBait.name:''}</h3><div class="quest-list">${baitRows}</div>`;
   document.querySelector('[data-npc-action="buy"]').onclick=()=>{npcDialogue='buy';renderShop();};
   document.querySelector('[data-npc-action="sell"]').onclick=()=>{npcDialogue='sell';renderShop();};
@@ -1568,11 +1594,11 @@ function renderPlayerOverview(){
     </div>
     <div class="avatar-rod-rack">
       <div class="inventory-avatar" aria-label="Player avatar holding ${rs.name} Rod"><div class="avatar-person"><div class="avatar-head"><div class="avatar-hair"></div></div><div class="avatar-arm left"></div><div class="avatar-arm right"></div><div class="avatar-leg left"></div><div class="avatar-leg right"></div></div><div class="avatar-rod"><canvas width="100" height="48" data-rod-preview="${rod}" aria-hidden="true"></canvas></div></div>
-      <div class="avatar-name"><strong>${rs.name} Rod equipped</strong><small>Limit ${rs.weightLimit} kg · Control +${Math.round(rs.control*100)}% · Resilience +${Math.round(rs.resilience*100)}% · Luck +${Math.round(rs.luck*100)}%</small></div>
+      <div class="avatar-name"><strong>${rs.name} Rod equipped</strong><div class="equipped-stat-list"><div class="equipped-stat"><span title="Weight limit">Wgh</span><b>${rs.weightLimit} kg</b></div><div class="equipped-stat"><span title="Control">Ctl</span><b>${formatControlStat(rs.control)}</b></div><div class="equipped-stat"><span title="Resilience">Res</span><b>${formatStatPercent(rs.resilience)}</b></div><div class="equipped-stat"><span title="Luck">Luck</span><b>${formatStatPercent(rs.luck)}</b></div></div></div>
     </div>
     <div class="overview-details">
       <section class="overview-block"><h3>Rod inventory · ${ownedRods.size}</h3><div class="owned-rods">${[...ownedRods].sort((a,b)=>a-b).map(id=>`<button class="owned-rod${id===rod?' active':''}" data-equip-rod="${id}" title="Equip ${rodStats[id].name} Rod"><canvas width="86" height="40" data-rod-preview="${id}" aria-hidden="true"></canvas><span>${rodStats[id].name}${id===rod?' ✓ Equipped':' · Equip'}</span></button>`).join('')}</div><p class="overview-note">Select any owned rod to equip it anywhere. Rod changes apply immediately.</p></section>
-      <section class="overview-block"><h3>Currently equipped</h3><div class="equipped-summary"><div class="rod-preview"><canvas width="160" height="58" data-rod-preview="${rod}" aria-label="${rs.name} rod preview"></canvas></div><div><strong>${rs.name} Rod</strong><small>Limit ${rs.weightLimit} kg · Control +${Math.round(rs.control*100)}%</small><small>Resilience +${Math.round(rs.resilience*100)}% · Luck +${Math.round(rs.luck*100)}%</small></div></div></section>
+      <section class="overview-block"><h3>Currently equipped</h3><div class="equipped-summary"><div class="rod-preview"><canvas width="160" height="58" data-rod-preview="${rod}" aria-label="${rs.name} rod preview"></canvas></div><div><strong>${rs.name} Rod</strong><div class="equipped-stat-list"><div class="equipped-stat"><span title="Weight limit">Wgh</span><b>${rs.weightLimit} kg</b></div><div class="equipped-stat"><span title="Control">Ctl</span><b>${formatControlStat(rs.control)}</b></div><div class="equipped-stat"><span title="Resilience">Res</span><b>${formatStatPercent(rs.resilience)}</b></div><div class="equipped-stat"><span title="Luck">Luck</span><b>${formatStatPercent(rs.luck)}</b></div></div></div></div></section>
       <section class="overview-block"><h3>Fish traps</h3><div class="equipped-summary"><strong style="font-size:20px">🪤 ${traps} active</strong><small>${traps?`Next catch in about ${Math.ceil(trapTimer)} sec`:'No traps set — visit the Goose Town stallkeeper'}</small></div></section>
       <section class="overview-block"><h3>Boss Whistles · ${bossWhistles}</h3><div class="equipped-summary"><strong style="font-size:20px">🪈 ${bossWhistles} owned</strong><small>Use in a map to summon its boss instantly</small><button id="summonBossBtn" type="button" ${bossWhistles<1?'disabled':''}>${bossWhistles?'Use Boss Whistle':'No Whistles'}</button></div></section>
       <section class="overview-block"><h3>Collection record</h3><div class="equipped-summary"><strong style="font-size:16px">${caught.length?`${caught.length} catch${caught.length===1?'':'es'} logged`:'No catches yet'}</strong><small>${speciesCount?`${speciesCount} unique species · ${catalog.length-speciesCount} still undiscovered`:'Cast a line or use a net to start your collection'}</small></div></section>
