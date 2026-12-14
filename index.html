@@ -446,7 +446,8 @@ const locations={
   ocean:{name:'Ocean',map:'Open Sea',icon:'🌊',type:'fishing',description:'Cast into the open water for pelagic fish.'},
   tidepool:{name:'Sunlit Tidepools',map:'Ocean Coast',icon:'🪸',type:'fishing',description:'Explore the shallows for shore creatures.'},
   graveyard:{name:'Shipwreck Graveyard',map:'Abyssal Reach',icon:'⚓',type:'fishing',description:'Haunted waters hide a spectral catch.'},
-  town:{name:'Goose Town',map:'Ocean Coast',icon:'🪿',type:'town',description:'Visit the stallkeeper and quest giver. Fishing is not allowed.'}
+  town:{name:'Goose Town',map:'Ocean Coast',icon:'🪿',type:'town',description:'Visit the stallkeeper, quest giver, and enchanter. Fishing is not allowed.'},
+  enchanter:{name:'Caller Enchanter',map:'Ocean Coast',icon:'🔮',type:'town',description:'Enchant owned rods. Fishing is not allowed.'}
 };
 const isFishingLocation=()=>locations[currentLocation]?.type==='fishing';
 let coins=240,level=1,xp=0;
@@ -462,15 +463,15 @@ const tinyFish=[
   {name:'Silver Fry',emoji:'🐟', value:12, color:'#c7edf2', rarity:'Common', weight:[.04,.18], w:17},
 ];
 const fishTypes=[
-  {name:'Brook Trout', emoji:'🐟', value:62, color:'#79aeb0', rarity:'Common', speed:.34, dart:1.25, dartGap:2.1, zone:.22, weight:[2.0,7.5], w:35,locations:['ocean'],preferences:['Earthworm','Minnow Bait']},
-  {name:'Rainbow Trout', emoji:'🐟', value:78, color:'#e1a56f', rarity:'Uncommon', speed:.37, dart:1.45, dartGap:1.9, zone:.20, weight:[3.0,9.5], w:24,locations:['ocean'],preferences:['Earthworm','Minnow Bait']},
-  {name:'Bluefin Tuna', emoji:'🐟', value:105, color:'#3f78a8', rarity:'Rare', speed:.46, dart:1.85, dartGap:1.5, zone:.16, weight:[45,180], w:17,locations:['ocean'],preferences:['Minnow Bait','Premium Lure']},
-  {name:'Golden Tuna', emoji:'🐠', value:150, color:'#f5b84b', rarity:'Epic', speed:.62, dart:2.2, dartGap:1.35, zone:.145, weight:[70,220], w:10,locations:['ocean'],preferences:['Premium Lure','Minnow Bait']},
-  {name:'Sunscale Marlin', emoji:'🐡', value:230, color:'#f5d35b', rarity:'Legendary', speed:.67, dart:2.4, dartGap:1.25, zone:.14, weight:[90,260], w:6,locations:['ocean'],preferences:['Premium Lure','Glow Worm']},
-  {name:'Abyssal Angler', emoji:'🐟', value:340, color:'#8754c7', rarity:'Mythical', speed:.73, dart:2.7, dartGap:1.1, zone:.12, weight:[35,140], w:3,locations:['ocean'],preferences:['Glow Worm','Spectral Bait']},
-  {name:'Phantom Eel', emoji:'🐍', value:500, color:'#a86bea', rarity:'Exotic', speed:.77, dart:2.9, dartGap:1.0, zone:.11, weight:[12,80], w:2,locations:['ocean'],preferences:['Glow Worm','Spectral Bait']},
-  {name:'Prism Koi', emoji:'🐠', value:800, color:'#ff76bd', rarity:'Rainbow', speed:.82, dart:3.15, dartGap:.9, zone:.10, weight:[8,60], w:1.5,locations:['ocean'],preferences:['Premium Lure','Spectral Bait']},
-  {name:'The Nameless', emoji:'🦈', value:1500, color:'#202532', rarity:'Secret', speed:.88, dart:3.5, dartGap:.8, zone:.09, weight:[180,900], w:1.5,locations:['ocean'],preferences:['Spectral Bait','Premium Lure']},
+  {name:'Dogfish', emoji:'🦈', value:62, color:'#79aeb0', rarity:'Common', speed:.34, dart:1.25, dartGap:2.1, zone:.22, weight:[2.0,7.5], w:35,locations:['ocean'],preferences:['Earthworm','Minnow Bait']},
+  {name:'Blacktip Reef Shark', emoji:'🦈', value:78, color:'#4e7f96', rarity:'Uncommon', speed:.37, dart:1.45, dartGap:1.9, zone:.20, weight:[18,55], w:24,locations:['ocean'],preferences:['Earthworm','Minnow Bait']},
+  {name:'Blue Shark', emoji:'🦈', value:105, color:'#3f78a8', rarity:'Rare', speed:.46, dart:1.85, dartGap:1.5, zone:.16, weight:[45,180], w:17,locations:['ocean'],preferences:['Minnow Bait','Premium Lure']},
+  {name:'Hammerhead Shark', emoji:'🦈', value:150, color:'#8a9ca0', rarity:'Epic', speed:.62, dart:2.2, dartGap:1.35, zone:.145, weight:[70,220], w:10,locations:['ocean'],preferences:['Premium Lure','Minnow Bait']},
+  {name:'Great White Shark', emoji:'🦈', value:230, color:'#cbd5d8', rarity:'Legendary', speed:.67, dart:2.4, dartGap:1.25, zone:.14, weight:[90,260], w:6,locations:['ocean'],preferences:['Premium Lure','Glow Worm']},
+  {name:'Colossal Squid', emoji:'🦑', value:340, color:'#8754c7', rarity:'Mythical', speed:.73, dart:2.7, dartGap:1.1, zone:.12, weight:[35,140], w:3,locations:['ocean'],preferences:['Glow Worm','Spectral Bait']},
+  {name:'Giant Squid', emoji:'🦑', value:500, color:'#a86bea', rarity:'Exotic', speed:.77, dart:2.9, dartGap:1.0, zone:.11, weight:[12,80], w:2,locations:['ocean'],preferences:['Glow Worm','Spectral Bait']},
+  {name:'Tiger Shark', emoji:'🦈', value:800, color:'#7a6f57', rarity:'Rainbow', speed:.82, dart:3.15, dartGap:.9, zone:.10, weight:[180,330], w:1.5,locations:['ocean'],preferences:['Premium Lure','Spectral Bait']},
+  {name:'Great White Shark', emoji:'🦈', value:1500, color:'#202532', rarity:'Secret', speed:.88, dart:3.5, dartGap:.8, zone:.09, weight:[300,900], w:1.5,locations:['ocean'],preferences:['Spectral Bait','Premium Lure']},
   {name:'Shore Crab', emoji:'🦀', kind:'creature', value:72, color:'#e97950', rarity:'Uncommon', speed:.47, dart:1.8, dartGap:1.55, zone:.17, weight:[.2,1.1], w:3.5,locations:['tidepool'],preferences:['Earthworm','Minnow Bait']},
   {name:'Tidepool Snail', emoji:'🐌', kind:'creature', value:125, color:'#a77e59', rarity:'Rare', speed:.54, dart:2.15, dartGap:1.35, zone:.145, weight:[.05,.35], w:2,locations:['tidepool'],preferences:['Earthworm','Glow Worm']},
   {name:'Pearl Oyster', emoji:'🦪', kind:'creature', value:210, color:'#b6c8d6', rarity:'Epic', speed:.63, dart:2.5, dartGap:1.15, zone:.12, weight:[.3,2], w:1.2,locations:['tidepool'],preferences:['Minnow Bait','Premium Lure']},
@@ -479,7 +480,7 @@ const fishTypes=[
 const bossTypes=[
   {name:'Tidepool Colossus',emoji:'🦪',kind:'creature',value:1100,color:'#91c8d4',rarity:'Legendary',speed:.78,dart:3.1,dartGap:.95,zone:.105,weight:[12,30],w:1,boss:true,locations:['tidepool'],preferences:['Premium Lure','Glow Worm']},
   {name:'Wraith Captain',emoji:'☠️',kind:'creature',value:1800,color:'#a58bd1',rarity:'Mythical',speed:.82,dart:3.3,dartGap:.85,zone:.10,weight:[35,105],w:1,boss:true,locations:['graveyard'],ability:'vanish',preferences:['Spectral Bait','Glow Worm']},
-  {name:'The Deep Sovereign',emoji:'🐉',kind:'creature',value:2800,color:'#275269',rarity:'Secret',speed:.88,dart:3.6,dartGap:.78,zone:.09,weight:[220,720],w:1,boss:true,locations:['ocean'],preferences:['Premium Lure','Spectral Bait']},
+  {name:'Megalodon',emoji:'🦈',kind:'creature',value:2800,color:'#275269',rarity:'Secret',speed:.88,dart:3.6,dartGap:.78,zone:.09,weight:[220,720],w:1,boss:true,locations:['ocean'],ability:'bite',preferences:['Premium Lure','Spectral Bait']},
 ];
 const rarityClass=rarity=>'rarity-'+String(rarity).toLowerCase().replace(/[^a-z]+/g,'-');
 const rarityRank={Common:1,Uncommon:2,Rare:3,Epic:4,Legendary:5,Mythical:6,Exotic:7,Rainbow:8,Secret:9};
@@ -590,6 +591,70 @@ function rodBlankPalette(id){
   return art;
 }
 const ownedRods=new Set([4]);
+const relicInventory={};
+let ownerRelic=false;
+let callerEnchanterUnlocked=false;
+let randomRodStats=null;
+const rodEnchants={};
+
+function rollOceanRelic(fish){
+  if(fish.location==='ocean'||fish.locations?.includes('ocean')){
+    if(Math.random() < 1/1000 && !callerEnchanterUnlocked){callerEnchanterUnlocked=true;toast('🔮 Caller Enchanter unlocked!');}
+  }
+  if(ownerRelic)return;
+  if(Math.random() < 1/9999){ownerRelic=true;toast('👑 Owner Relic found!');}
+}
+function rollBossOwnerRelic(){
+  if(!ownerRelic&&Math.random()<1/9999){ownerRelic=true;toast('👑 Owner Relic found from the boss!');}
+}
+function rollShopOwnerRelic(){
+  if(!ownerRelic&&Math.random()<1/9999){ownerRelic=true;toast('👑 Owner Relic found in stock!');}
+}
+const enchantCatalog=[
+  {name:'Resilience',emoji:'🛡️',price:180,note:'Adds 10% resilience per stack',perStack:.10,max:10},
+  {name:'Fortune',emoji:'🍀',price:220,note:'Adds 5% luck per stack',perStack:.05,max:10},
+  {name:'Control',emoji:'🎯',price:250,note:'Adds 3% control per stack',perStack:.03,max:10}
+];
+const shopStock={hour:-1,bait:false,enchantRelic:false,randomRod:false,ownerRelic:false};
+let gooseTownStockRotation=0;
+function randomRodLevel(){return 13;}
+function rollRandomRodStats(){
+  return {
+    name:'Random Rod',control:0,resilience:100,resilienceDisplay:true,
+    weightLimit:Math.floor(rand(10,1600)),luck:5,lure:rand(5,12)
+  };
+}
+function randomRodStatsNow(){return randomRodStats||(randomRodStats=rollRandomRodStats());}
+function rerollRandomRodStats(){if(rod===13)randomRodStats=rollRandomRodStats();}
+rodStats[13]={name:'Random Rod',control:.20,resilience:.40,weightLimit:120,luck:.25,lure:5,random:true};
+function refreshGooseTownStock(){
+  const hour=Math.floor(Date.now()/3600000);
+  if(shopStock.hour===hour)return;
+  shopStock.hour=hour;
+  shopStock.bait=Math.random()<.30;
+  shopStock.enchantRelic=Math.random()<.01;
+  shopStock.randomRod=Math.random()<.001;
+  shopStock.ownerRelic=Math.random()<.9999/9999;
+  gooseTownStockRotation=hour;
+}
+function scaledRodStat(type){
+  const random=rod===13?randomRodStatsNow():null;
+  const base=random?random[type]:rodStats[rod]?.[type]||0;
+  if(type==='control'){
+    const enchant=(rodEnchants[rod]?.Control||0)*.03;
+    return clamp((Number(base)||0)+enchant,-1,1);
+  }
+  if(type==='luck'){
+    const enchant=(rodEnchants[rod]?.Fortune||0)*.05;
+    return (Number(base)||0)+enchant;
+  }
+  if(type==='resilience'){
+    const stacks=rodEnchants[rod]?.Resilience||0;
+    const resilience=random?.resilienceDisplay?random.resilience:Number(base)||0;
+    return random?.resilienceDisplay?(resilience/100)+(stacks*.10):((Number(base)||0)/10)+(stacks*.10);
+  }
+  return Number(base)||0;
+}
 function applyRodMinigameTheme(){
   const active=rod===9;
   const reel=$('reelGame');
@@ -647,10 +712,6 @@ function controlStatWidth(value){
 }
 function statPercentWidth(value){
   return Math.min(100,Math.max(0,Math.abs(Math.round((value||0)*100))));
-}
-function scaledRodStat(type){
-  const value=rodStats[rod]?.[type]||0;
-  return type==='resilience'?value/10:value/10;
 }
 function universalLuck(){return scaledRodStat('luck')+(equippedBait?.luck||0);}
 function preferenceLuck(fish){return fish.preferences?.includes(equippedBait?.name)?.12:0;}
@@ -712,7 +773,7 @@ const townQuests=[
   {id:'tiny-traps',title:'Tiny Trouble',text:'Catch 2 tiny fish with a net or trap.',goal:2,reward:120,location:null,objective:'tiny'},
   {id:'tidepool-boss',title:'Tidepool Titan',text:'Defeat Tidepool Colossus during its tidepool boss event.',goal:1,reward:340,rodReward:10,location:'tidepool',objective:'boss',bossName:'Tidepool Colossus'},
   {id:'graveyard-boss',title:'Captain of the Wraiths',text:'Defeat Wraith Captain during its graveyard boss event.',goal:1,reward:520,rodReward:11,location:'graveyard',objective:'boss',bossName:'Wraith Captain',requires:'tidepool-boss'},
-  {id:'sovereign-boss',title:'The Deepest Hunt',text:'Defeat The Deep Sovereign during its ocean boss event.',goal:1,reward:850,rodReward:12,location:'ocean',objective:'boss',bossName:'The Deep Sovereign',requires:'graveyard-boss'}
+  {id:'megalodon-boss',title:'The Deepest Hunt',text:'Defeat Megalodon during its ocean boss event.',goal:1,reward:850,rodReward:12,location:'ocean',objective:'boss',bossName:'Megalodon',requires:'graveyard-boss'}
 ];
 
 let bossEvent={boss:null,active:false,timeLeft:0,nextEventIn:75,previousLocation:null};
@@ -724,7 +785,7 @@ function questAllowsBoss(){
 function scheduleBossEvent(){
   if(bossEvent.active||bossEvent.timeLeft>0)return;
   if(bossEvent.nextEventIn>0){bossEvent.nextEventIn-=1;return;}
-  const byLocation={ocean:'The Deep Sovereign',tidepool:'Tidepool Colossus',graveyard:'Wraith Captain'};
+  const byLocation={ocean:'Megalodon',tidepool:'Tidepool Colossus',graveyard:'Wraith Captain'};
   bossEvent.boss=bossTypes.find(b=>b.locations?.includes(currentLocation)&&b.name===byLocation[currentLocation])||null;
   if(!bossEvent.boss)return;
   bossEvent.active=true;bossEvent.timeLeft=45;bossEvent.previousLocation=currentLocation;
@@ -765,6 +826,7 @@ let fishPos=.5, fishVel=0, fishCruiseDir=1, fishDirTimer=0, dartTimer=0;
 let zonePos=.5, zoneVel=0, zoneSize=.28;
 let progress=.35, perfectTime=0, inZoneTime=0, reelTime=0, perfectSfxCd=0;
 let slashTimer=0;
+let megBiteTimer=0, megImmobilizeTimer=0;
 let hookReaction=0, reelIntro=.0;
 // held inputs (pointer / space / W / ↑)
 const heldSrc={pointer:false,space:false,key:false};
@@ -813,6 +875,7 @@ function teleportJig(){
 function startCast(){
   if(gameState!=='idle'||currentLocation==='town') return;
   if(document.querySelector('.panel.open')) return;
+  rerollRandomRodStats();
   lureSpeed=0; lureTimer=0; updateLureUI(); updateJigLabel();
   $('lureHud').classList.remove('show');
   $('jigBtn').classList.remove('show');
@@ -866,6 +929,7 @@ function hookFish(){
   dartTimer=rand(1.2,catchFish.dartGap);
   zonePos=.5; zoneVel=0;
   progress=.35+(hookReaction<.3?.12:0); perfectTime=0; inZoneTime=0; reelTime=0; perfectSfxCd=0; slashTimer=0;
+  megBiteTimer=catchFish?.ability==='bite'?.8+Math.random()*1.2:0; megImmobilizeTimer=0;
   reelIntro=1.35;
   $('bitePrompt').classList.remove('show');
   // Identity stays hidden in the reel; the catch card reveals the name and rarity.
@@ -1020,6 +1084,8 @@ function presentCatch(fish,leveled=false){
 }
 function finishCatch(){
   rollBossWhistle('Rod');
+  if(catchFish.boss) rollBossOwnerRelic();
+  rollOceanRelic(catchFish);
   const perfectRatio=inZoneTime>0?perfectTime/inZoneTime:0;
   const quality=perfectRatio>=.45?3:perfectRatio>=.22?2:1;
   const mult=[1,1.25,1.5][quality-1];
@@ -1056,6 +1122,18 @@ function updateReel(dt){
     $('fishIcon').style.opacity=vanished?'0':'1';
   }else{
     $('fishIcon').style.opacity='1';
+  }
+  if(catchFish?.ability==='bite'){
+    megImmobilizeTimer=Math.max(0,megImmobilizeTimer-dt);
+    megBiteTimer-=dt;
+    if(megBiteTimer<=0){
+      megBiteTimer=rand(2.2,4.1);
+      progress=clamp(progress-.10,0,1);
+      megImmobilizeTimer=.85;
+      shakeAmt=Math.min(10,shakeAmt+5);
+      tone(72,.18,'sawtooth',.07,0,42);
+      toast('🦈 Megalodon bite! Progress lost · reel stalled');
+    }
   }
   const tire=1-progress*.42;                       // fish tires as you gain on it
   const spd=catchFish.speed*speedMulNow()*tire;
@@ -1101,10 +1179,14 @@ function updateReel(dt){
 
   // --- player zone: Stardew physics — hold accelerates up, release sinks ---
   const accel=isHeld()?3.0:-3.8;
-  zoneVel+=accel*dt;
-  zoneVel*=Math.exp(-2.6*dt);                      // damping
-  zoneVel=clamp(zoneVel,-1.5,1.5);
-  zonePos+=zoneVel*dt;
+  if(megImmobilizeTimer>0){
+    zoneVel*=Math.exp(-6*dt);
+  }else{
+    zoneVel+=accel*dt;
+    zoneVel*=Math.exp(-2.6*dt);                    // damping
+    zoneVel=clamp(zoneVel,-1.5,1.5);
+    zonePos+=zoneVel*dt;
+  }
   if(zonePos>1-zoneSize/2){zonePos=1-zoneSize/2;zoneVel=Math.min(zoneVel,0);}
   if(zonePos<zoneSize/2){zonePos=zoneSize/2;zoneVel=Math.max(zoneVel,0);}
 
