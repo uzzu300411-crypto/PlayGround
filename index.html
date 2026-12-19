@@ -10,7 +10,7 @@
     html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#071521; }
     body { font-family:"Courier New",monospace; user-select:none; }
     canvas { position:absolute; inset:0; width:100%; height:100%; }
-    #ui { position:absolute; inset:0; pointer-events:none; color:#eaf7de; text-shadow:2px 2px #17273a; }
+    #gameUI { position:absolute; inset:0; pointer-events:none; color:#eaf7de; text-shadow:2px 2px #17273a; }
     .top { position:absolute; left:20px; right:20px; top:16px; display:flex; align-items:flex-start; justify-content:space-between; }
     .title { font-size:20px; letter-spacing:3px; color:#ffe4a3; font-weight:900; }
     .day { margin-top:5px; font-size:11px; color:#a9d4c8; }
@@ -46,7 +46,7 @@
 </head>
 <body>
   <canvas id="game"></canvas>
-  <div id="ui">
+  <div id="gameUI">
     <div class="top"><div><div class="title">RAFTBOUND</div><div class="day" id="day">DAY 1 • CLEAR SKIES</div></div>
       <div class="bars">
         <div class="barrow"><span>VITALITY</span><div class="track"><div class="fill" id="health"></div></div><span id="hv">100</span></div>
@@ -75,14 +75,15 @@ function toast(s){let e=document.getElementById('toast');e.textContent=s;e.style
 reset();
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(/^digit[1-4]$/.test(e.code)||/^[1-4]$/.test(e.key))selected=+ (e.key||e.code.at(-1))-1;if(e.key==='e'||e.key===' ')use();});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-for(let id of ['up','down','left','right']){let el=document.getElementById(id);el.addEventListener('touchstart',e=>{e.prevent;keys[id==='up'?'w':id==='down'?'s':id==='left'?'a':'d']=true},{passive:false});el.addEventListener('touchend',()=>keys[id==='up'?'w':id==='down'?'s':id==='left'?'a':'d']=false);}
-document.getElementById('touchUse').addEventListener('touchstart',e=>{e.prevent;use();},{passive:false});
+for(let id of ['up','down','left','right']){let el=document.getElementById(id);el.addEventListener('touchstart',e=>{e.preventDefault();keys[id==='up'?'w':id==='down'?'s':id==='left'?'a':'d']=true},{passive:false});el.addEventListener('touchend',()=>keys[id==='up'?'w':id==='down'?'s':id==='left'?'a':'d']=false);}
+document.getElementById('touchUse').addEventListener('touchstart',e=>{e.preventDefault();use();},{passive:false});
 function invFind(n){return inv.find(x=>x.n===n)}
 function use(){if(gameOver)return;let item=inv[selected];if(item.n==='fish'){if(item.q>0){item.q--;hunger=Math.min(100,hunger+35);toast('A useful meal');}}else if(item.n==='hook'){toast('Cast the line near floating debris');}else if(item.n==='spear'){toast('Ready to fend off sharks');}}
 document.getElementById('craftSpear').onclick=()=>{let w=invFind('wood');if(w.q>=3){w.q-=3;invFind('spear').q++;toast('Crafted a spear');}};
 document.getElementById('craftHook').onclick=()=>{let w=invFind('wood'),s=invFind('scrap');if(w.q>=2&&s.q>=1){w.q-=2;s.q-=1;invFind('hook').q++;toast('Crafted a hook');}};
 document.getElementById('repair').onclick=()=>{let w=invFind('wood');if(w.q>=2&&raftHealth<100){w.q-=2;raftHealth=Math.min(100,raftHealth+25);toast('Raft repaired');}};
 document.getElementById('restart').onclick=reset;
+// Button handlers use native click and pointer events
 function update(dt){if(gameOver)return;time+=dt;day=1+Math.floor(time/90);if(toastT>0&&((toastT-=dt)<=0))document.getElementById('toast').style.opacity=0;let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(dx||dy){let l=Math.hypot(dx,dy);dx/=l;dy/=l;let sp=82*dt;player.x+=dx*sp;player.y+=dy*sp;player.step+=dt*10;if(Math.abs(dx)>Math.abs(dy))player.dir=dx>0?1:3;else player.dir=dy>0?2:0;}player.x=Math.max(-raft.w/2+18,Math.min(raft.w/2-18,player.x));player.y=Math.max(-raft.h/2+20,Math.min(raft.h/2-12,player.y));thirst-=dt*.65;hunger-=dt*.42;raftHealth-=dt*.018;if(thirst<=0||hunger<=0||health<=0||raftHealth<=0)end();if(Math.random()<dt*.04)spawnItem();for(let it of items){if(!it.taken&&Math.hypot(it.x-player.x,it.y-player.y)<28){it.taken=true;let n=invFind(it.type==='fish'?'fish':it.type);if(n)n.q++;else inv.push({n:it.type,q:1,i:'♟'});toast(it.type==='fish'?'Caught fish!':'Collected '+it.type);}}
 items=items.filter(it=>!it.taken&&Math.abs(it.x-player.x)<W&&Math.abs(it.y-player.y)<H);if(Math.random()<dt*.035&&sharks.length<2){let a=Math.random()*6.28;sharks.push({x:Math.cos(a)*480,y:Math.sin(a)*480,phase:Math.random()*9});}for(let s of sharks){let ax=-s.x*dt*.035,ay=-s.y*dt*.035;s.x+=ax;s.y+=ay;s.phase+=dt;if(Math.hypot(s.x-player.x,s.y-player.y)<26&&Math.random()<dt*.12){health-=4;toast('Shark attack!');}}sharks=sharks.filter(s=>Math.hypot(s.x,s.y)<700);if(Math.random()<dt*.003)rain+=.5;rain=Math.max(0,rain-dt*.02);
 let hints='';for(let it of items)if(!it.taken&&Math.hypot(it.x-player.x,it.y-player.y)<40)hints='E  COLLECT';let h=document.getElementById('hint');h.textContent=hints;h.style.opacity=hints?1:0;
