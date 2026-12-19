@@ -9,7 +9,7 @@
     * { box-sizing:border-box; }
     html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#071521; }
     body { font-family:"Courier New",monospace; user-select:none; }
-    canvas { position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; transform:rotate(90deg) scale(1.777); }
+    canvas { position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; }
     #ui { position:absolute; inset:0; pointer-events:none; color:#eaf7de; text-shadow:2px 2px #17273a; }
     .top { position:absolute; left:20px; right:20px; top:16px; display:flex; align-items:flex-start; justify-content:space-between; }
     .title { font-size:20px; letter-spacing:3px; color:#ffe4a3; font-weight:900; }
@@ -89,13 +89,72 @@ let hints='';for(let it of items)if(!it.taken&&Math.hypot(it.x-player.x,it.y-pla
 }
 function end(){gameOver=true;document.getElementById('endTitle').textContent=health<=0?'WATER CLAIMED YOU':'LOST AT SEA';document.getElementById('endStats').textContent='Survived '+day+' days';document.getElementById('gameover').style.display='grid';}
 function px(x,y,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),1,1)}
-function drawSea(cx,cy){ctx.fillStyle='#087b8d';ctx.fillRect(0,0,W,H);for(let y=-40;y<H+40;y+=18){for(let x=-50;x<W+50;x+=34){let q=((x/34+y/18)%2)*3,yy=y+Math.sin(time*1.5+x*.012+q)*3;ctx.fillStyle=((Math.floor(x/34)+Math.floor(y/18))%3===0)?'#159bb0':'#0c8da2';ctx.fillRect(Math.round(x+((y/18)%2)*8),Math.round(yy),24,4);ctx.fillStyle='#36b0bb';ctx.fillRect(Math.round(x+((y/18)%2)*8),Math.round(yy),12,2);}}}
-function drawRaft(){ctx.save();ctx.translate(W/2,H/2);ctx.rotate(Math.sin(time*.8)*.012);let w=raft.w,h=raft.h;ctx.fillStyle='#3a2418';ctx.fillRect(-w/2,-h/2,w,h);ctx.fillStyle='#8a5a32';ctx.fillRect(-w/2+5,-h/2+5,w-10,h-10);for(let y=-h/2+8;y<h/2;y+=16){ctx.fillStyle=(Math.floor((y+h/2)/16)%2)?'#b77a42':'#9e6837';ctx.fillRect(-w/2+8,y,w-16,11);ctx.fillStyle='#5d3a24';ctx.fillRect(-w/2+8,y+10,w-16,3);}for(let x=-w/2;x<w/2;x+=28){ctx.fillStyle='#d69a58';ctx.fillRect(x,-h/2+2,4,h-4);}ctx.fillStyle='#70472b';for(let i=-3;i<4;i++){ctx.fillRect(i*34,-h/2-9,24,7);ctx.fillRect(i*34,h/2+2,24,7);}ctx.restore();}
-function drawItems(){ctx.save();ctx.translate(W/2-player.x,H/2-player.y);for(let it of items){if(it.taken)continue;let x=it.x,y=it.y;ctx.fillStyle='#f2df9c';ctx.fillRect(x-9,y+4,18,3);if(it.type==='wood'){ctx.fillStyle='#9d6537';ctx.fillRect(x-12,y-3,24,7);ctx.fillStyle='#d18b48';ctx.fillRect(x-8,y-5,12,3);}else if(it.type==='scrap'){ctx.fillStyle='#b6bdaf';ctx.fillRect(x-7,y-7,14,14);ctx.fillStyle='#dde2c8';ctx.fillRect(x-4,y-4,7,4);}else if(it.type==='fish'){ctx.fillStyle='#a9c2a2';ctx.beginPath();ctx.ellipse(x,y,10,5,0,0,7);ctx.fill();} }ctx.restore();}
-function drawPlayer(){ctx.save();ctx.translate(W/2,H/2);let x=player.x,y=player.y,bob=player.step?Math.sin(player.step)*1.5:0;ctx.translate(x,y+bob);ctx.fillStyle='#142430';ctx.fillRect(-8,10,16,5);ctx.fillStyle='#d6a46f';ctx.fillRect(-7,-5,14,11);ctx.fillStyle='#d99e64';ctx.fillRect(-5,-12,10,8);ctx.fillStyle='#402d20';ctx.fillRect(-6,-14,12,4);ctx.fillStyle='#b9c6a7';ctx.fillRect(-11,-1,5,10);ctx.fillRect(6,-1,5,10);ctx.fillStyle='#d99e64';ctx.fillRect(-13,9,7,4);ctx.fillRect(6,9,7,4);ctx.restore();}
-function drawSharks(){ctx.save();ctx.translate(W/2-player.x,H/2-player.y);for(let s of sharks){let tail=Math.sin(s.phase*5)>0?5:-5;ctx.fillStyle='#536773';ctx.beginPath();ctx.ellipse(s.x,s.y,19,8,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(s.x+14,s.y);ctx.lineTo(s.x+27,s.y-9);ctx.lineTo(s.x+27,s.y+9);ctx.fill();ctx.fillStyle='#344750';ctx.fillRect(s.x-8,s.y-10,7,4);}ctx.restore();}
+function drawSea(){
+  const horizon=H*.38;
+  ctx.fillStyle='#f1c98b'; ctx.fillRect(0,0,W,horizon);
+  ctx.fillStyle='#e6a85f'; ctx.fillRect(0,horizon*.68,W,horizon*.32);
+  ctx.fillStyle='#ffdda1'; ctx.fillRect(0,0,W,horizon*.18);
+  ctx.fillStyle='#087b8d'; ctx.fillRect(0,horizon,W,horizon);
+  ctx.fillStyle='#159bb0';
+  for(let y=horizon+24;y<H;y+=32){
+    for(let x=-50;x<W+50;x+=58){
+      let q=Math.sin(time*1.7+x*.025+y*.018)*7;
+      ctx.fillRect(Math.round(x+q),y,36,5);
+    }
+  }
+  ctx.fillStyle='#d7edf0';
+  for(let y=horizon+18;y<horizon+75;y+=22){
+    for(let x=-30;x<W+40;x+=76){
+      let q=Math.sin(time*1.2+x*.02)*9;
+      ctx.fillRect(Math.round(x+q),y,24,3);
+    }
+  }
+}
+function drawRaft(){
+  const rx=W/2, ry=H*.68;
+  ctx.save(); ctx.translate(rx,ry); ctx.rotate(Math.sin(time*.8)*.008);
+  ctx.fillStyle='#5d3a24'; ctx.fillRect(-155,24,310,18);
+  ctx.fillStyle='#9d6638'; ctx.fillRect(-150,8,300,22);
+  ctx.fillStyle='#c58a4d'; ctx.fillRect(-150,-2,300,14);
+  ctx.fillStyle='#70472b'; ctx.fillRect(-150,-10,300,9);
+  for(let x=-142;x<150;x+=26){ctx.fillStyle='#d9a25d';ctx.fillRect(x,-3,18,3);}
+  ctx.fillStyle='#6f4328'; ctx.fillRect(-132,43,32,9); ctx.fillRect(118,43,32,9);
+  ctx.restore();
+}
+function drawItems(){
+  const base=W/2, ground=H*.68;
+  ctx.save(); ctx.translate(base,0);
+  for(let it of items){
+    if(it.taken) continue;
+    let x=it.x*.34, y=ground-38-Math.abs(it.y)*.018;
+    if(x < -W/2 || x > W/2) continue;
+    ctx.fillStyle='#f2df9c'; ctx.fillRect(x-9,y+4,18,3);
+    if(it.type==='wood'){ctx.fillStyle='#9d6537';ctx.fillRect(x-12,y-3,24,7);ctx.fillStyle='#d18b48';ctx.fillRect(x-8,y-5,12,3);} 
+    else if(it.type==='scrap'){ctx.fillStyle='#b6bdaf';ctx.fillRect(x-7,y-7,14,14);ctx.fillStyle='#dde2c8';ctx.fillRect(x-4,y-4,7,4);} 
+    else {ctx.fillStyle='#a9c2a2';ctx.beginPath();ctx.ellipse(x,y,10,5,0,0,7);ctx.fill();}
+  } ctx.restore();
+}
+function drawPlayer(){
+  ctx.save(); ctx.translate(W/2+player.x*.25,H*.68-15+player.y*.08);
+  let bob=Math.sin(player.step)*1.5; ctx.translate(0,bob);
+  ctx.fillStyle='#142430';ctx.fillRect(-9,9,18,6);
+  ctx.fillStyle='#b9c6a7';ctx.fillRect(-11,-1,5,12);ctx.fillRect(7,-1,5,12);
+  ctx.fillStyle='#d99e64';ctx.fillRect(-7,-5,14,16);
+  ctx.fillStyle='#402d20';ctx.fillRect(-7,-20,14,8);
+  ctx.fillStyle='#d6a46f';ctx.fillRect(-6,-12,12,10);
+  ctx.fillStyle='#d99e64';ctx.fillRect(-13,9,7,4);ctx.fillRect(6,9,7,4);
+  ctx.restore();
+}
+function drawSharks(){
+  ctx.save(); ctx.translate(W/2,H*.68);
+  for(let s of sharks){
+    let x=s.x*.22, y=-4-Math.abs(s.y)*.02;
+    if(x < -W/2 || x > W/2) continue;
+    ctx.fillStyle='#536773';ctx.beginPath();ctx.ellipse(x,y,19,7,0,0,7);ctx.fill();
+    ctx.beginPath();ctx.moveTo(x+14,y);ctx.lineTo(x+27,y-9);ctx.lineTo(x+27,y+9);ctx.fill();
+  } ctx.restore();
+}
 function draw(){drawSea();drawRaft();drawItems();drawSharks();drawPlayer();if(rain>0){ctx.fillStyle='rgba(170,210,205,.45)';for(let i=0;i<100;i++){let x=(i*71+time*160)%W,y=(i*37+time*220)%H;ctx.fillRect(x,y,2,8);}}}
-function ui(){document.getElementById('hv').textContent=Math.max(0,Math.ceil(health));document.getElementById('tv').textContent=Math.max(0,Math.ceil(thirst));document.getElementById('fv').textContent=Math.max(0,Math.ceil(hunger));for(let [id,v] of [['health',health],['thirst',thirst],['hunger',hunger]]) document.getElementById(id).style.width=v+'%' ;document.getElementById('day').textContent='DAY '+day+' • '+(rain>.15?'RAIN':'CLEAR SKIES');let box=document.getElementById('inv');box.innerHTML='';inv.forEach((it,i)=>{box.innerHTML+=`<div class="slot ${i===selected?'selected':''}"><span class="slotnum">${i+1}</span><span class="sloticon">${it.i}</span><span class="slotcount">${it.q}</span></div>`});}
 let last=performance.now();function loop(now){let dt=Math.min(.033,(now-last)/1000);last=now;update(dt);draw();ui();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 </script>
 </body>
