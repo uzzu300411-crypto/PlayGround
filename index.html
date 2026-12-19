@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Raftbound</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing:border-box; }
+    html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#071521; }
+    body { font-family:"Courier New",monospace; user-select:none; }
+    canvas { position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; }
+    #ui { position:absolute; inset:0; pointer-events:none; color:#eaf7de; text-shadow:2px 2px #17273a; }
+    .top { position:absolute; left:20px; right:20px; top:16px; display:flex; align-items:flex-start; justify-content:space-between; }
+    .title { font-size:20px; letter-spacing:3px; color:#ffe4a3; font-weight:900; }
+    .day { margin-top:5px; font-size:11px; color:#a9d4c8; }
+    .bars { width:min(280px,32vw); }
+    .barrow { display:grid; grid-template-columns:64px 1fr 34px; align-items:center; gap:7px; margin-bottom:6px; font-size:12px; }
+    .track { height:12px; border:2px solid #0b1c2c; background:#10202a; box-shadow:2px 2px 0 #06101b; }
+    .fill { height:100%; width:100%; transition:width .25s; }
+    #health { background:#dc6a63; } #thirst { background:#56b6d8; } #hunger { background:#e6ad62; }
+    .inv { position:absolute; left:20px; bottom:20px; display:flex; gap:7px; }
+    .slot { width:58px; height:58px; border:3px solid #1a3441; background:#102b35dd; box-shadow:3px 3px 0 #06131a; position:relative; display:grid; place-items:center; }
+    .slot.selected { border-color:#f0c976; background:#1b4038dd; }
+    .slotnum { position:absolute; left:4px; top:1px; font-size10px; color:#c0d5c8; }
+    .slotcount { position:absolute; right:3px; bottom:0; font-size:12px; }
+    .sloticon { font-size:24px; filter:saturate(.8) drop-shadow(2px 2px #09151a); }
+    .craft { position:absolute; right:20px; bottom:20px; pointer-events:auto; width:190px; border:3px solid #1a3441; background:#0d252fdc; box-shadow:4px 4px 0 #06131a; padding:8px; }
+    .craft h3 { margin:0 0 7px; font-size:12px; color:#f0cf87; letter-spacing:2px; }
+    .recipe { width:100%; height:31px; margin-top:5px; border:2px solid #21444b; background:#13333a; color:#d7eadb; font:11px "Courier New",monospace; cursor:pointer; }
+    .recipe:hover { background:#1a493f; }.recipe:disabled { opacity:.38; cursor:not-allowed; }
+    #hint { position:absolute; bottom:88px; left:50%; transform:translateX(-50%); min-width:170px; text-align:center; background:#0b202adb; border:2px solid #27454a; padding:7px 10px; opacity:0; transition:opacity .2s; font-size:12px; }
+    #toast { position:absolute; top:92px; left:50%; transform:translateX(-50%); font-size:13px; color:#ffe9ab; opacity:0; transition:opacity .2s; }
+    #gameover { display:none; position:absolute; inset:0; place-items:center; pointer-events:auto; background:#071521ba; }
+    .panel { text-align:center; border:4px solid #e4c979; background:#102631; box-shadow:8px 8px 0 #071019; padding:25px 38px; }
+    .panel h1 { margin:0 0 10px; color:#ffe49d; }.panel button { margin-top:12px; border:3px solid #cda95d; background:#1c4a40; color:white; padding:10px 18px; font:700 13px "Courier New"; cursor:pointer; }
+    #controls { position:absolute; left:50%; bottom:23px; transform:translateX(-50%); font-size:10px; opacity:.8; }
+    #touch { display:none; position:absolute; inset:0; pointer-events:none; }
+    .pad { position:absolute; left:18px; bottom:102px; width:132px; height:132px; pointer-events:auto; }
+    .pad div { position:absolute; width:44px; height:44px; border:2px solid #6ba6a3; background:#183a45aa; text-align:center; line-height:40px; color:#b9ded0; }
+    #up { left:44px; top:0 } #left { left:0; top:44px } #right { right:0; top:44px } #down { left:44px; bottom:0 }
+    .touchact { position:absolute; right:24px; bottom:120px; width:70px; height:70px; border-radius:50%; border:3px solid #6ba6a3; background:#183a45aa; pointer-events:auto; color:#eaf7de; }
+    @media (pointer:coarse) { #touch { display:block } #controls { display:none } .craft { bottom:20px } }
+    @media (max-width:700px) { .top { left:10px; right:10px }.bars { width:180px }.title{font-size:15px}.craft { right:10px; bottom:85px; width:150px }.inv{left:10px;bottom:20px}.slot{width:46px;height:46px}.sloticon{font-size:19px} }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="ui">
+    <div class="top"><div><div class="title">RAFTBOUND</div><div class="day" id="day">DAY 1 • CLEAR SKIES</div></div>
+      <div class="bars">
+        <div class="barrow"><span>VITALITY</span><div class="track"><div class="fill" id="health"></div></div><span id="hv">100</span></div>
+        <div class="barrow"><span>THIRST</span><div class="track"><div class="fill" id="thirst"></div></div><span id="tv">100</span></div>
+        <div class="barrow"><span>HUNGER</span><div class="track"><div class="fill" id="hunger"></div></div><span id="fv">100</span></div>
+      </div>
+    </div>
+    <div class="inv" id="inv"></div>
+    <div class="craft"><h3>CRAFTING</h3><button class="recipe" id="craftSpear">Spear • 3 wood</button><button class="recipe" id="craftHook">Hook • 2 wood + 1 scrap</button><button class="recipe" id="repair">Repair • 2 wood</button></div>
+    <div id="hint"></div><div id="toast"></div>
+    <div id="controls">WASD / ARROWS MOVE • E COLLECT • 1-4 SELECT • SPACE USE</div>
+    <div id="touch"><div class="pad"><div id="up">▲</div><div id="left">◀</div><div id="right">▶</div><div id="down">▼</div></div><button class="touchact" id="touchUse">USE</button></div>
+    <div id="gameover"><div class="panel"><h1 id="endTitle">LOST AT SEA</h1><div id="endStats"></div><button id="restart">TRY AGAIN</button></div></div>
+  </div>
+<script>
+const canvas=document.getElementById('game'), ctx=canvas.getContext('2d');
+ctx.imageSmoothingEnabled=false;
+let W,H,scale;
+function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;scale=Math.max(1,Math.floor(innerWidth/900));}
+addEventListener('resize',resize);resize();
+const keys={}, inv=[{n:'wood',q:5,i:'▰'},{n:'scrap',q:2,i:'◆'},{n:'hook',q:0,i:'⌒'},{n:'spear',q:0,i:'†'}];
+let selected=0, time=0, day=1, player, raft, health, thirst,hunger,raftHealth, items, sharks, rain, gameOver=false, toastT=0;
+function reset(){time=0;day=1;health=100;thirst=100;hunger=100;raftHealth=100;rain=0;items=[];sharks=[];player={x:0,y:0,dir:2,step:0};raft={w:260,h:150};for(let i=0;i<7;i++)spawnItem();gameOver=false;document.getElementById('gameover').style.display='none';toast('Survive the open ocean');}
+function spawnItem(){let a=Math.random()*Math.PI*2,r=260+Math.random()*Math.max(250,W*.28);items.push({x:Math.cos(a)*r,y:Math.sin(a)*r,type:['wood','scrap','scrap','fish'][Math.floor(Math.random()*4)],taken:false});}
+function toast(s){let e=document.getElementById('toast');e.textContent=s;e.style.opacity=1;toastT=2.5;}
+reset();
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(/^digit[1-4]$/.test(e.code)||/^[1-4]$/.test(e.key))selected=+ (e.key||e.code.at(-1))-1;if(e.key==='e'||e.key===' ')use();});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+for(let id of ['up','down','left','right']){let el=document.getElementById(id);el.addEventListener('touchstart',e=>{e.prevent;keys[id==='up'?'w':id==='down'?'s':id==='left'?'a':'d']=true},{passive:false});el.addEventListener('touchend',()=>keys[id==='up'?'w':id==='down'?'s':id==='left'?'a':'d']=false);}
+document.getElementById('touchUse').addEventListener('touchstart',e=>{e.prevent;use();},{passive:false});
+function invFind(n){return inv.find(x=>x.n===n)}
+function use(){if(gameOver)return;let item=inv[selected];if(item.n==='fish'){if(item.q>0){item.q--;hunger=Math.min(100,hunger+35);toast('A useful meal');}}else if(item.n==='hook'){toast('Cast the line near floating debris');}else if(item.n==='spear'){toast('Ready to fend off sharks');}}
+document.getElementById('craftSpear').onclick=()=>{let w=invFind('wood');if(w.q>=3){w.q-=3;invFind('spear').q++;toast('Crafted a spear');}};
+document.getElementById('craftHook').onclick=()=>{let w=invFind('wood'),s=invFind('scrap');if(w.q>=2&&s.q>=1){w.q-=2;s.q-=1;invFind('hook').q++;toast('Crafted a hook');}};
+document.getElementById('repair').onclick=()=>{let w=invFind('wood');if(w.q>=2&&raftHealth<100){w.q-=2;raftHealth=Math.min(100,raftHealth+25);toast('Raft repaired');}};
+document.getElementById('restart').onclick=reset;
+function update(dt){if(gameOver)return;time+=dt;day=1+Math.floor(time/90);if(toastT>0&&((toastT-=dt)<=0))document.getElementById('toast').style.opacity=0;let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(dx||dy){let l=Math.hypot(dx,dy);dx/=l;dy/=l;let sp=82*dt;player.x+=dx*sp;player.y+=dy*sp;player.step+=dt*10;if(Math.abs(dx)>Math.abs(dy))player.dir=dx>0?1:3;else player.dir=dy>0?2:0;}player.x=Math.max(-raft.w/2+18,Math.min(raft.w/2-18,player.x));player.y=Math.max(-raft.h/2+20,Math.min(raft.h/2-12,player.y));thirst-=dt*.65;hunger-=dt*.42;raftHealth-=dt*.018;if(thirst<=0||hunger<=0||health<=0||raftHealth<=0)end();if(Math.random()<dt*.04)spawnItem();for(let it of items){if(!it.taken&&Math.hypot(it.x-player.x,it.y-player.y)<28){it.taken=true;let n=invFind(it.type==='fish'?'fish':it.type);if(n)n.q++;else inv.push({n:it.type,q:1,i:'♟'});toast(it.type==='fish'?'Caught fish!':'Collected '+it.type);}}
+items=items.filter(it=>!it.taken&&Math.abs(it.x-player.x)<W&&Math.abs(it.y-player.y)<H);if(Math.random()<dt*.035&&sharks.length<2){let a=Math.random()*6.28;sharks.push({x:Math.cos(a)*480,y:Math.sin(a)*480,phase:Math.random()*9});}for(let s of sharks){let ax=-s.x*dt*.035,ay=-s.y*dt*.035;s.x+=ax;s.y+=ay;s.phase+=dt;if(Math.hypot(s.x-player.x,s.y-player.y)<26&&Math.random()<dt*.12){health-=4;toast('Shark attack!');}}sharks=sharks.filter(s=>Math.hypot(s.x,s.y)<700);if(Math.random()<dt*.003)rain+=.5;rain=Math.max(0,rain-dt*.02);
+let hints='';for(let it of items)if(!it.taken&&Math.hypot(it.x-player.x,it.y-player.y)<40)hints='E  COLLECT';let h=document.getElementById('hint');h.textContent=hints;h.style.opacity=hints?1:0;
+}
+function end(){gameOver=true;document.getElementById('endTitle').textContent=health<=0?'WATER CLAIMED YOU':'LOST AT SEA';document.getElementById('endStats').textContent='Survived '+day+' days';document.getElementById('gameover').style.display='grid';}
+function px(x,y,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),1,1)}
+function drawSea(cx,cy){ctx.fillStyle='#087b8d';ctx.fillRect(0,0,W,H);for(let y=-40;y<H+40;y+=18){for(let x=-50;x<W+50;x+=34){let q=((x/34+y/18)%2)*3,yy=y+Math.sin(time*1.5+x*.012+q)*3;ctx.fillStyle=((Math.floor(x/34)+Math.floor(y/18))%3===0)?'#159bb0':'#0c8da2';ctx.fillRect(Math.round(x+((y/18)%2)*8),Math.round(yy),24,4);ctx.fillStyle='#36b0bb';ctx.fillRect(Math.round(x+((y/18)%2)*8),Math.round(yy),12,2);}}}
+function drawRaft(){ctx.save();ctx.translate(W/2,H/2);ctx.rotate(Math.sin(time*.8)*.012);let w=raft.w,h=raft.h;ctx.fillStyle='#3a2418';ctx.fillRect(-w/2,-h/2,w,h);ctx.fillStyle='#8a5a32';ctx.fillRect(-w/2+5,-h/2+5,w-10,h-10);for(let y=-h/2+8;y<h/2;y+=16){ctx.fillStyle=(Math.floor((y+h/2)/16)%2)?'#b77a42':'#9e6837';ctx.fillRect(-w/2+8,y,w-16,11);ctx.fillStyle='#5d3a24';ctx.fillRect(-w/2+8,y+10,w-16,3);}for(let x=-w/2;x<w/2;x+=28){ctx.fillStyle='#d69a58';ctx.fillRect(x,-h/2+2,4,h-4);}ctx.fillStyle='#70472b';for(let i=-3;i<4;i++){ctx.fillRect(i*34,-h/2-9,24,7);ctx.fillRect(i*34,h/2+2,24,7);}ctx.restore();}
+function drawItems(){ctx.save();ctx.translate(W/2-player.x,H/2-player.y);for(let it of items){if(it.taken)continue;let x=it.x,y=it.y;ctx.fillStyle='#f2df9c';ctx.fillRect(x-9,y+4,18,3);if(it.type==='wood'){ctx.fillStyle='#9d6537';ctx.fillRect(x-12,y-3,24,7);ctx.fillStyle='#d18b48';ctx.fillRect(x-8,y-5,12,3);}else if(it.type==='scrap'){ctx.fillStyle='#b6bdaf';ctx.fillRect(x-7,y-7,14,14);ctx.fillStyle='#dde2c8';ctx.fillRect(x-4,y-4,7,4);}else if(it.type==='fish'){ctx.fillStyle='#a9c2a2';ctx.beginPath();ctx.ellipse(x,y,10,5,0,0,7);ctx.fill();} }ctx.restore();}
+function drawPlayer(){ctx.save();ctx.translate(W/2,H/2);let x=player.x,y=player.y,bob=player.step?Math.sin(player.step)*1.5:0;ctx.translate(x,y+bob);ctx.fillStyle='#142430';ctx.fillRect(-8,10,16,5);ctx.fillStyle='#d6a46f';ctx.fillRect(-7,-5,14,11);ctx.fillStyle='#d99e64';ctx.fillRect(-5,-12,10,8);ctx.fillStyle='#402d20';ctx.fillRect(-6,-14,12,4);ctx.fillStyle='#b9c6a7';ctx.fillRect(-11,-1,5,10);ctx.fillRect(6,-1,5,10);ctx.fillStyle='#d99e64';ctx.fillRect(-13,9,7,4);ctx.fillRect(6,9,7,4);ctx.restore();}
+function drawSharks(){ctx.save();ctx.translate(W/2-player.x,H/2-player.y);for(let s of sharks){let tail=Math.sin(s.phase*5)>0?5:-5;ctx.fillStyle='#536773';ctx.beginPath();ctx.ellipse(s.x,s.y,19,8,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(s.x+14,s.y);ctx.lineTo(s.x+27,s.y-9);ctx.lineTo(s.x+27,s.y+9);ctx.fill();ctx.fillStyle='#344750';ctx.fillRect(s.x-8,s.y-10,7,4);}ctx.restore();}
+function draw(){drawSea();drawRaft();drawItems();drawSharks();drawPlayer();if(rain>0){ctx.fillStyle='rgba(170,210,205,.45)';for(let i=0;i<100;i++){let x=(i*71+time*160)%W,y=(i*37+time*220)%H;ctx.fillRect(x,y,2,8);}}}
+function ui(){document.getElementById('hv').textContent=Math.max(0,Math.ceil(health));document.getElementById('tv').textContent=Math.max(0,Math.ceil(thirst));document.getElementById('fv').textContent=Math.max(0,Math.ceil(hunger));for(let [id,v] of [['health',health],['thirst',thirst],['hunger',hunger]]) document.getElementById(id).style.width=v+'%' ;document.getElementById('day').textContent='DAY '+day+' • '+(rain>.15?'RAIN':'CLEAR SKIES');let box=document.getElementById('inv');box.innerHTML='';inv.forEach((it,i)=>{box.innerHTML+=`<div class="slot ${i===selected?'selected':''}"><span class="slotnum">${i+1}</span><span class="sloticon">${it.i}</span><span class="slotcount">${it.q}</span></div>`});}
+let last=performance.now();function loop(now){let dt=Math.min(.033,(now-last)/1000);last=now;update(dt);draw();ui();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+</script>
+</body>
+</html>
