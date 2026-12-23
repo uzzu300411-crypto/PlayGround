@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>Long Bar</title>
+  <style>
+    :html, body { height: 100%; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #080a0f;
+      color: #fff;
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      touch-action: none;
+    }
+    canvas { display: block; width: 100vw; height: 100vh; }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+
+    let w = 0, h = 0, dpr = 1;
+    let barX = 0;
+    let targetX = 0;
+    let initialized = false;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!initialized) {
+        barX = w / 2;
+        targetX = barX;
+        initialized = true;
+      }
+    }
+
+    function setTarget(clientX) {
+      targetX = Math.max(0, Math.min(w, clientX));
+    }
+
+    window.addEventListener('resize', resize);
+    window.addEventListener('pointermove', (event) => setTarget(event.clientX), { passive: true });
+    window.addEventListener('pointerdown', (event) => setTarget(event.clientX), { passive: true });
+
+    const keys = new Set();
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        keys.add(event.key);
+      }
+    });
+    window.addEventListener('keyup', (event) => keys.delete(event.key));
+
+    function roundedRect(x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, width, height, radius);
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+
+      const gradient = ctx.createLinearGradient(0, 0, w, h);
+      gradient.addColorStop(0, '#0a0d15');
+      gradient.addColorStop(0.55, '#111827');
+      gradient.addColorStop(1, '#090b11');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle speed lines keep the broad layout energetic without competing with the bar.
+      ctx.globalAlpha = 0.14;
+      ctx.strokeStyle = '#73849c';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 18; i++) {
+        const y = (i * 97 + 42) % h;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      if (keys.has('ArrowLeft')) targetX -= 12;
+      if (keys.has('ArrowRight')) targetX += 12;
+      targetX = Math.max(0, Math.min(w, targetX));
+      barX += (targetX - barX) * 0.16;
+
+      const barWidth = Math.max(220, Math.min(w * 0.82, 920));
+      const barHeight = Math.max(38, Math.min(h * 0.065, 56));
+      const barY = h * 0.82;
+      const x = barX - barWidth / 2;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(255, 180, 70, 0.25)';
+      ctx.shadowBlur = 28;
+      const barGradient = ctx.createLinearGradient(x, barY, x + barWidth, barY);
+      barGradient.addColorStop(0, '#ffb224');
+      barGradient.addColorStop(0.18, '#ffe18a');
+      barGradient.addColorStop(0.5, '#ffc95a');
+      barGradient.addColorStop(0.82, '#ffe18a');
+      barGradient.addColorStop(1, '#ffb224');
+      roundedRect(x, barY, barWidth, barHeight, barHeight * 0.5);
+      ctx.fillStyle = barGradient;
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255, 244, 193, 0.9)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.globalAlpha = 0.26;
+      roundedRect(x + 12, barY + 7, barWidth - 24, 5, 3);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+      ctx.restore();
+
+      requestAnimationFrame(draw);
+    }
+
+    resize();
+    draw();
+  </script>
+</body>
+</html>
