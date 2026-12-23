@@ -152,6 +152,72 @@
       font-weight: 650;
       cursor: pointer;
     }
+    .search-button {
+      position: fixed;
+      z-index: 5;
+      top: max(68px, calc(env(safe-area-inset-top) + 68px));
+      left: calc(50% + 265px);
+      min-height: 40px;
+      padding: 0 16px;
+      border: 1px solid #71865f;
+      background: #304337;
+      color: #e4efd7;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+    }
+    .search-button.is-visible { display: block; }
+    .search-window, .activity-panel {
+      position: fixed;
+      z-index: 6;
+      left: 50%;
+      top: 50%;
+      width: min(390px, calc(100% - 28px));
+      padding: 20px;
+      border: 1px solid #60715d;
+      background: rgba(15, 25, 22, .96);
+      color: #eef4e8;
+      box-shadow: 0 18px 55px rgba(0,0,0,.48);
+      transform: translate(-50%, -46%);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease, visibility 180ms;
+    }
+    .search-window.is-open, .activity-panel.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate(-50%, -50%);
+    }
+    .search-window h2, .activity-panel h2 { margin: 0 0 8px; font-size: 20px; }
+    .search-window p, .activity-panel p { margin: 0 0 16px; color: #bdcbb7; font-size: 13px; line-height: 1.5; }
+    .search-choices, .activity-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .search-choices button, .activity-actions button {
+      min-height: 42px;
+      padding: 0 10px;
+      border: 1px solid #61745e;
+      background: #263a30;
+      color: #f0f5e8;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .search-choices button:hover, .activity-actions button:hover { background: #3a5542; }
+    .activity-panel { width: min(430px, calc(100% - 28px)); }
+    .battle-stats { display: grid; gap: 10px; margin: 14px 0; }
+    .stat-line { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: #d7e2cf; }
+    .health-track, .catch-track { height: 9px; overflow: hidden; border: 1px solid #52634f; background: #18251e; }
+    .health-fill, .catch-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #70b76c, #b2d878); transition: width 120ms linear; }
+    .foe-fill { background: linear-gradient(90deg, #c96054, #e6a164); }
+    .catch-track { margin: 12px 0 6px; height: 12px; }
+    .catch-fill { background: linear-gradient(90deg, #53b6bd, #b5e7cc); }
+    .search-window .activity-actions, .activity-panel .activity-actions { margin-top: 12px; }
+    .activity-panel .activity-actions button { min-height: 38px; }
+    .activity-panel .activity-actions button:disabled { opacity: .48; cursor: default; }
+    .activity-panel .result { color: #f2d994; font-weight: 750; }
     @media (max-width: 560px) {
       .shop { gap: 4px; padding: 7px; width: calc(100% - 24px); justify-content: center; }
       .shop-title { padding: 0 5px; }
@@ -161,6 +227,9 @@
       .map-window.is-open { transform: translate(-50%, 0); }
       .shop-window { top: 74px; padding: 12px; }
       .item-slot { height: 76px; }
+      .search-button { top: 108px; left: 50%; transform: translateX(-50%); }
+      .search-window, .activity-panel { padding: 16px; }
+      .search-choices button, .activity-actions button { min-height: 40px; padding: 0 6px; font-size: 13px; }
     }
   </style>
 </head>
@@ -181,6 +250,38 @@
   <section class="shop-window" aria-label="Shop items">
     <h2 id="shop-category">Range Item</h2>
     <div class="item-slots" id="item-slots" aria-hidden="true"></div>
+  </section>
+  <button type="button" class="search-button" aria-expanded="false">Search</button>
+  <section class="search-window" aria-label="Forest activities" aria-hidden="true">
+    <h2>Explore the forest</h2>
+    <p>Choose what to look for in the clearing.</p>
+    <div class="search-choices">
+      <button type="button" data-activity="fish">Fish</button>
+      <button type="button" data-activity="hunt">Hunt</button>
+      <button type="button" data-activity="gather">Gather</button>
+    </div>
+  </section>
+  <section class="activity-panel" id="fish-panel" aria-label="Fishing" aria-hidden="true">
+    <h2 id="fish-title">A fish is on the line!</h2>
+    <p id="fish-description">Keep your marker close to the moving fish line.</p>
+    <div class="stat-line"><span>Catch progress</span><strong id="catch-label">0%</strong></div>
+    <div class="catch-track"><div class="catch-fill" id="catch-fill"></div></div>
+    <p class="result" id="fish-result" aria-live="polite">Hold to steer right; release to drift left.</p>
+    <div class="activity-actions"><button type="button" id="fish-cancel">Let it go</button></div>
+  </section>
+  <section class="activity-panel" id="hunt-panel" aria-label="Hunt encounter" aria-hidden="true">
+    <h2 id="foe-title">A foe has appeared!</h2>
+    <p id="hunt-message" aria-live="polite">A wild creature blocks your path.</p>
+    <div class="battle-stats">
+      <div><div class="stat-line"><span>You</span><strong id="player-hp-label">30 / 30 HP</strong></div><div class="health-track"><div class="health-fill" id="player-hp"></div></div></div>
+      <div><div class="stat-line"><span id="foe-name">Forest foe</span><strong id="foe-hp-label">20 / 20 HP</strong></div><div class="health-track"><div class="health-fill foe-fill" id="foe-hp"></div></div></div>
+    </div>
+    <div class="activity-actions"><button type="button" id="hunt-attack">Attack</button><button type="button" id="hunt-defend">Defend</button><button type="button" id="hunt-flee">Flee</button><button type="button" id="hunt-close" hidden>Close</button></div>
+  </section>
+  <section class="activity-panel" id="gather-panel" aria-label="Gathering" aria-hidden="true">
+    <h2>Forest finds</h2>
+    <p id="gather-result" class="result" aria-live="polite">You search beneath the ferns...</p>
+    <div class="activity-actions"><button type="button" id="gather-again">Search again</button><button type="button" id="activity-close">Close</button></div>
   </section>
   <canvas id="game"></canvas>
   <script>
@@ -243,10 +344,189 @@
     const mapWindow = document.querySelector('.map-window');
     const mapChoices = mapWindow.querySelectorAll('button');
     let currentMap = 'Home';
+    const searchButton = document.querySelector('.search-button');
+    const searchWindow = document.querySelector('.search-window');
+    const activityPanels = [...document.querySelectorAll('.activity-panel')];
+    const fishPanel = document.getElementById('fish-panel');
+    const huntPanel = document.getElementById('hunt-panel');
+    const gatherPanel = document.getElementById('gather-panel');
+    const fishSpecs = [
+      { name: 'Brook Trout', rarity: 'Common', speed: 82 },
+      { name: 'Silver Pike', rarity: 'Uncommon', speed: 132 },
+      { name: 'Moonfin', rarity: 'Rare', speed: 205 },
+      { name: 'Glass Koi', rarity: 'Legendary', speed: 275 }
+    ];
+    let fishingPreview = false;
+    let fishingActive = false;
+    let fishX = 500;
+    let fishDirection = 1;
+    let fishPhase = 0;
+    let fishTargetX = 0;
+    let fishTargetDirection = 1;
+    let catchProgress = 0;
+    let currentFish = null;
+    let hunt = null;
+
+    function closeActivities() {
+      searchWindow.classList.remove('is-open');
+      searchWindow.setAttribute('aria-hidden', 'true');
+      searchButton.setAttribute('aria-expanded', 'false');
+      activityPanels.forEach((panel) => {
+        panel.classList.remove('is-open');
+        panel.setAttribute('aria-hidden', 'true');
+      });
+      fishingPreview = false;
+      fishingActive = false;
+      holding = false;
+    }
+
+    function openActivity(panel) {
+      closeActivities();
+      panel.classList.add('is-open');
+      panel.setAttribute('aria-hidden', 'false');
+    }
+
+    function updateCatchProgress() {
+      document.getElementById('catch-fill').style.width = `${Math.round(catchProgress)}%`;
+      document.getElementById('catch-label').textContent = `${Math.round(catchProgress)}%`;
+    }
+
+    function beginFishing() {
+      const roll = Math.random();
+      const index = roll < .48 ? 0 : roll < .78 ? 1 : roll < .96 ? 2 : 3;
+      currentFish = fishSpecs[index];
+      catchProgress = 0;
+      fishTargetDirection = Math.random() < .5 ? -1 : 1;
+      fishTargetX = barX + (Math.random() - .5) * getBarWidth() * .42;
+      innerX = barX - getBarWidth() * .18;
+      innerVelocity = 0;
+      fishingPreview = false;
+      document.getElementById('fish-title').textContent = `${currentFish.rarity} fish hooked!`;
+      document.getElementById('fish-description').textContent = `${currentFish.name} is fighting at ${currentFish.speed} speed. Keep your marker near the moving line!`;
+      document.getElementById('fish-result').textContent = 'Hold to steer right; release to drift left.';
+      document.getElementById('fish-cancel').textContent = 'Let it go';
+      updateCatchProgress();
+      openActivity(fishPanel);
+      fishingActive = true;
+    }
+
+    document.querySelectorAll('[data-activity]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const activity = button.dataset.activity;
+        searchWindow.classList.remove('is-open');
+        searchWindow.setAttribute('aria-hidden', 'true');
+        searchButton.setAttribute('aria-expanded', 'false');
+        if (activity === 'fish') {
+          closeActivities();
+          fishingPreview = true;
+          fishX = 500;
+          fishDirection = Math.random() < .5 ? -1 : 1;
+        } else if (activity === 'hunt') {
+          const foes = [
+            { name: 'Mossback Boar', hp: 24, damage: 5 },
+            { name: 'Bramble Wolf', hp: 20, damage: 6 },
+            { name: 'Crown Stag', hp: 30, damage: 4 }
+          ];
+          const foe = foes[Math.floor(Math.random() * foes.length)];
+          hunt = { ...foe, maxHp: foe.hp, playerHp: 30, maxPlayerHp: 30, defending: false, ended: false };
+          document.getElementById('foe-title').textContent = 'A foe has appeared!';
+          document.getElementById('foe-name').textContent = foe.name;
+          document.getElementById('hunt-message').textContent = `${foe.name} steps out from the trees. What will you do?`;
+          updateHuntUI();
+          openActivity(huntPanel);
+        } else {
+          const finds = ['a handful of wild berries', 'a bundle of healing herbs', 'a smooth amber stone', 'some fragrant mushrooms', 'nothing but a curious feather'];
+          document.getElementById('gather-result').textContent = `You search beneath the ferns and find ${finds[Math.floor(Math.random() * finds.length)]}.`;
+          openActivity(gatherPanel);
+        }
+      });
+    });
+
+    searchButton.addEventListener('click', () => {
+      const shouldOpen = searchButton.getAttribute('aria-expanded') !== 'true';
+      closeActivities();
+      searchWindow.classList.toggle('is-open', shouldOpen);
+      searchWindow.setAttribute('aria-hidden', String(!shouldOpen));
+      searchButton.setAttribute('aria-expanded', String(shouldOpen));
+    });
+
+    document.getElementById('fish-cancel').addEventListener('click', () => {
+      if (!fishingActive) {
+        closeActivities();
+      } else {
+        document.getElementById('fish-result').textContent = 'The fish slips away into the lake.';
+        fishingActive = false;
+        document.getElementById('fish-cancel').textContent = 'Close';
+      }
+    });
+    document.getElementById('gather-again').addEventListener('click', () => {
+      const finds = ['a handful of wild berries', 'a bundle of healing herbs', 'a smooth amber stone', 'some fragrant mushrooms', 'nothing but a curious feather'];
+      document.getElementById('gather-result').textContent = `You search beneath the ferns and find ${finds[Math.floor(Math.random() * finds.length)]}.`;
+    });
+    document.getElementById('activity-close').addEventListener('click', closeActivities);
+
+    function updateHuntUI() {
+      document.getElementById('player-hp-label').textContent = `${hunt.playerHp} / ${hunt.maxPlayerHp} HP`;
+      document.getElementById('foe-hp-label').textContent = `${hunt.hp} / ${hunt.maxHp} HP`;
+      document.getElementById('player-hp').style.width = `${hunt.playerHp / hunt.maxPlayerHp * 100}%`;
+      document.getElementById('foe-hp').style.width = `${hunt.hp / hunt.maxHp * 100}%`;
+      document.querySelectorAll('#hunt-panel button:not(#hunt-close)').forEach((button) => button.disabled = hunt.ended);
+      document.getElementById('hunt-close').hidden = !hunt.ended;
+    }
+
+    function foeTurn() {
+      if (hunt.hp <= 0) {
+        hunt.ended = true;
+        document.getElementById('foe-title').textContent = 'Victory!';
+        document.getElementById('hunt-message').textContent = `${hunt.name} retreats into the forest. You win!`;
+        updateHuntUI();
+        return;
+      }
+      const damage = Math.max(1, hunt.damage - (hunt.defending ? 4 : 0));
+      hunt.playerHp = Math.max(0, hunt.playerHp - damage);
+      hunt.defending = false;
+      if (hunt.playerHp <= 0) {
+        hunt.ended = true;
+        document.getElementById('foe-title').textContent = 'You were overwhelmed';
+        document.getElementById('hunt-message').textContent = 'You retreat to safety and catch your breath.';
+      } else {
+        document.getElementById('hunt-message').textContent = `${hunt.name} strikes for ${damage} damage${damage < hunt.damage ? ' (your guard softened the blow)' : ''}.`;
+      }
+      updateHuntUI();
+    }
+
+    document.getElementById('hunt-attack').addEventListener('click', () => {
+      if (!hunt || hunt.ended) return;
+      const damage = 6 + Math.floor(Math.random() * 5);
+      hunt.hp = Math.max(0, hunt.hp - damage);
+      document.getElementById('hunt-message').textContent = `You strike ${hunt.name} for ${damage} damage!`;
+      if (hunt.hp <= 0) {
+        hunt.ended = true;
+        document.getElementById('foe-title').textContent = 'Victory!';
+        document.getElementById('hunt-message').textContent = `${hunt.name} retreats into the forest. You win!`;
+        updateHuntUI();
+      } else foeTurn();
+    });
+    document.getElementById('hunt-defend').addEventListener('click', () => {
+      if (!hunt || hunt.ended) return;
+      hunt.defending = true;
+      document.getElementById('hunt-message').textContent = 'You brace yourself behind your guard.';
+      foeTurn();
+    });
+    document.getElementById('hunt-flee').addEventListener('click', () => {
+      if (!hunt || hunt.ended) return;
+      hunt.ended = true;
+      document.getElementById('foe-title').textContent = 'Escaped';
+      document.getElementById('hunt-message').textContent = 'You dart between the trees and escape unharmed.';
+      updateHuntUI();
+    });
+    document.getElementById('hunt-close').addEventListener('click', closeActivities);
 
     mapChoices.forEach((choice) => {
       choice.addEventListener('click', () => {
         currentMap = choice.textContent.trim();
+        searchButton.classList.toggle('is-visible', currentMap === 'Forest');
+        closeActivities();
         mapChoices.forEach((item) => item.setAttribute('aria-pressed', String(item === choice)));
         mapWindow.classList.remove('is-open');
         mapButton.setAttribute('aria-expanded', 'false');
@@ -287,11 +567,17 @@
 
     function press(event) {
       if (event.pointerType) event.preventDefault();
-      holding = true;
+      if (fishingPreview) {
+        const x = event.clientX / w * 1000;
+        const y = event.clientY / h * 700;
+        if (Math.abs(x - fishX) < 48 && Math.abs(y - (520 + Math.sin(fishPhase) * 9)) < 34) beginFishing();
+        return;
+      }
+      if (event.target === canvas) holding = true;
     }
     function release() { holding = false; }
 
-    window.addEventListener('pointerdown', press, { passive: false });
+    canvas.addEventListener('pointerdown', press, { passive: false });
     window.addEventListener('pointerup', release);
     window.addEventListener('pointercancel', release);
     window.addEventListener('keydown', (event) => {
@@ -386,6 +672,34 @@
       ctx.restore();
     }
 
+    function drawSwimmingFish(deltaTime) {
+      if (!fishingPreview) return;
+      fishPhase += deltaTime * 2.4;
+      fishX += fishDirection * deltaTime * 62;
+      if (fishX < 385) { fishX = 385; fishDirection = 1; }
+      if (fishX > 615) { fishX = 615; fishDirection = -1; }
+      ctx.save();
+      ctx.scale(w / 1000, h / 700);
+      ctx.fillStyle = 'rgba(7, 28, 31, .75)';
+      ctx.font = '700 19px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Click the swimming fish to cast your line', 500, 455);
+      ctx.translate(fishX, 520 + Math.sin(fishPhase) * 9);
+      if (fishDirection < 0) ctx.scale(-1, 1);
+      ctx.fillStyle = '#d7b86f';
+      ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(-42, -15); ctx.lineTo(-39, 0); ctx.lineTo(-42, 15); ctx.closePath(); ctx.fill();
+      const fishGradient = ctx.createLinearGradient(0, -14, 0, 14);
+      fishGradient.addColorStop(0, '#f4d98e'); fishGradient.addColorStop(1, '#7ab9a8');
+      ctx.fillStyle = fishGradient;
+      ctx.beginPath(); ctx.ellipse(0, 0, 24, 13, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.48)';
+      ctx.beginPath(); ctx.ellipse(3, -5, 11, 3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#162d32'; ctx.beginPath(); ctx.arc(13, -2, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(215,243,222,.55)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(0, 20, 31, 5 + Math.sin(fishPhase * 2) * 2, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
     function draw(timestamp) {
       const deltaTime = previousFrame ? Math.min((timestamp - previousFrame) / 1000, 0.05) : 0;
       previousFrame = timestamp;
@@ -393,6 +707,7 @@
 
       if (currentMap === 'Forest') drawForest();
       else drawVillage();
+      drawSwimmingFish(deltaTime);
 
       const barWidth = getBarWidth();
 
@@ -445,6 +760,29 @@
       ctx.strokeStyle = '#d1d5db';
       ctx.lineWidth = 2;
       ctx.stroke();
+
+      if (fishingActive && currentFish) {
+        const targetLeft = x + 12;
+        const targetRight = x + barWidth - 12;
+        fishTargetX += fishTargetDirection * currentFish.speed * deltaTime;
+        if (fishTargetX <= targetLeft || fishTargetX >= targetRight) {
+          fishTargetX = Math.max(targetLeft, Math.min(targetRight, fishTargetX));
+          fishTargetDirection *= -1;
+        }
+        ctx.strokeStyle = '#9cf2d5';
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(fishTargetX, barY + 4); ctx.lineTo(fishTargetX, barY + barHeight - 4); ctx.stroke();
+        const markerCoversFish = fishTargetX >= innerX && fishTargetX <= innerX + innerWidth;
+        catchProgress = Math.max(0, Math.min(100, catchProgress + (markerCoversFish ? 42 : -12) * deltaTime));
+        updateCatchProgress();
+        if (catchProgress >= 100) {
+          fishingActive = false;
+          document.getElementById('fish-title').textContent = 'Catch secured!';
+          document.getElementById('fish-description').textContent = `You caught a ${currentFish.rarity.toLowerCase()} ${currentFish.name}!`;
+          document.getElementById('fish-result').textContent = 'A fine addition to your forest haul.';
+          document.getElementById('fish-cancel').textContent = 'Done';
+        }
+      }
       ctx.restore();
 
       requestAnimationFrame(draw);
