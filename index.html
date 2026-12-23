@@ -65,15 +65,27 @@
       ctx.shadowOffsetY = 8;
 
       const barGradient = ctx.createLinearGradient(0, barY, 0, barY + barHeight);
-      barGradient.addColorStop(0, '#d1d5db');
-      barGradient.addColorStop(0.5, '#9ca3af');
-      barGradient.addColorStop(1, '#6b7280');
+      barGradient.addColorStop(0, '#777d85');
+      barGradient.addColorStop(0.5, '#62686f');
+      barGradient.addColorStop(1, '#4b5056');
       ctx.fillStyle = barGradient;
       ctx.fillRect(x, barY, barWidth, barHeight);
 
-      ctx.strokeStyle = '#e5e7eb';
+      ctx.strokeStyle = '#aeb3b8';
       ctx.lineWidth = 2;
       ctx.strokeRect(x, barY, barWidth, barHeight);
+
+      const innerWidth = barWidth * 0.68;
+      const innerHeight = barHeight * 0.72;
+      const innerX = barX - innerWidth / 2;
+      const innerY = barY + (barHeight - innerHeight) / 2;
+
+      ctx.fillStyle = '#aeb3b8';
+      ctx.fillRect(innerX, innerY, innerWidth, innerHeight);
+
+      ctx.strokeStyle = '#d1d5db';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(innerX, innerY, innerWidth, innerHeight);
       ctx.restore();
 
       requestAnimationFrame(draw);
