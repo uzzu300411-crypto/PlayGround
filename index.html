@@ -117,11 +117,48 @@
       border-color: #c3c8ce;
       color: #fff;
     }
+    .map-window {
+      position: fixed;
+      top: max(68px, calc(env(safe-area-inset-top) + 68px));
+      left: calc(50% + 265px);
+      width: 180px;
+      padding: 10px;
+      background: rgba(18, 22, 29, 0.94);
+      border: 1px solid #444b55;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-10px);
+      transition: opacity 180ms ease, transform 180ms ease, visibility 180ms;
+    }
+    .map-window.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .map-list {
+      display: grid;
+      gap: 8px;
+    }
+    .map-list button {
+      min-height: 40px;
+      border: 1px solid #505761;
+      background: #20252c;
+      color: #d1d5db;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+    }
     @media (max-width: 560px) {
       .shop { gap: 4px; padding: 7px; width: calc(100% - 24px); justify-content: center; }
       .shop-title { padding: 0 5px; }
       .shop button { padding: 0 9px; font-size: 12px; }
       .map-menu { top: 66px; left: 50%; transform: translateX(-50%); min-height: 36px; }
+      .map-window { top: 108px; left: 50%; width: min(180px, calc(100% - 32px)); transform: translate(-50%, -10px); }
+      .map-window.is-open { transform: translate(-50%, 0); }
       .shop-window { top: 74px; padding: 12px; }
       .item-slot { height: 76px; }
     }
@@ -134,7 +171,13 @@
     <button type="button" aria-selected="false" aria-expanded="false">Rods</button>
     <button type="button" aria-selected="false" aria-expanded="false">Sword</button>
   </nav>
-  <button type="button" class="map-menu" aria-selected="false">Map</button>
+  <button type="button" class="map-menu" aria-selected="false" aria-expanded="false">Map</button>
+  <section class="map-window" aria-label="Map menu">
+    <div class="map-list">
+      <button type="button">Home</button>
+      <button type="button">Forest</button>
+    </div>
+  </section>
   <section class="shop-window" aria-label="Shop items">
     <h2 id="shop-category">Range Item</h2>
     <div class="item-slots" id="item-slots" aria-hidden="true"></div>
@@ -196,11 +239,31 @@
     }
 
     showShopTemplate('Range Item');
+    const mapButton = document.querySelector('.map-menu');
+    const mapWindow = document.querySelector('.map-window');
+
+    mapButton.addEventListener('click', () => {
+      const shouldOpen = mapButton.getAttribute('aria-expanded') !== 'true';
+      mapButton.setAttribute('aria-expanded', String(shouldOpen));
+      mapButton.setAttribute('aria-selected', String(shouldOpen));
+      mapWindow.classList.toggle('is-open', shouldOpen);
+      if (shouldOpen) {
+        shopButtons.forEach((item) => {
+          item.setAttribute('aria-selected', 'false');
+          item.setAttribute('aria-expanded', 'false');
+        });
+        shopWindow.classList.remove('is-open');
+      }
+    });
+
     shopButtons.forEach((button) => {
       button.setAttribute('aria-expanded', 'false');
       button.addEventListener('click', () => {
         const wasOpen = button.getAttribute('aria-expanded') === 'true';
         const shouldOpen = !wasOpen;
+        mapButton.setAttribute('aria-expanded', 'false');
+        mapButton.setAttribute('aria-selected', 'false');
+        mapWindow.classList.remove('is-open');
         shopButtons.forEach((item) => {
           item.setAttribute('aria-selected', String(shouldOpen && item === button));
           item.setAttribute('aria-expanded', String(shouldOpen && item === button));
