@@ -56,12 +56,22 @@
       position: fixed;
       top: 82px;
       left: 50%;
-      transform: translateX(-50%);
       width: min(460px, calc(100% - 32px));
       padding: 16px;
       background: rgba(18, 22, 29, 0.94);
       border: 1px solid #444b55;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate(-50%, -10px);
+      transition: opacity 180ms ease, transform 180ms ease, visibility 180ms;
+    }
+    .shop-window.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate(-50%, 0);
     }
     .shop-window h2 {
       margin: 0 0 14px;
@@ -100,9 +110,9 @@
 <body>
   <nav class="shop" aria-label="Shop menus">
     <span class="shop-title">SHOP</span>
-    <button type="button" aria-selected="true">Range Item</button>
-    <button type="button" aria-selected="false">Rods</button>
-    <button type="button" aria-selected="false">Sword</button>
+    <button type="button" aria-selected="false" aria-expanded="false">Range Item</button>
+    <button type="button" aria-selected="false" aria-expanded="false">Rods</button>
+    <button type="button" aria-selected="false" aria-expanded="false">Sword</button>
   </nav>
   <section class="shop-window" aria-label="Shop items">
     <h2 id="shop-category">Range Item</h2>
@@ -150,6 +160,7 @@
     const shopButtons = document.querySelectorAll('.shop button');
     const shopCategory = document.getElementById('shop-category');
     const itemSlots = document.getElementById('item-slots');
+    const shopWindow = document.querySelector('.shop-window');
     const shopTemplates = {
       'Range Item': '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="6"/><path d="M24 2v7M24 39v7M2 24h7M39 24h7"/></svg>',
       'Rods': '<svg viewBox="0 0 48 48"><path d="M8 40 35 7M35 7l5 2M35 7l2 6M8 40l-3 3M8 40l4 2"/></svg>',
@@ -165,11 +176,16 @@
 
     showShopTemplate('Range Item');
     shopButtons.forEach((button) => {
+      button.setAttribute('aria-expanded', 'false');
       button.addEventListener('click', () => {
+        const wasOpen = button.getAttribute('aria-expanded') === 'true';
+        const shouldOpen = !wasOpen;
         shopButtons.forEach((item) => {
-          item.setAttribute('aria-selected', String(item === button));
+          item.setAttribute('aria-selected', String(shouldOpen && item === button));
+          item.setAttribute('aria-expanded', String(shouldOpen && item === button));
         });
-        showShopTemplate(button.textContent.trim());
+        shopWindow.classList.toggle('is-open', shouldOpen);
+        if (shouldOpen) showShopTemplate(button.textContent.trim());
       });
     });
 
