@@ -101,7 +101,7 @@
     .map-menu {
       position: fixed;
       top: max(20px, env(safe-area-inset-top));
-      left: calc(50% + 265px);
+      left: min(calc(50% + 265px), calc(100vw - 84px));
       min-height: 40px;
       padding: 0 16px;
       border: 1px solid #4b525b;
@@ -120,8 +120,8 @@
     .map-window {
       position: fixed;
       top: max(68px, calc(env(safe-area-inset-top) + 68px));
-      left: calc(50% + 265px);
-      width: 180px;
+      left: min(calc(50% + 265px), calc(100vw - 192px));
+      width: min(180px, calc(100vw - 24px));
       padding: 10px;
       background: rgba(18, 22, 29, 0.94);
       border: 1px solid #444b55;
@@ -315,7 +315,7 @@
     <h2 id="fish-title">A fish is on the line!</h2>
     <p id="fish-description">Keep your marker close to the moving fish line.</p>
     <div class="stat-line"><span>Catch progress</span><strong id="catch-label">0%</strong></div>
-    <div class="catch-track"><div class="catch-fill" id="catch-fill"></div></div>
+    <div class="catch-track" role="progressbar" aria-label="Catch progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="catch-fill" id="catch-fill"></div></div>
     <p class="result" id="fish-result" aria-live="polite">Hold or press to surge right; release to gently drift left.</p>
     <div class="activity-actions"><button type="button" id="fish-cancel">Let it go</button></div>
   </section>
@@ -406,6 +406,7 @@
     ];
     let fishingPreview = false;
     let fishingActive = false;
+    let fishCaught = false;
     let fishX = 500;
     let fishDirection = 1;
     let fishPhase = 0;
@@ -438,8 +439,10 @@
     }
 
     function updateCatchProgress() {
-      document.getElementById('catch-fill').style.width = `${Math.round(catchProgress)}%`;
-      document.getElementById('catch-label').textContent = `${Math.round(catchProgress)}%`;
+      const progress = Math.round(catchProgress);
+      document.getElementById('catch-fill').style.width = `${progress}%`;
+      document.getElementById('catch-label').textContent = `${progress}%`;
+      document.querySelector('.catch-track').setAttribute('aria-valuenow', String(progress));
     }
 
     function beginFishing() {
@@ -472,6 +475,7 @@
         searchButton.setAttribute('aria-expanded', 'false');
         if (activity === 'fish') {
           closeActivities();
+          fishCaught = false;
           fishingPreview = true;
           fishX = 500;
           fishDirection = Math.random() < .5 ? -1 : 1;
@@ -735,17 +739,15 @@
     }
 
     function drawSwimmingFish(deltaTime) {
-      if (!fishingPreview) return;
+      if (currentMap !== 'Forest' || (!fishingPreview && !fishingActive && !fishCaught)) return;
       fishPhase += deltaTime * 2.4;
-      fishX += fishDirection * deltaTime * 62;
-      if (fishX < 385) { fishX = 385; fishDirection = 1; }
-      if (fishX > 615) { fishX = 615; fishDirection = -1; }
+      if (fishingPreview) {
+        fishX += fishDirection * deltaTime * 62;
+        if (fishX < 385) { fishX = 385; fishDirection = 1; }
+        if (fishX > 615) { fishX = 615; fishDirection = -1; }
+      }
       ctx.save();
       ctx.scale(w / 1000, h / 700);
-      ctx.fillStyle = 'rgba(7, 28, 31, .75)';
-      ctx.font = '700 19px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('Click the swimming fish to cast your line', 500, 455);
       ctx.translate(fishX, 520 + Math.sin(fishPhase) * 9);
       if (fishDirection < 0) ctx.scale(-1, 1);
       ctx.fillStyle = '#d7b86f';
@@ -857,6 +859,7 @@
         updateCatchProgress();
         if (catchProgress >= 100) {
           fishingActive = false;
+          fishCaught = true;
           document.getElementById('fish-title').textContent = 'Catch secured!';
           document.getElementById('fish-description').textContent = `You caught a ${currentFish.rarity.toLowerCase()} ${currentFish.name}!`;
           document.getElementById('fish-result').textContent = 'A fine addition to your forest haul.';
