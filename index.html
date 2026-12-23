@@ -99,20 +99,20 @@
     .item-slot.rod svg { transform: rotate(-35deg); }
     .item-slot.sword svg { transform: rotate(45deg); }
     .map-menu {
-      position: fixed;
-      top: calc(82% + 70px);
-      left: 50%;
-      transform: translateX(-50%);
-      min-width: 180px;
-      padding: 10px 14px;
-      border: 1px solid #444b55;
-      background: rgba(18, 22, 29, 0.94);
-      color: #d1d5db;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 750;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
+      min-height: 40px;
+      padding: 0 16px;
+      border: 1px solid #4b525b;
+      background: #262c34;
+      color: #b7bdc5;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .map-menu[aria-selected="true"] {
+      background: #747b84;
+      border-color: #c3c8ce;
+      color: #fff;
     }
     @media (max-width: 560px) {
       .shop { gap: 4px; padding: 7px; width: calc(100% - 24px); justify-content: center; }
@@ -129,12 +129,12 @@
     <button type="button" aria-selected="false" aria-expanded="false">Range Item</button>
     <button type="button" aria-selected="false" aria-expanded="false">Rods</button>
     <button type="button" aria-selected="false" aria-expanded="false">Sword</button>
+    <button type="button" class="map-menu" aria-selected="false">Map</button>
   </nav>
   <section class="shop-window" aria-label="Shop items">
     <h2 id="shop-category">Range Item</h2>
     <div class="item-slots" id="item-slots" aria-hidden="true"></div>
   </section>
-  <div class="map-menu" aria-label="Map menu">Map</div>
   <canvas id="game"></canvas>
   <script>
     const canvas = document.getElementById('game');
