@@ -99,6 +99,9 @@
     .item-slot.rod svg { transform: rotate(-35deg); }
     .item-slot.sword svg { transform: rotate(45deg); }
     .map-menu {
+      position: fixed;
+      top: max(20px, env(safe-area-inset-top));
+      left: calc(50% + 265px);
       min-height: 40px;
       padding: 0 16px;
       border: 1px solid #4b525b;
@@ -118,6 +121,7 @@
       .shop { gap: 4px; padding: 7px; width: calc(100% - 24px); justify-content: center; }
       .shop-title { padding: 0 5px; }
       .shop button { padding: 0 9px; font-size: 12px; }
+      .map-menu { top: 66px; left: 50%; transform: translateX(-50%); min-height: 36px; }
       .shop-window { top: 74px; padding: 12px; }
       .item-slot { height: 76px; }
     }
@@ -129,8 +133,8 @@
     <button type="button" aria-selected="false" aria-expanded="false">Range Item</button>
     <button type="button" aria-selected="false" aria-expanded="false">Rods</button>
     <button type="button" aria-selected="false" aria-expanded="false">Sword</button>
-    <button type="button" class="map-menu" aria-selected="false">Map</button>
   </nav>
+  <button type="button" class="map-menu" aria-selected="false">Map</button>
   <section class="shop-window" aria-label="Shop items">
     <h2 id="shop-category">Range Item</h2>
     <div class="item-slots" id="item-slots" aria-hidden="true"></div>
