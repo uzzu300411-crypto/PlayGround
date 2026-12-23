@@ -28,6 +28,7 @@
     let barX = 0;
     let innerX = 0;
     let innerVelocity = 0;
+    let innerAcceleration = 0;
     let holding = false;
     let innerInitialized = false;
     let previousFrame = 0;
@@ -48,6 +49,11 @@
 
     function getBarWidth() {
       return Math.max(220, Math.min(w * 0.82, 920));
+    }
+
+    function roundedRect(x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, width, height, radius);
     }
 
     window.addEventListener('resize', resize);
@@ -105,31 +111,35 @@
       ctx.lineWidth = 2;
       ctx.strokeRect(x, barY, barWidth, barHeight);
 
-      const innerWidth = barWidth * 0.68;
-      const innerHeight = barHeight * 0.72;
+      const innerWidth = barWidth * 0.42;
+      const innerHeight = barHeight * 0.58;
       const innerY = barY + (barHeight - innerHeight) / 2;
 
-      const leftLimit = x;
-      const rightLimit = x + barWidth - innerWidth;
-      const acceleration = holding ? 1250 : -1250;
-      const maxSpeed = 520;
-      innerVelocity = Math.max(-maxSpeed, Math.min(maxSpeed, innerVelocity + acceleration * deltaTime));
+      const leftLimit = x + 5;
+      const rightLimit = x + barWidth - innerWidth - 5;
+      const desiredAcceleration = holding ? 900 : -900;
+      const accelerationSmoothing = 1 - Math.exp(-deltaTime * 2.4);
+      innerAcceleration += (desiredAcceleration - innerAcceleration) * accelerationSmoothing;
+      const maxSpeed = 360;
+      innerVelocity = Math.max(-maxSpeed, Math.min(maxSpeed, innerVelocity + innerAcceleration * deltaTime));
       innerX += innerVelocity * deltaTime;
 
       if (innerX < leftLimit) {
         innerX = leftLimit;
-        innerVelocity = 0;
+        innerVelocity = Math.max(0, innerVelocity);
       } else if (innerX > rightLimit) {
         innerX = rightLimit;
-        innerVelocity = 0;
+        innerVelocity = Math.min(0, innerVelocity);
       }
 
+      const cornerRadius = innerHeight / 2;
+      roundedRect(innerX, innerY, innerWidth, innerHeight, cornerRadius);
       ctx.fillStyle = '#aeb3b8';
-      ctx.fillRect(innerX, innerY, innerWidth, innerHeight);
+      ctx.fill();
 
       ctx.strokeStyle = '#d1d5db';
       ctx.lineWidth = 2;
-      ctx.strokeRect(innerX, innerY, innerWidth, innerHeight);
+      ctx.stroke();
       ctx.restore();
 
       requestAnimationFrame(draw);
