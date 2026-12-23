@@ -241,6 +241,18 @@
     showShopTemplate('Range Item');
     const mapButton = document.querySelector('.map-menu');
     const mapWindow = document.querySelector('.map-window');
+    const mapChoices = mapWindow.querySelectorAll('button');
+    let currentMap = 'Home';
+
+    mapChoices.forEach((choice) => {
+      choice.addEventListener('click', () => {
+        currentMap = choice.textContent.trim();
+        mapChoices.forEach((item) => item.setAttribute('aria-pressed', String(item === choice)));
+        mapWindow.classList.remove('is-open');
+        mapButton.setAttribute('aria-expanded', 'false');
+        mapButton.setAttribute('aria-selected', 'false');
+      });
+    });
 
     mapButton.addEventListener('click', () => {
       const shouldOpen = mapButton.getAttribute('aria-expanded') !== 'true';
@@ -292,17 +304,95 @@
       if (event.code === 'Space' || event.code === 'Enter') holding = false;
     });
 
+    function drawVillage() {
+      ctx.save();
+      ctx.scale(w / 1000, h / 700);
+      const sky = ctx.createLinearGradient(0, 0, 0, 700);
+      sky.addColorStop(0, '#77b9d1');
+      sky.addColorStop(0.65, '#d7d79d');
+      sky.addColorStop(1, '#e8c987');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, 1000, 700);
+
+      ctx.fillStyle = 'rgba(255, 232, 157, 0.9)';
+      ctx.beginPath(); ctx.arc(790, 125, 53, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#9bb8a3';
+      ctx.beginPath(); ctx.moveTo(0, 360); ctx.lineTo(150, 195); ctx.lineTo(310, 365); ctx.lineTo(500, 205); ctx.lineTo(700, 380); ctx.lineTo(850, 230); ctx.lineTo(1000, 360); ctx.lineTo(1000, 700); ctx.lineTo(0, 700); ctx.fill();
+      ctx.fillStyle = '#71936e';
+      ctx.beginPath(); ctx.moveTo(0, 405); ctx.quadraticCurveTo(250, 330, 470, 415); ctx.quadraticCurveTo(760, 500, 1000, 370); ctx.lineTo(1000, 700); ctx.lineTo(0, 700); ctx.fill();
+      ctx.fillStyle = '#d5b879';
+      ctx.beginPath(); ctx.moveTo(430, 700); ctx.quadraticCurveTo(470, 540, 493, 415); ctx.lineTo(545, 415); ctx.quadraticCurveTo(550, 550, 640, 700); ctx.fill();
+
+      function house(x, y, scale, wall, roof) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+        ctx.fillStyle = 'rgba(35, 48, 42, .24)'; ctx.beginPath(); ctx.ellipse(0, 88, 100, 18, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = wall; ctx.fillRect(-75, 0, 150, 85);
+        ctx.fillStyle = roof; ctx.beginPath(); ctx.moveTo(-92, 4); ctx.lineTo(0, -70); ctx.lineTo(92, 4); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#633f30'; ctx.fillRect(-19, 38, 38, 47);
+        ctx.fillStyle = '#f6d58b'; ctx.fillRect(-57, 22, 27, 24); ctx.fillRect(30, 22, 27, 24);
+        ctx.strokeStyle = '#8b6340'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-43, 22); ctx.lineTo(-43, 46); ctx.moveTo(30, 34); ctx.lineTo(57, 34); ctx.moveTo(43, 22); ctx.lineTo(43, 46); ctx.stroke();
+        ctx.restore();
+      }
+      house(165, 375, 0.85, '#d9a86e', '#744a3d');
+      house(835, 362, 0.98, '#e2c48a', '#8b5140');
+      house(495, 415, 1.28, '#d8b27b', '#704638');
+
+      ctx.fillStyle = '#557449';
+      [[65,390,1.15],[290,390,.8],[710,405,.9],[940,385,1.2],[385,435,.55],[620,445,.62]].forEach(([x,y,s]) => {
+        ctx.fillStyle = '#634b35'; ctx.fillRect(x - 7*s, y, 14*s, 48*s);
+        ctx.fillStyle = '#52764c'; ctx.beginPath(); ctx.arc(x, y, 31*s, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#6f9258'; ctx.beginPath(); ctx.arc(x - 13*s, y - 10*s, 20*s, 0, Math.PI*2); ctx.fill();
+      });
+      ctx.fillStyle = 'rgba(255, 235, 164, .75)';
+      [[95,580],[235,535],[330,630],[720,570],[900,620],[650,485],[130,470]].forEach(([x,y]) => { ctx.beginPath(); ctx.arc(x,y,3,0,Math.PI*2); ctx.fill(); });
+      ctx.restore();
+    }
+
+    function drawForest() {
+      ctx.save();
+      ctx.scale(w / 1000, h / 700);
+      const sky = ctx.createLinearGradient(0, 0, 0, 700);
+      sky.addColorStop(0, '#536f70'); sky.addColorStop(.58, '#9bb79b'); sky.addColorStop(1, '#c5c58b');
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, 1000, 700);
+      ctx.fillStyle = '#7d9a8b';
+      ctx.beginPath(); ctx.moveTo(0,320); ctx.lineTo(140,145); ctx.lineTo(275,315); ctx.lineTo(430,120); ctx.lineTo(590,330); ctx.lineTo(780,145); ctx.lineTo(1000,330); ctx.lineTo(1000,700); ctx.lineTo(0,700); ctx.fill();
+
+      // Still lake in the clearing
+      const lake = ctx.createLinearGradient(0, 380, 0, 700);
+      lake.addColorStop(0, '#5e9d9b'); lake.addColorStop(.55, '#347b83'); lake.addColorStop(1, '#1e5968');
+      ctx.fillStyle = lake; ctx.beginPath(); ctx.moveTo(245,390); ctx.quadraticCurveTo(500,345,755,390); ctx.lineTo(1000,700); ctx.lineTo(0,700); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(205, 231, 195, .28)';
+      [[350,460,80],[640,505,110],[240,570,75],[760,620,130]].forEach(([x,y,len]) => { ctx.fillRect(x,y,len,3); ctx.fillRect(x+20,y+13,len*.55,2); });
+
+      // Rock face and waterfall pouring into the lake
+      ctx.fillStyle = '#596f5c';
+      ctx.beginPath(); ctx.moveTo(350,235); ctx.lineTo(420,215); ctx.lineTo(460,245); ctx.lineTo(515,225); ctx.lineTo(560,245); ctx.lineTo(610,225); ctx.lineTo(690,250); ctx.lineTo(690,400); ctx.lineTo(350,400); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#759071'; ctx.beginPath(); ctx.moveTo(365,250); ctx.lineTo(430,230); ctx.lineTo(458,258); ctx.lineTo(520,239); ctx.lineTo(556,263); ctx.lineTo(614,240); ctx.lineTo(676,263); ctx.lineTo(676,390); ctx.lineTo(365,390); ctx.closePath(); ctx.fill();
+      const water = ctx.createLinearGradient(0, 270, 0, 430);
+      water.addColorStop(0, '#d6eee0'); water.addColorStop(.3, '#9ad9d7'); water.addColorStop(1, '#65b8bf');
+      ctx.fillStyle = water; ctx.beginPath(); ctx.moveTo(475,253); ctx.quadraticCurveTo(500,268,521,253); ctx.lineTo(526,390); ctx.quadraticCurveTo(501,415,474,390); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(231,255,242,.85)'; ctx.fillRect(487,270,5,106); ctx.fillRect(506,277,3,92);
+      ctx.fillStyle = 'rgba(188,238,218,.75)'; ctx.beginPath(); ctx.ellipse(500,405,68,13,0,0,Math.PI*2); ctx.fill();
+
+      function pine(x, base, size, color) {
+        ctx.fillStyle = '#473f31'; ctx.fillRect(x-size*.07, base-size*.24, size*.14, size*.28);
+        ctx.fillStyle = color;
+        for (let layer=0; layer<3; layer++) {
+          const top = base-size*(.98-layer*.22), width = size*(.34+layer*.08);
+          ctx.beginPath(); ctx.moveTo(x,top); ctx.lineTo(x-width,base-size*(.42-layer*.18)); ctx.lineTo(x+width,base-size*(.42-layer*.18)); ctx.closePath(); ctx.fill();
+        }
+      }
+      [[45,445,210,'#234b3e'],[150,440,175,'#315a43'],[260,414,125,'#3b6549'],[360,400,95,'#456d4c'],[700,405,110,'#426748'],[810,430,160,'#315941'],[935,450,215,'#234b3e'],[1040,465,240,'#1c4438'],[90,620,235,'#1b4539'],[900,650,250,'#20483a']].forEach(args => pine(...args));
+      ctx.restore();
+    }
+
     function draw(timestamp) {
       const deltaTime = previousFrame ? Math.min((timestamp - previousFrame) / 1000, 0.05) : 0;
       previousFrame = timestamp;
       ctx.clearRect(0, 0, w, h);
 
-      const gradient = ctx.createLinearGradient(0, 0, w, h);
-      gradient.addColorStop(0, '#0a0d15');
-      gradient.addColorStop(0.55, '#111827');
-      gradient.addColorStop(1, '#090b11');
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, w, h);
+      if (currentMap === 'Forest') drawForest();
+      else drawVillage();
 
       const barWidth = getBarWidth();
 
