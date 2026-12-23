@@ -801,7 +801,7 @@
 
       const leftLimit = x + 5;
       const rightLimit = x + barWidth - innerWidth - 5;
-      const desiredAcceleration = holding ? 1900 : -220;
+      const desiredAcceleration = holding ? 1900 : -1900;
       const accelerationSmoothing = 1 - Math.exp(-deltaTime * 9);
       innerAcceleration += (desiredAcceleration - innerAcceleration) * accelerationSmoothing;
       const maxSpeed = 620;
