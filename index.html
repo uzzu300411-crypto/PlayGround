@@ -812,7 +812,7 @@
         movementDuration = 0;
       }
       movementDuration += deltaTime;
-      const accelerationRamp = Math.min(1, movementDuration / 1.1);
+      const accelerationRamp = Math.min(1, movementDuration / 1.5);
       const easedRamp = accelerationRamp * accelerationRamp;
       const accelerationMagnitude = 250 + (1900 - 250) * easedRamp;
       const desiredAcceleration = inputDirection * accelerationMagnitude;
