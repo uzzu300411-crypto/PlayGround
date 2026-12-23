@@ -43,8 +43,13 @@
       }
     }
 
+    function getBarWidth() {
+      return Math.max(220, Math.min(w * 0.82, 920));
+    }
+
     function setTarget(clientX) {
-      targetX = Math.max(0, Math.min(w, clientX));
+      const halfWidth = getBarWidth() / 2;
+      targetX = Math.max(halfWidth, Math.min(w - halfWidth, clientX));
     }
 
     window.addEventListener('resize', resize);
@@ -60,11 +65,6 @@
     });
     window.addEventListener('keyup', (event) => keys.delete(event.key));
 
-    function roundedRect(x, y, width, height, radius) {
-      ctx.beginPath();
-      ctx.roundRect(x, y, width, height, radius);
-    }
-
     function draw() {
       ctx.clearRect(0, 0, w, h);
 
@@ -75,50 +75,33 @@
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, w, h);
 
-      // Subtle speed lines keep the broad layout energetic without competing with the bar.
-      ctx.globalAlpha = 0.14;
-      ctx.strokeStyle = '#73849c';
-      ctx.lineWidth = 1;
-      for (let i = 0; i < 18; i++) {
-        const y = (i * 97 + 42) % h;
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-
       if (keys.has('ArrowLeft')) targetX -= 12;
       if (keys.has('ArrowRight')) targetX += 12;
-      targetX = Math.max(0, Math.min(w, targetX));
+
+      const barWidth = getBarWidth();
+      const halfWidth = barWidth / 2;
+      targetX = Math.max(halfWidth, Math.min(w - halfWidth, targetX));
       barX += (targetX - barX) * 0.16;
 
-      const barWidth = Math.max(220, Math.min(w * 0.82, 920));
       const barHeight = Math.max(38, Math.min(h * 0.065, 56));
       const barY = h * 0.82;
       const x = barX - barWidth / 2;
 
       ctx.save();
-      ctx.shadowColor = 'rgba(255, 180, 70, 0.25)';
-      ctx.shadowBlur = 28;
-      const barGradient = ctx.createLinearGradient(x, barY, x + barWidth, barY);
-      barGradient.addColorStop(0, '#ffb224');
-      barGradient.addColorStop(0.18, '#ffe18a');
-      barGradient.addColorStop(0.5, '#ffc95a');
-      barGradient.addColorStop(0.82, '#ffe18a');
-      barGradient.addColorStop(1, '#ffb224');
-      roundedRect(x, barY, barWidth, barHeight, barHeight * 0.5);
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.38)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 8;
+
+      const barGradient = ctx.createLinearGradient(0, barY, 0, barY + barHeight);
+      barGradient.addColorStop(0, '#d1d5db');
+      barGradient.addColorStop(0.5, '#9ca3af');
+      barGradient.addColorStop(1, '#6b7280');
       ctx.fillStyle = barGradient;
-      ctx.fill();
+      ctx.fillRect(x, barY, barWidth, barHeight);
 
-      ctx.strokeStyle = 'rgba(255, 244, 193, 0.9)';
+      ctx.strokeStyle = '#e5e7eb';
       ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.globalAlpha = 0.26;
-      roundedRect(x + 12, barY + 7, barWidth - 24, 5, 3);
-      ctx.fillStyle = '#fff';
-      ctx.fill();
+      ctx.strokeRect(x, barY, barWidth, barHeight);
       ctx.restore();
 
       requestAnimationFrame(draw);
