@@ -98,6 +98,22 @@
     .item-slot.range svg { width: 46px; }
     .item-slot.rod svg { transform: rotate(-35deg); }
     .item-slot.sword svg { transform: rotate(45deg); }
+    .map-menu {
+      position: fixed;
+      top: calc(82% + 70px);
+      left: 50%;
+      transform: translateX(-50%);
+      min-width: 180px;
+      padding: 10px 14px;
+      border: 1px solid #444b55;
+      background: rgba(18, 22, 29, 0.94);
+      color: #d1d5db;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
     @media (max-width: 560px) {
       .shop { gap: 4px; padding: 7px; width: calc(100% - 24px); justify-content: center; }
       .shop-title { padding: 0 5px; }
@@ -118,6 +134,7 @@
     <h2 id="shop-category">Range Item</h2>
     <div class="item-slots" id="item-slots" aria-hidden="true"></div>
   </section>
+  <div class="map-menu" aria-label="Map menu">Map</div>
   <canvas id="game"></canvas>
   <script>
     const canvas = document.getElementById('game');
