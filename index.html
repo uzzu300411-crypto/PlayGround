@@ -117,10 +117,10 @@
 
       const leftLimit = x + 5;
       const rightLimit = x + barWidth - innerWidth - 5;
-      const desiredAcceleration = holding ? 900 : -900;
+      const desiredAcceleration = holding ? 600 : -600;
       const accelerationSmoothing = 1 - Math.exp(-deltaTime * 2.4);
       innerAcceleration += (desiredAcceleration - innerAcceleration) * accelerationSmoothing;
-      const maxSpeed = 360;
+      const maxSpeed = 300;
       innerVelocity = Math.max(-maxSpeed, Math.min(maxSpeed, innerVelocity + innerAcceleration * deltaTime));
       innerX += innerVelocity * deltaTime;
 
@@ -132,7 +132,7 @@
         innerVelocity = Math.min(0, innerVelocity);
       }
 
-      const cornerRadius = innerHeight / 2;
+      const cornerRadius = 4;
       roundedRect(innerX, innerY, innerWidth, innerHeight, cornerRadius);
       ctx.fillStyle = '#aeb3b8';
       ctx.fill();
