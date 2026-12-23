@@ -26,6 +26,8 @@
 
     let w = 0, h = 0, dpr = 1;
     let barX = 0;
+    let innerX = 0;
+    let holding = false;
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -35,6 +37,7 @@
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       barX = w / 2;
+      if (!innerX) innerX = barX;
     }
 
     function getBarWidth() {
@@ -42,6 +45,25 @@
     }
 
     window.addEventListener('resize', resize);
+
+    function press(event) {
+      if (event.pointerType) event.preventDefault();
+      holding = true;
+    }
+    function release() { holding = false; }
+
+    window.addEventListener('pointerdown', press, { passive: false });
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    window.addEventListener('keydown', (event) => {
+      if (event.code === 'Space' || event.code === 'Enter') {
+        event.preventDefault();
+        holding = true;
+      }
+    });
+    window.addEventListener('keyup', (event) => {
+      if (event.code === 'Space' || event.code === 'Enter') holding = false;
+    });
 
     function draw() {
       ctx.clearRect(0, 0, w, h);
@@ -77,8 +99,13 @@
 
       const innerWidth = barWidth * 0.68;
       const innerHeight = barHeight * 0.72;
-      const innerX = barX - innerWidth / 2;
       const innerY = barY + (barHeight - innerHeight) / 2;
+
+      const speed = 6;
+      const leftLimit = x;
+      const rightLimit = x + barWidth - innerWidth;
+      innerX += holding ? speed : -speed;
+      innerX = Math.max(leftLimit, Math.min(rightLimit, innerX));
 
       ctx.fillStyle = '#aeb3b8';
       ctx.fillRect(innerX, innerY, innerWidth, innerHeight);
