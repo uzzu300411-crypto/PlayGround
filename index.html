@@ -16,9 +16,56 @@
       touch-action: none;
     }
     canvas { display: block; width: 100vw; height: 100vh; }
+    .shop {
+      position: fixed;
+      top: max(20px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      background: rgba(18, 22, 29, 0.94);
+      border: 1px solid #444b55;
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35);
+    }
+    .shop-title {
+      padding: 0 12px;
+      color: #d1d5db;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+    }
+    .shop button {
+      min-height: 40px;
+      padding: 0 16px;
+      border: 1px solid #4b525b;
+      background: #262c34;
+      color: #b7bdc5;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .shop button[aria-selected="true"] {
+      background: #747b84;
+      border-color: #c3c8ce;
+      color: #fff;
+    }
+    @media (max-width: 560px) {
+      .shop { gap: 4px; padding: 7px; width: calc(100% - 24px); justify-content: center; }
+      .shop-title { padding: 0 5px; }
+      .shop button { padding: 0 9px; font-size: 12px; }
+    }
   </style>
 </head>
 <body>
+  <nav class="shop" aria-label="Shop menus">
+    <span class="shop-title">SHOP</span>
+    <button type="button" aria-selected="true">Range Item</button>
+    <button type="button" aria-selected="false">Rods</button>
+    <button type="button" aria-selected="false">Sword</button>
+  </nav>
   <canvas id="game"></canvas>
   <script>
     const canvas = document.getElementById('game');
@@ -57,6 +104,14 @@
     }
 
     window.addEventListener('resize', resize);
+
+    document.querySelectorAll('.shop button').forEach((button) => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('.shop button').forEach((item) => {
+          item.setAttribute('aria-selected', String(item === button));
+        });
+      });
+    });
 
     function press(event) {
       if (event.pointerType) event.preventDefault();
