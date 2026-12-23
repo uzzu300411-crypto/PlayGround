@@ -52,10 +52,48 @@
       border-color: #c3c8ce;
       color: #fff;
     }
+    .shop-window {
+      position: fixed;
+      top: 82px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(460px, calc(100% - 32px));
+      padding: 16px;
+      background: rgba(18, 22, 29, 0.94);
+      border: 1px solid #444b55;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+    }
+    .shop-window h2 {
+      margin: 0 0 14px;
+      color: #d1d5db;
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .item-slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .item-slot {
+      height: 96px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #505761;
+      background: #20252c;
+      color: #78818b;
+    }
+    .item-slot svg { width: 42px; height: 42px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .item-slot.range svg { width: 46px; }
+    .item-slot.rod svg { transform: rotate(-35deg); }
+    .item-slot.sword svg { transform: rotate(45deg); }
     @media (max-width: 560px) {
       .shop { gap: 4px; padding: 7px; width: calc(100% - 24px); justify-content: center; }
       .shop-title { padding: 0 5px; }
       .shop button { padding: 0 9px; font-size: 12px; }
+      .shop-window { top: 74px; padding: 12px; }
+      .item-slot { height: 76px; }
     }
   </style>
 </head>
@@ -66,6 +104,10 @@
     <button type="button" aria-selected="false">Rods</button>
     <button type="button" aria-selected="false">Sword</button>
   </nav>
+  <section class="shop-window" aria-label="Shop items">
+    <h2 id="shop-category">Range Item</h2>
+    <div class="item-slots" id="item-slots" aria-hidden="true"></div>
+  </section>
   <canvas id="game"></canvas>
   <script>
     const canvas = document.getElementById('game');
@@ -105,11 +147,29 @@
 
     window.addEventListener('resize', resize);
 
-    document.querySelectorAll('.shop button').forEach((button) => {
+    const shopButtons = document.querySelectorAll('.shop button');
+    const shopCategory = document.getElementById('shop-category');
+    const itemSlots = document.getElementById('item-slots');
+    const shopTemplates = {
+      'Range Item': '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="6"/><path d="M24 2v7M24 39v7M2 24h7M39 24h7"/></svg>',
+      'Rods': '<svg viewBox="0 0 48 48"><path d="M8 40 35 7M35 7l5 2M35 7l2 6M8 40l-3 3M8 40l4 2"/></svg>',
+      'Sword': '<svg viewBox="0 0 48 48"><path d="m24 4 7 22-7 8-7-8 7-22ZM24 34v9M17 39h14"/></svg>'
+    };
+
+    function showShopTemplate(category) {
+      shopCategory.textContent = category;
+      itemSlots.innerHTML = Array.from({ length: 3 }, () =>
+        `<div class="item-slot ${category === 'Range Item' ? 'range' : category === 'Rods' ? 'rod' : 'sword'}">${shopTemplates[category]}</div>`
+      ).join('');
+    }
+
+    showShopTemplate('Range Item');
+    shopButtons.forEach((button) => {
       button.addEventListener('click', () => {
-        document.querySelectorAll('.shop button').forEach((item) => {
+        shopButtons.forEach((item) => {
           item.setAttribute('aria-selected', String(item === button));
         });
+        showShopTemplate(button.textContent.trim());
       });
     });
 
